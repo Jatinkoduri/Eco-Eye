@@ -61,7 +61,6 @@ git push -u origin main
 
 Replace the remote URL with the actual repository URL. Add teammates as collaborators in GitHub settings.
 
-## Before TA06 submission
 
 - Test camera capture on a physical device or emulator with a camera app.
 - Test gallery selection.
