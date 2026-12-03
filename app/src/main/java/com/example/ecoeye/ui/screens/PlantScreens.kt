@@ -1,7 +1,5 @@
 package com.example.ecoeye.ui.screens
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,7 +18,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -35,25 +32,13 @@ import com.example.ecoeye.ui.components.*
 @Composable
 internal fun DetailsScreen(
     plant: Plant,
-    photo: Bitmap?,
     photoUri: Uri?,
     isSaved: Boolean,
     onBack: () -> Unit,
     onSafety: () -> Unit,
     onSave: () -> Unit
 ) {
-    val context = LocalContext.current
-    val uriBitmap = remember(photoUri) {
-        photoUri?.let {
-            try {
-                val opts = BitmapFactory.Options().apply { inSampleSize = 4 } // avoid huge images
-                context.contentResolver.openInputStream(it)?.use { s -> BitmapFactory.decodeStream(s, null, opts) }
-            } catch (e: Exception) {
-                null
-            }
-        }
-    }
-    val shown = photo ?: uriBitmap
+    val shown = rememberPhoto(photoUri)
 
     Column(Modifier.fillMaxSize()) {
         TopBar("", onBack)

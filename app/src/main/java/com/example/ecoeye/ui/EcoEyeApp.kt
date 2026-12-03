@@ -1,6 +1,8 @@
 package com.example.ecoeye.ui
 
-import android.graphics.Bitmap
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -8,33 +10,45 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 
 import com.example.ecoeye.data.*
 import com.example.ecoeye.data.model.*
 import com.example.ecoeye.ui.theme.*
 import com.example.ecoeye.ui.screens.*
+import com.example.ecoeye.ui.components.decodePhoto
 
 private val mainTabs = listOf("home", "search", "history", "saved", "profile")
-private val fullScreenRoutes = listOf("camera", "gallery", "identifying", "savedConfirm")
+private val fullScreenRoutes = listOf("camera", "gallery", "photoReview", "identifying", "savedConfirm")
 
 @Composable
 internal fun EcoEyeApp() {
+    val context = LocalContext.current
     val nav = rememberNavController()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
-    var selectedPlant by remember { mutableStateOf(plants[0]) }
+    var selectedPlantName by rememberSaveable { mutableStateOf(plants[0].name) }
+    val selectedPlant = plants.firstOrNull { it.name == selectedPlantName } ?: plants[0]
     var savedPlants by remember { mutableStateOf(setOf<String>()) }
     var history by remember { mutableStateOf(listOf(plants[3], plants[1], plants[0])) }
     var selectedPhoto by remember { mutableStateOf<Uri?>(null) }
-    var cameraPhoto by remember { mutableStateOf<Bitmap?>(null) }
-    var photoForPlant by remember { mutableStateOf<String?>(null) } // photo only shows for this plant
+    var pendingCapture by rememberSaveable { mutableStateOf<String?>(null) }
+    var validatingCapture by rememberSaveable { mutableStateOf<String?>(null) }
+    var reviewedCapture by rememberSaveable { mutableStateOf<String?>(null) }
+    var acceptedCapture by rememberSaveable { mutableStateOf<String?>(null) }
+    var photoForPlant by rememberSaveable { mutableStateOf<String?>(null) } // photo only shows for this plant
     var lastTab by remember { mutableStateOf("home") }
     var alertsOn by remember { mutableStateOf(true) }
     var historyOn by remember { mutableStateOf(true) }
@@ -65,7 +79,7 @@ internal fun EcoEyeApp() {
     }
 
     fun openPlant(p: Plant) {
-        selectedPlant = p
+        selectedPlantName = p.name
         go("details")
     }
 
@@ -79,22 +93,86 @@ internal fun EcoEyeApp() {
         }
     }
 
+    fun captureUri(path: String): Uri = FileProvider.getUriForFile(
+        context, "${context.packageName}.capturefiles", File(path)
+    )
+
+    fun discardCapture(path: String?) {
+        if (path != null) File(path).delete()
+    }
+
     val cameraLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.TakePicturePreview()
-    ) { bitmap ->
-        if (bitmap != null) {
-            cameraPhoto = bitmap
-            selectedPhoto = null
-            photoForPlant = null
-            startIdentify()
+        object : ActivityResultContracts.TakePicture() {
+            override fun createIntent(context: Context, input: Uri): Intent =
+                super.createIntent(context, input).apply {
+                    clipData = ClipData.newRawUri("capture", input)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                }
+        }
+    ) { success ->
+        val path = pendingCapture
+        pendingCapture = null
+        if (success && path != null) {
+            validatingCapture = path
+        } else {
+            discardCapture(path)
         }
     }
+
+    fun openCamera() {
+        if (pendingCapture != null || validatingCapture != null) return
+        var path: String? = null
+        try {
+            val directory = File(context.cacheDir, "captures")
+            if (!directory.exists() && !directory.mkdirs()) error("Cannot create capture directory")
+            path = File.createTempFile("capture_", ".jpg", directory).absolutePath
+            val uri = captureUri(path)
+            pendingCapture = path
+            cameraLauncher.launch(uri)
+        } catch (_: Exception) {
+            pendingCapture = null
+            discardCapture(path)
+            scope.launch { snackbar.showSnackbar("Unable to open the device camera. Please try again.") }
+        }
+    }
+
+    LaunchedEffect(validatingCapture) {
+        val path = validatingCapture ?: return@LaunchedEffect
+        val valid = withContext(Dispatchers.IO) {
+            File(path).length() > 0 && decodePhoto(context, captureUri(path)) != null
+        }
+        if (valid) {
+            discardCapture(reviewedCapture)
+            reviewedCapture = path
+            if (nav.currentDestination?.route == "camera") go("photoReview")
+        } else {
+            discardCapture(path)
+        }
+        validatingCapture = null
+        if (!valid) snackbar.showSnackbar("Could not read the captured photo. Please try again.")
+    }
+
+    LaunchedEffect(Unit) {
+        val keep = setOfNotNull(pendingCapture, validatingCapture, reviewedCapture, acceptedCapture)
+        val orphans = File(context.cacheDir, "captures").listFiles()?.filter { it.absolutePath !in keep }.orEmpty()
+        withContext(Dispatchers.IO) { orphans.forEach { it.delete() } }
+    }
+
+    LaunchedEffect(current) {
+        if (current in mainTabs && acceptedCapture != null) {
+            discardCapture(acceptedCapture)
+            acceptedCapture = null
+            photoForPlant = null
+        }
+    }
+
     val galleryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
         if (uri != null) {
             selectedPhoto = uri
-            cameraPhoto = null
+            discardCapture(acceptedCapture)
+            acceptedCapture = null
             photoForPlant = null
             startIdentify()
         }
@@ -155,10 +233,40 @@ internal fun EcoEyeApp() {
                 )
             }
             composable("camera") {
+                fun closeCamera() {
+                    discardCapture(validatingCapture)
+                    validatingCapture = null
+                    nav.popBackStack()
+                }
+                BackHandler { closeCamera() }
                 CameraScreen(
-                    onClose = { nav.popBackStack() },
-                    onShutter = { cameraLauncher.launch(null) },
+                    onClose = { closeCamera() },
+                    onShutter = { openCamera() },
                     onGallery = { go("gallery") }
+                )
+            }
+            composable("photoReview") {
+                fun closeReview() {
+                    discardCapture(validatingCapture)
+                    validatingCapture = null
+                    discardCapture(reviewedCapture)
+                    reviewedCapture = null
+                    nav.popBackStack()
+                }
+                BackHandler { closeReview() }
+                PhotoReviewScreen(
+                    photoUri = reviewedCapture?.let { captureUri(it) },
+                    busy = pendingCapture != null || validatingCapture != null,
+                    onClose = { closeReview() },
+                    onRetake = { openCamera() },
+                    onContinue = {
+                        discardCapture(acceptedCapture)
+                        acceptedCapture = reviewedCapture
+                        reviewedCapture = null
+                        selectedPhoto = null
+                        photoForPlant = null
+                        startIdentify()
+                    }
                 )
             }
             composable("gallery") {
@@ -166,7 +274,8 @@ internal fun EcoEyeApp() {
                     onClose = { nav.popBackStack() },
                     onBrowse = { galleryLauncher.launch("image/*") },
                     onContinueWithSample = {
-                        cameraPhoto = null
+                        discardCapture(acceptedCapture)
+                        acceptedCapture = null
                         selectedPhoto = null
                         photoForPlant = null
                         startIdentify()
@@ -185,9 +294,9 @@ internal fun EcoEyeApp() {
                 MatchesScreen(
                     onBack = { nav.popBackStack() },
                     onConfirm = { p ->
-                        selectedPlant = p
+                        selectedPlantName = p.name
                         if (historyOn) history = listOf(p) + history.filter { it.name != p.name }
-                        photoForPlant = if (cameraPhoto != null || selectedPhoto != null) p.name else null
+                        photoForPlant = if (acceptedCapture != null || selectedPhoto != null) p.name else null
                         nav.navigate("details") {
                             popUpTo("matches") { inclusive = true }
                             launchSingleTop = true
@@ -199,8 +308,7 @@ internal fun EcoEyeApp() {
                 val showPhoto = photoForPlant == selectedPlant.name
                 DetailsScreen(
                     plant = selectedPlant,
-                    photo = if (showPhoto) cameraPhoto else null,
-                    photoUri = if (showPhoto) selectedPhoto else null,
+                    photoUri = if (showPhoto) acceptedCapture?.let { captureUri(it) } ?: selectedPhoto else null,
                     isSaved = selectedPlant.name in savedPlants,
                     onBack = { nav.popBackStack() },
                     onSafety = { go("safety") },

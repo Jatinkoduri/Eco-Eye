@@ -1,5 +1,7 @@
 package com.example.ecoeye.ui.screens
 
+import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,33 +44,43 @@ internal fun CameraScreen(onClose: () -> Unit, onShutter: () -> Unit, onGallery:
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
             Text("Camera", color = Color.White, fontWeight = FontWeight.SemiBold)
         }
-        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(color = Color.Black.copy(alpha = 0.5f), shape = RoundedCornerShape(50)) {
-                Text(
-                    "Fit the plant inside the frame",
-                    color = Color.White, style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                )
-            }
-            Spacer(Modifier.height(20.dp))
-            Box(
-                Modifier.size(280.dp).border(3.dp, Leaf, RoundedCornerShape(28.dp)),
-                contentAlignment = Alignment.Center
-            ) { Text("🌿", fontSize = 96.sp, color = Color.White.copy(alpha = 0.25f)) }
-        }
-        Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 48.dp, start = 36.dp, end = 36.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconButton(onClick = onGallery) {
-                Icon(Icons.Outlined.PhotoLibrary, "Gallery", tint = Color.White, modifier = Modifier.size(30.dp))
+            Icon(Icons.Outlined.CameraAlt, null, tint = Leaf, modifier = Modifier.size(80.dp))
+            Spacer(Modifier.height(20.dp))
+            Text("Open your device camera to photograph a plant.", color = Color.White,
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            Text("You'll be able to review your photo before continuing.", color = Color.White,
+                textAlign = TextAlign.Center)
+            Spacer(Modifier.height(28.dp))
+            Button(onClick = onShutter) { Text("Open device camera") }
+            TextButton(onClick = onGallery) { Text("Choose from gallery", color = Color.White) }
+        }
+    }
+}
+
+@Composable
+internal fun PhotoReviewScreen(photoUri: Uri?, busy: Boolean, onClose: () -> Unit, onRetake: () -> Unit, onContinue: () -> Unit) {
+    val photo = rememberPhoto(photoUri)
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") }
+            Text("Review photo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().padding(20.dp).clip(RoundedCornerShape(20.dp))
+            .background(Color(0xFF111A14)), contentAlignment = Alignment.Center) {
+            if (photo != null) {
+                Image(photo.asImageBitmap(), "Captured photo", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            } else {
+                Text("Loading photo. If it cannot be displayed, please retake it.", color = Color.White, textAlign = TextAlign.Center)
             }
-            Box(
-                Modifier.size(78.dp).border(4.dp, Color.White, CircleShape).padding(8.dp)
-                    .clip(CircleShape).background(Color.White).clickable(onClick = onShutter)
-            )
-            Spacer(Modifier.size(48.dp))
+        }
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton("Continue", enabled = photo != null && !busy, onClick = onContinue)
+            SecondaryButton("Retake") { if (!busy) onRetake() }
         }
     }
 }
