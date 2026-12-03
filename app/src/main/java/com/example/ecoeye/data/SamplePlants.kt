@@ -1,42 +1,91 @@
 package com.example.ecoeye.data
 
+import com.example.ecoeye.R
 import com.example.ecoeye.data.model.*
+
+private const val REVIEWED = "2026-12-03"
+private const val CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
+
+private fun source(title: String, url: String) = ContentSource(title, url, REVIEWED)
 
 internal val plants = listOf(
     Plant(
-        "Virginia Creeper", "Parthenocissus quinquefolia", "Vitaceae",
-        "Woodlands, fences, walls",
-        "A climbing native vine recognized by its five leaflets and brilliant red fall color.",
-        "Berries and leaves may cause illness if eaten. Keep pets and children from chewing the plant.",
-        Risk.CAUTION, "Mild stomach upset", "Berries are toxic if eaten",
-        listOf("Do not eat berries or leaves", "Wash hands after handling", "Keep pets and children away"),
-        "Its adhesive tendrils help it climb walls and tree trunks without twining around them.", "🌿"
+        name = "Virginia Creeper", scientific = "Parthenocissus quinquefolia", family = "Vitaceae",
+        habitat = "Woodlands and forest edges; climbs trees and structures or trails along the ground.",
+        description = "A woody, deciduous vine native to eastern and central North America.",
+        identifyingFeatures = "Usually five saw-toothed leaflets radiate from one point. Tendrils have adhesive disks; berries ripen blue-black.",
+        safety = "Leaves and berries can irritate the mouth if chewed. The berries can cause serious harm if eaten.",
+        risk = Risk.CAUTION,
+        pets = "Pet-specific effects are not established here; contact a veterinarian after ingestion.",
+        people = "Chewing leaves or berries may cause mouth irritation; swallowing may cause vomiting or diarrhea.",
+        precautions = listOf("Do not eat the plant or its berries", "Keep children and pets away", "Wear gloves when handling"),
+        funFact = "Its tendrils end in adhesive disks that help it cling to surfaces.", emoji = "🌿",
+        detailSources = listOf(source("NC State Extension: Virginia creeper", "https://plants.ces.ncsu.edu/plants/parthenocissus-quinquefolia/")),
+        safetySources = listOf(
+            source("Poison Control: Virginia creeper", "https://www.poison.org/articles/virginia-creeper-and-wisteria-toxicity-192"),
+            source("NC State Extension: Virginia creeper", "https://plants.ces.ncsu.edu/plants/parthenocissus-quinquefolia/")
+        ),
+        referencePhoto = ReferencePhoto(R.drawable.virginia_creeper, "AnRo0002",
+            "https://commons.wikimedia.org/wiki/File:20150513Parthenocissus_quinquefolia1.jpg", "CC0 1.0", CC0)
     ),
     Plant(
-        "Poison Ivy", "Toxicodendron radicans", "Anacardiaceae",
-        "Forest edges, trails, yards",
-        "A common native plant with leaflets arranged in groups of three.",
-        "Contains urushiol oil, which can cause an itchy allergic skin reaction. Avoid touching or burning it.",
-        Risk.HAZARDOUS, "Oil can transfer on fur", "Itchy, blistering rash",
-        listOf("Do not touch", "Wash skin with soap and water", "Never burn the plant or its debris"),
-        "The familiar reminder is: 'Leaves of three, let it be.'", "🍃"
+        name = "Poison Ivy", scientific = "Toxicodendron radicans", family = "Anacardiaceae",
+        habitat = "Woodlands, thickets, clearings, roadsides and fence rows.",
+        description = "An eastern North American woody vine or shrub; climbing stems may develop aerial rootlets.",
+        identifyingFeatures = "Leaves usually have three leaflets, but their shape varies. Do not rely on leaf count alone.",
+        safety = "Urushiol oil can cause allergic skin reactions. Oil on objects, animal coats or smoke can also expose people.",
+        risk = Risk.HAZARDOUS,
+        pets = "Pets can carry the oil on their coats and expose people; contact a veterinarian about an exposed pet.",
+        people = "Contact may cause an itchy, blistering rash. Smoke from burning plants can harm the lungs.",
+        otherAnimals = "Livestock can carry urushiol on their coats or skin and transfer it to people.",
+        precautions = listOf("Avoid touching or burning the plant", "Rinse exposed skin promptly with soap and plenty of water", "Wash contaminated clothing and tools"),
+        funFact = "Poison ivy can grow as a climbing vine, a trailing plant or a shrub.", emoji = "🍃",
+        detailSources = listOf(source("NC State Extension: eastern poison ivy", "https://plants.ces.ncsu.edu/plants/toxicodendron-radicans/common-name/eastern-poison-ivy/")),
+        safetySources = listOf(
+            source("CDC: poisonous plants and work", "https://www.cdc.gov/niosh/outdoor-workers/about/poisonous-plants.html"),
+            source("ASPCA: poison ivy and pets", "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/poison-ivy")
+        ),
+        referencePhoto = ReferencePhoto(R.drawable.poison_ivy, "Broly0",
+            "https://commons.wikimedia.org/wiki/File:Toxicodendron_radicans_Foliage.JPG", "CC0 1.0", CC0)
     ),
     Plant(
-        "Box Elder", "Acer negundo", "Sapindaceae",
-        "Riverbanks, wet soils",
-        "A fast-growing maple tree with compound leaves, often found near waterways.",
-        "Not generally considered a major human contact hazard. Avoid letting pets consume large amounts of plant material.",
-        Risk.SAFE, "Low concern", "Low concern",
-        listOf("Enjoy from a distance", "Avoid letting pets eat large amounts", "Wash hands after handling"),
-        "It is one of the few maples with compound leaves.", "🌳"
+        name = "Box Elder", scientific = "Acer negundo", family = "Sapindaceae",
+        habitat = "Moist woodlands, floodplains, and areas along lakes, streams and rivers.",
+        description = "A fast-growing deciduous maple tree native to much of North America.",
+        identifyingFeatures = "Opposite, compound leaves commonly have three to five leaflets; winged fruits grow in pairs.",
+        safety = "Boxelder seeds contain hypoglycin A and can cause a serious, sometimes fatal muscle disease in horses.",
+        risk = Risk.CAUTION,
+        pets = "Dog and cat toxicity information is unavailable here; ask a veterinarian about exposure.",
+        people = "Human toxicity information is unavailable here; do not eat unfamiliar plants.",
+        otherAnimals = "Horses that eat boxelder seeds can develop seasonal pasture myopathy; contact a veterinarian promptly after suspected exposure.",
+        precautions = listOf("Keep horses away from boxelder seeds", "Ask a veterinarian about pasture risks", "Do not eat unfamiliar plant material"),
+        funFact = "Unlike many maples, boxelder has compound leaves rather than single, lobed leaves.", emoji = "🌳",
+        detailSources = listOf(source("NC State Extension: boxelder", "https://plants.ces.ncsu.edu/plants/acer-negundo/common-name/boxelder/")),
+        safetySources = listOf(
+            source("Cornell Veterinary Medicine: seasonal pasture myopathy", "https://www.vet.cornell.edu/about-us/news/20191205/seasonal-pasture-myopathy-adult-miniature-horse-mare"),
+            source("University of Minnesota Extension: boxelder and horses", "https://extension.umn.edu/agriculture/animals-and-livestock/horse/seasonal-pasture-myopathy")
+        ),
+        referencePhoto = ReferencePhoto(R.drawable.box_elder, "AnRo0002",
+            "https://commons.wikimedia.org/wiki/File:20160826Acer_negundo1.jpg", "CC0 1.0", CC0)
     ),
     Plant(
-        "Lily of the Valley", "Convallaria majalis", "Asparagaceae",
-        "Shaded gardens, woodland floors",
-        "A small flowering plant known for its white, bell-shaped flowers.",
-        "All parts of this plant are poisonous if ingested and can be dangerous to pets. Seek professional help after ingestion.",
-        Risk.TOXIC, "Can be dangerous if eaten", "Poisonous if ingested",
-        listOf("Do not eat any part", "Keep away from pets and children", "Wash hands after touching"),
-        "Despite its delicate appearance, every part of the plant contains cardiac glycosides.", "🌱"
+        name = "Lily of the Valley", scientific = "Convallaria majalis", family = "Asparagaceae",
+        habitat = "Shaded woodlands and gardens, especially moist soils rich in organic matter.",
+        description = "A Eurasian perennial groundcover that spreads by underground rhizomes.",
+        identifyingFeatures = "Paired broad basal leaves surround a one-sided cluster of small, fragrant white bells; red berries may form.",
+        safety = "All parts contain cardiac glycosides. Ingestion can cause serious poisoning; seek prompt professional advice.",
+        risk = Risk.TOXIC,
+        pets = "Toxic to dogs and cats; ingestion can affect the heart. Contact a veterinarian promptly.",
+        people = "Ingestion can cause stomach symptoms and an irregular or slow heartbeat.",
+        otherAnimals = "Toxic to horses if eaten; contact a veterinarian after suspected ingestion.",
+        precautions = listOf("Do not eat any part of the plant", "Keep children and animals away", "Contact poison control or a veterinarian after suspected ingestion"),
+        funFact = "This plant can spread underground through rhizomes.", emoji = "🌱",
+        detailSources = listOf(source("NC State Extension: lily-of-the-valley", "https://plants.ces.ncsu.edu/plants/convallaria-majalis/common-name/lily-of-the-valley/")),
+        safetySources = listOf(
+            source("ASPCA: lily of the valley", "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lily-valley"),
+            source("NC State Extension: lily-of-the-valley", "https://plants.ces.ncsu.edu/plants/convallaria-majalis/common-name/lily-of-the-valley/")
+        ),
+        referencePhoto = ReferencePhoto(R.drawable.lily_valley, "Tobias Schönberg",
+            "https://commons.wikimedia.org/wiki/File:Convallaria_majalis_195895356.jpg", "CC0 1.0", CC0)
     )
 )

@@ -414,7 +414,8 @@ internal fun EcoEyeApp() {
                         nav.navigate("gallery") { popUpTo("home") { inclusive = false }; launchSingleTop = true }
                     },
                     onConfirm = { candidate, demo ->
-                        val known = plants.firstOrNull { normalizeScientific(it.scientific) == normalizeScientific(candidate.scientific) }
+                        val matchedName = matchCuratedSpecies(candidate.id, candidate.scientific)
+                        val known = plants.firstOrNull { it.scientific == matchedName }
                         val plant = if (known != null) known.copy(isDemo = demo, providerId = if (demo) null else candidate.id)
                         else Plant(
                             name = candidate.common ?: candidate.scientific,
@@ -480,5 +481,3 @@ internal fun EcoEyeApp() {
 private fun captureUriFor(context: Context, path: String): Uri = FileProvider.getUriForFile(
     context, "${context.packageName}.capturefiles", File(path)
 )
-
-private fun normalizeScientific(name: String): String = name.trim().replace(Regex("\\s+"), " ").lowercase(java.util.Locale.ROOT)

@@ -26,11 +26,10 @@ import com.example.ecoeye.ui.components.*
 internal fun SearchScreen(onPlant: (Plant) -> Unit) {
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("All") }
-    val filters = listOf("All", "Safe", "Caution", "Hazardous")
+    val filters = listOf("All", "Caution", "Hazardous")
     val results = plants.filter { p ->
         (query.isBlank() || p.name.contains(query, true) || p.scientific.contains(query, true)) &&
                 when (filter) {
-                    "Safe" -> p.risk == Risk.SAFE
                     "Caution" -> p.risk == Risk.CAUTION
                     "Hazardous" -> p.risk == Risk.HAZARDOUS || p.risk == Risk.TOXIC
                     else -> true

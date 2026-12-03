@@ -18,6 +18,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -46,21 +48,25 @@ internal fun DetailsScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Box(
-                Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(24.dp)).background(Mint),
-                contentAlignment = Alignment.Center
-            ) {
-                if (shown != null) {
+            if (shown != null) {
+                Text("Your submitted photo", fontWeight = FontWeight.Bold, color = Ink)
+                Box(
+                    Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(24.dp)).background(Mint),
+                    contentAlignment = Alignment.Center
+                ) {
                     Image(
-                        shown.asImageBitmap(), plant.name,
+                        shown.asImageBitmap(), "Your submitted photo",
                         modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
                     )
-                } else Text(plant.emoji, fontSize = 88.sp)
+                }
             }
             Column {
                 if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
                 Text(plant.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Forest)
-                Text(plant.scientific, color = Muted, fontStyle = FontStyle.Italic)
+                if (!plant.name.equals(plant.scientific, ignoreCase = true)) {
+                    Text(plant.scientific, color = Muted, fontStyle = FontStyle.Italic)
+                }
+                Text("Identification is not verified.", color = Muted, style = MaterialTheme.typography.bodySmall)
             }
             Card(
                 colors = CardDefaults.cardColors(containerColor = plant.risk.bg),
@@ -87,11 +93,41 @@ internal fun DetailsScreen(
                 }
             }
             Text(plant.description, color = Ink)
+            plant.identifyingFeatures?.let {
+                Text("Identifying features", fontWeight = FontWeight.Bold, color = Ink)
+                Text(it, color = Ink)
+            }
+            plant.referencePhoto?.let { photo ->
+                Text("Reference photo", fontWeight = FontWeight.Bold, color = Ink)
+                Text("For comparison only; this does not confirm an identification.", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Image(
+                    painterResource(photo.drawableId), "Reference photo of ${plant.scientific}",
+                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp)),
+                    contentScale = ContentScale.Fit
+                )
+                Text("Photo: ${photo.author} · ${photo.license} · resized", color = Muted, style = MaterialTheme.typography.bodySmall)
+                val uriHandler = LocalUriHandler.current
+                TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) { Text("Photo source and attribution") }
+                TextButton(onClick = { uriHandler.openUri(photo.licenseUrl) }) { Text("View photo license") }
+            }
+            SourceLinks("Information sources", plant.detailSources)
             Spacer(Modifier.height(4.dp))
         }
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton(if (isSaved) "Saved ✓  (tap to remove)" else "Save discovery", onClick = onSave)
             SecondaryButton("Plant safety", onSafety)
+        }
+    }
+}
+
+@Composable
+private fun SourceLinks(title: String, sources: List<ContentSource>) {
+    if (sources.isEmpty()) return
+    val uriHandler = LocalUriHandler.current
+    Text(title, fontWeight = FontWeight.Bold, color = Ink)
+    sources.forEach { source ->
+        TextButton(onClick = { uriHandler.openUri(source.url) }, contentPadding = PaddingValues(0.dp)) {
+            Text("${source.title} (reviewed ${source.reviewedOn})")
         }
     }
 }
@@ -113,6 +149,8 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
+            Text("Identification is not verified.", color = Muted, style = MaterialTheme.typography.bodySmall)
             Card(
                 colors = CardDefaults.cardColors(containerColor = plant.risk.bg),
                 shape = RoundedCornerShape(20.dp),
@@ -127,9 +165,10 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
             }
             if (plant.risk != Risk.UNKNOWN) {
                 Text("Who is at risk", fontWeight = FontWeight.Bold, color = Ink)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (petWarnings) RiskWho("🐾", "Pets", plant.pets, Modifier.weight(1f))
-                    RiskWho("🧑", "People", plant.people, Modifier.weight(1f))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RiskWho("🧑", "People", plant.people, Modifier.fillMaxWidth())
+                    if (petWarnings) RiskWho("🐾", "Pets", plant.pets, Modifier.fillMaxWidth())
+                    plant.otherAnimals?.let { RiskWho("🐎", "Other animals", it, Modifier.fillMaxWidth()) }
                 }
                 Text("Precautions", fontWeight = FontWeight.Bold, color = Ink)
                 Card(
@@ -148,6 +187,10 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
                     }
                 }
             }
+            SourceLinks("Safety sources", plant.safetySources)
+            if (plant.risk == Risk.UNKNOWN) {
+                Text("No curated safety source or fun fact is available for this candidate.", color = Muted)
+            }
             InfoCard(
                 "If you think you've been exposed",
                 "Contact a poison control center, doctor, or veterinarian right away.",
@@ -158,7 +201,10 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
                 style = MaterialTheme.typography.bodySmall, color = Muted
             )
         }
-        Column(Modifier.padding(20.dp)) { PrimaryButton("Continue", onClick = onNext) }
+        Column(Modifier.padding(20.dp)) {
+            if (plant.risk == Risk.UNKNOWN) PrimaryButton("Back to details", onClick = onBack)
+            else PrimaryButton("Continue", onClick = onNext)
+        }
     }
 }
 
@@ -185,10 +231,11 @@ internal fun FunFactScreen(
     Column(Modifier.fillMaxSize()) {
         TopBar("Fun fact", onBack)
         Column(
-            Modifier.weight(1f).padding(horizontal = 24.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
             Box(Modifier.size(72.dp).background(InfoBg, CircleShape), contentAlignment = Alignment.Center) {
                 Text("💡", fontSize = 34.sp)
             }
