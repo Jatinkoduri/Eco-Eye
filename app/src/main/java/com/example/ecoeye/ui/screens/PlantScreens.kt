@@ -1,0 +1,244 @@
+package com.example.ecoeye.ui.screens
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+import com.example.ecoeye.data.model.*
+import com.example.ecoeye.ui.theme.*
+import com.example.ecoeye.ui.components.*
+
+// ---------- Species details ----------
+@Composable
+internal fun DetailsScreen(
+    plant: Plant,
+    photo: Bitmap?,
+    photoUri: Uri?,
+    isSaved: Boolean,
+    onBack: () -> Unit,
+    onSafety: () -> Unit,
+    onSave: () -> Unit
+) {
+    val context = LocalContext.current
+    val uriBitmap = remember(photoUri) {
+        photoUri?.let {
+            try {
+                val opts = BitmapFactory.Options().apply { inSampleSize = 4 } // avoid huge images
+                context.contentResolver.openInputStream(it)?.use { s -> BitmapFactory.decodeStream(s, null, opts) }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+    val shown = photo ?: uriBitmap
+
+    Column(Modifier.fillMaxSize()) {
+        TopBar("", onBack)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(24.dp)).background(Mint),
+                contentAlignment = Alignment.Center
+            ) {
+                if (shown != null) {
+                    Image(
+                        shown.asImageBitmap(), plant.name,
+                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
+                    )
+                } else Text(plant.emoji, fontSize = 88.sp)
+            }
+            Column {
+                Text(plant.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Forest)
+                Text(plant.scientific, color = Muted, fontStyle = FontStyle.Italic)
+            }
+            Card(
+                colors = CardDefaults.cardColors(containerColor = plant.risk.bg),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(plant.risk.icon, fontSize = 22.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(plant.risk.label, fontWeight = FontWeight.Bold, color = plant.risk.fg)
+                        Text("Tap “Plant safety” for details", color = Ink, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DetailRow("Family", plant.family)
+                    DetailRow("Habitat", plant.habitat)
+                }
+            }
+            Text(plant.description, color = Ink)
+            Spacer(Modifier.height(4.dp))
+        }
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton(if (isSaved) "Saved ✓  (tap to remove)" else "Save discovery", onClick = onSave)
+            SecondaryButton("Plant safety", onSafety)
+        }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth()) {
+        Text(label, color = Muted, modifier = Modifier.width(90.dp))
+        Text(value, color = Ink, fontWeight = FontWeight.Medium)
+    }
+}
+
+// ---------- Safety ----------
+@Composable
+internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit, onNext: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        TopBar("Plant safety", onBack)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = plant.risk.bg),
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(plant.risk.icon, fontSize = 36.sp)
+                    Text(plant.risk.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = plant.risk.fg)
+                    Text(plant.name, fontWeight = FontWeight.SemiBold)
+                    Text(plant.safety, color = Ink)
+                }
+            }
+            Text("Who is at risk", fontWeight = FontWeight.Bold, color = Ink)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (petWarnings) RiskWho("🐾", "Pets", plant.pets, Modifier.weight(1f))
+                RiskWho("🧑", "People", plant.people, Modifier.weight(1f))
+            }
+            Text("Precautions", fontWeight = FontWeight.Bold, color = Ink)
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    plant.precautions.forEach {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.CheckCircle, null, tint = Forest, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(it, color = Ink)
+                        }
+                    }
+                }
+            }
+            InfoCard(
+                "If you think you've been exposed",
+                "Contact a poison control center, doctor, or veterinarian right away.",
+                "ℹ️", bg = InfoBg, titleColor = InfoInk
+            )
+            Text(
+                "This educational prototype is not a substitute for professional identification or medical/veterinary advice.",
+                style = MaterialTheme.typography.bodySmall, color = Muted
+            )
+        }
+        Column(Modifier.padding(20.dp)) { PrimaryButton("Continue", onClick = onNext) }
+    }
+}
+
+@Composable
+private fun RiskWho(emoji: String, who: String, text: String, modifier: Modifier) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp)) {
+            Text(emoji, fontSize = 22.sp)
+            Text(who, fontWeight = FontWeight.Bold, color = Forest)
+            Text(text, color = Ink, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+// ---------- Fun fact ----------
+@Composable
+internal fun FunFactScreen(
+    plant: Plant,
+    isSaved: Boolean,
+    onBack: () -> Unit,
+    onSave: () -> Unit,
+    onExplore: () -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        TopBar("Fun fact", onBack)
+        Column(
+            Modifier.weight(1f).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(Modifier.size(72.dp).background(InfoBg, CircleShape), contentAlignment = Alignment.Center) {
+                Text("💡", fontSize = 34.sp)
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("Did you know?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+            Spacer(Modifier.height(10.dp))
+            Text(plant.funFact, color = Ink, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+        }
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton(if (isSaved) "Saved ✓  (tap to remove)" else "Save discovery", onClick = onSave)
+            SecondaryButton("Explore another", onExplore)
+        }
+    }
+}
+
+// ---------- Saved confirmation ----------
+@Composable
+internal fun SavedConfirmScreen(plant: Plant, onViewSaved: () -> Unit, onKeepExploring: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(Icons.Filled.CheckCircle, null, tint = Forest, modifier = Modifier.size(64.dp))
+        Spacer(Modifier.height(12.dp))
+        Text("Discovery saved!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(20.dp))
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(plant.emoji, fontSize = 64.sp)
+                Text(plant.name, fontWeight = FontWeight.Bold, color = Forest, style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(6.dp))
+                RiskBadge(plant.risk)
+            }
+        }
+        Spacer(Modifier.height(28.dp))
+        PrimaryButton("View saved", onClick = onViewSaved)
+        Spacer(Modifier.height(10.dp))
+        SecondaryButton("Keep exploring", onKeepExploring)
+    }
+}
