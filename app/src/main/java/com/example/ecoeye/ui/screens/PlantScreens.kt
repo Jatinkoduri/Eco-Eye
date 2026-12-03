@@ -70,7 +70,7 @@ internal fun DetailsScreen(
                 if (!plant.name.equals(plant.scientific, ignoreCase = true)) {
                     Text(plant.scientific, color = Muted, fontStyle = FontStyle.Italic)
                 }
-                Text("Identification is not verified.", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text(if (discovery == null || discovery.origin == "curated") "Catalog plant; not an identification." else "Identification is not verified.", color = Muted, style = MaterialTheme.typography.bodySmall)
                 discovery?.let {
                     Text("Recorded ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.identifiedAt))}", color = Muted, style = MaterialTheme.typography.bodySmall)
                     it.score?.let { score -> Text("Provider estimate: ${kotlin.math.round(score * 100).toInt()}%", color = Muted, style = MaterialTheme.typography.bodySmall) }
@@ -261,7 +261,7 @@ internal fun FunFactScreen(
 
 // ---------- Saved confirmation ----------
 @Composable
-internal fun SavedConfirmScreen(plant: Plant, onViewSaved: () -> Unit, onKeepExploring: () -> Unit) {
+internal fun SavedConfirmScreen(plant: Plant, isCatalog: Boolean, onViewSaved: () -> Unit, onKeepExploring: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -269,7 +269,7 @@ internal fun SavedConfirmScreen(plant: Plant, onViewSaved: () -> Unit, onKeepExp
     ) {
         Icon(Icons.Filled.CheckCircle, null, tint = Forest, modifier = Modifier.size(64.dp))
         Spacer(Modifier.height(12.dp))
-        Text("Discovery saved!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+        Text(if (isCatalog) "Catalog plant saved!" else "Discovery saved!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(20.dp))
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {

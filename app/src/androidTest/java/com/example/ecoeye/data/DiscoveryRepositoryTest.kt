@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import android.content.Context
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -84,5 +85,45 @@ class DiscoveryRepositoryTest {
         assertNull(database.discoveries().get("corrupt"))
         assertFalse(File(directory, "corrupt.pending").exists())
         assertTrue(corrupt.exists())
+    }
+
+    @Test fun historyClearKeepsSavedAndSharedPhotosAndDeletesOnlyUnreferenced() = runBlocking {
+        val source = image()
+        val old = repo.retain(item("old").copy(identifiedAt = 100), source.path)
+        val saved = repo.retain(item("saved").copy(identifiedAt = 200), source.path)
+        repo.setSaved(saved, true, null)
+        val shared = item("shared").copy(identifiedAt = 300, photo = saved.photo)
+        database.discoveries().insert(shared)
+        assertEquals(listOf("shared", "saved", "old"), repo.records.first().map { it.id })
+        val unrelated = File(directory, "unrelated.txt").apply { writeText("keep") }
+        assertFalse(repo.clearHistory())
+        assertNull(database.discoveries().get(old.id))
+        assertNull(database.discoveries().get(shared.id))
+        assertFalse(repo.ownedFile(old.photo!!)!!.exists())
+        assertTrue(repo.ownedFile(saved.photo!!)!!.exists())
+        assertTrue(unrelated.exists())
+        val kept = database.discoveries().get(saved.id)!!
+        assertTrue(kept.saved)
+        assertFalse(kept.inHistory)
+        assertTrue(repo.records.first().none { it.inHistory })
+    }
+
+    @Test fun clearedSavedHistoryRemainsAbsentAfterDatabaseReopen() = runBlocking {
+        val dbName = "task009-test-${UUID.randomUUID()}.db"
+        val first = Room.databaseBuilder(context, DiscoveryDatabase::class.java, dbName).build()
+        try {
+            val testRepo = DiscoveryRepository(context, first, directory)
+            val saved = testRepo.retain(item("persistent"), null)
+            testRepo.setSaved(saved, true, null)
+            assertFalse(testRepo.clearHistory())
+            first.close()
+            val reopened = Room.databaseBuilder(context, DiscoveryDatabase::class.java, dbName).build()
+            try {
+                val record = reopened.discoveries().get("persistent")!!
+                assertTrue(record.saved)
+                assertFalse(record.inHistory)
+                assertTrue(reopened.discoveries().observe().first().none { it.inHistory })
+            } finally { reopened.close() }
+        } finally { first.close(); context.deleteDatabase(dbName) }
     }
 }

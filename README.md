@@ -27,6 +27,10 @@ Storage uses Android's [Room persistence library](https://developer.android.com/
 
 When History is disabled, a new unsaved discovery is temporary. Saving it explicitly retains the record and its photo. Removing a saved record keeps it if that record was retained in History; otherwise its record and any unreferenced private photo are deleted. The History setting itself is not persisted in this version. If the app cannot retain a photo or write the database it reports a failure; missing photos show an unavailable message. Data and private photos are removed from the device on uninstall or app-data deletion. Android system backup may retain and restore app data depending on device settings; the app has no separate cloud sync or photo export.
 
+History is ordered newest first. **Clear history** asks for confirmation, removes unsaved history records and their unreferenced photos, and removes saved discoveries from History while retaining them and their photos in Saved. Switching History off affects future identifications and does not clear existing entries.
+
+Search covers only the bundled plant catalog, by common or scientific name. Name searches and risk filters work together; Reset search clears both. Catalog browsing does not create History entries.
+
 ## Local identification backend
 
 The development proxy accepts only loopback connections and is not intended for public deployment. With Python 3.10 or later:

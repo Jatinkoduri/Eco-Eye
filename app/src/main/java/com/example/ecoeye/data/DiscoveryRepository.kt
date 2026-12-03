@@ -41,6 +41,12 @@ internal interface DiscoveryDao {
     suspend fun photoReferences(path: String): Int
     @Query("SELECT photo FROM discoveries WHERE photo IS NOT NULL")
     suspend fun photoNames(): List<String>
+    @Query("SELECT photo FROM discoveries WHERE inHistory = 1 AND saved = 0 AND photo IS NOT NULL")
+    suspend fun removableHistoryPhotos(): List<String>
+    @Query("DELETE FROM discoveries WHERE inHistory = 1 AND saved = 0")
+    suspend fun deleteUnsavedHistory()
+    @Query("UPDATE discoveries SET inHistory = 0 WHERE inHistory = 1 AND saved = 1")
+    suspend fun detachSavedHistory()
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(item: Discovery): Long
     @Update suspend fun update(item: Discovery)
@@ -83,6 +89,25 @@ internal class DiscoveryRepository(
     private val dao = database.discoveries()
     private val mutex = Mutex()
     val records = dao.observe()
+
+    suspend fun clearHistory(): Boolean = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            val candidates = database.withTransaction {
+                val photos = dao.removableHistoryPhotos().distinct()
+                dao.deleteUnsavedHistory()
+                dao.detachSavedHistory()
+                photos
+            }
+            var cleanupFailed = false
+            candidates.forEach { name ->
+                try {
+                    val file = ownedFile(name)
+                    if (dao.photoReferences(name) == 0 && file != null && file.exists() && !file.delete()) cleanupFailed = true
+                } catch (_: Exception) { cleanupFailed = true }
+            }
+            cleanupFailed
+        }
+    }
 
     suspend fun cleanAbandonedPhotos() = mutex.withLock {
         withContext(Dispatchers.IO) {

@@ -9,15 +9,22 @@ import androidx.lifecycle.viewModelScope
 import com.example.ecoeye.data.Discovery
 import com.example.ecoeye.data.DiscoveryRepository
 import com.example.ecoeye.data.PhotoCleanupException
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 internal sealed interface DiscoveryEvent {
     data class Confirmed(val discovery: Discovery) : DiscoveryEvent
     data class Saved(val id: String, val discovery: Discovery?, val saved: Boolean, val cleanupFailed: Boolean = false) : DiscoveryEvent
     data class Failed(val message: String) : DiscoveryEvent
+    data class HistoryCleared(val cleanupFailed: Boolean) : DiscoveryEvent
+}
+
+internal sealed interface DiscoveryLoadState {
+    data object Loading : DiscoveryLoadState
+    data class Ready(val records: List<Discovery>) : DiscoveryLoadState
+    data object Error : DiscoveryLoadState
 }
 
 internal class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
@@ -26,15 +33,35 @@ internal class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var event by mutableStateOf<DiscoveryEvent?>(null)
         private set
-    val records = repository.records.catch {
-        event = DiscoveryEvent.Failed("Could not load saved discoveries.")
-        emit(emptyList())
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    private val mutableLoadState = MutableStateFlow<DiscoveryLoadState>(DiscoveryLoadState.Loading)
+    val loadState = mutableLoadState.asStateFlow()
+    private var loadJob: Job? = null
 
     init {
+        retryLoading()
         viewModelScope.launch {
             try { repository.cleanAbandonedPhotos() }
             catch (_: Exception) { event = DiscoveryEvent.Failed("Could not check discovery photo storage.") }
+        }
+    }
+
+    fun retryLoading() {
+        loadJob?.cancel()
+        mutableLoadState.value = DiscoveryLoadState.Loading
+        loadJob = viewModelScope.launch {
+            try { repository.records.collect { mutableLoadState.value = DiscoveryLoadState.Ready(it) } }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { mutableLoadState.value = DiscoveryLoadState.Error }
+        }
+    }
+
+    fun clearHistory() {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            try { event = DiscoveryEvent.HistoryCleared(repository.clearHistory()) }
+            catch (_: Exception) { event = DiscoveryEvent.Failed("Could not clear history. Please try again.") }
+            finally { busy = false }
         }
     }
 

@@ -45,7 +45,8 @@ internal fun EcoEyeApp() {
 
     var selectedPlant by rememberSaveable { mutableStateOf(plants[0]) }
     val discoveries: DiscoveryViewModel = viewModel()
-    val records by discoveries.records.collectAsState()
+    val loadState by discoveries.loadState.collectAsState()
+    val records = (loadState as? DiscoveryLoadState.Ready)?.records.orEmpty()
     val savedPlants = records.filter { it.saved }
     val history = records.filter { it.inHistory }
     var selectedDiscovery by rememberSaveable { mutableStateOf<Discovery?>(null) }
@@ -104,7 +105,8 @@ internal fun EcoEyeApp() {
         go("details")
     }
 
-    fun openDiscovery(item: Discovery) {
+    fun openDiscovery(id: String) {
+        val item = records.firstOrNull { it.id == id } ?: return
         selectedDiscovery = item
         selectedPlant = item.plant()
         go("details")
@@ -143,6 +145,10 @@ internal fun EcoEyeApp() {
                 })
             }
             is DiscoveryEvent.Failed -> { discoveries.consume(); snackbar.showSnackbar(event.message) }
+            is DiscoveryEvent.HistoryCleared -> {
+                discoveries.consume()
+                snackbar.showSnackbar(if (event.cleanupFailed) "History cleared, but some photos could not be deleted. Cleanup will be retried." else "History cleared")
+            }
             null -> Unit
         }
     }
@@ -312,20 +318,28 @@ internal fun EcoEyeApp() {
                 ListScreen(
                     title = "History",
                     subtitle = "Plants you've identified",
+                    loadState = loadState,
                     items = history,
                     emptyText = "Nothing identified yet",
                     onPlant = { openDiscovery(it) },
-                    onEmptyAction = { goTab("home") }
+                    onEmptyAction = { goTab("home") },
+                    photoFile = discoveries.repository::ownedFile,
+                    onRetry = discoveries::retryLoading,
+                    onClearHistory = discoveries::clearHistory,
+                    busy = discoveries.busy
                 )
             }
             composable("saved") {
                 ListScreen(
                     title = "Saved",
                     subtitle = "Your saved discoveries",
+                    loadState = loadState,
                     items = savedPlants,
                     emptyText = "No saved plants yet",
                     onPlant = { openDiscovery(it) },
-                    onEmptyAction = { goTab("home") }
+                    onEmptyAction = { goTab("home") },
+                    photoFile = discoveries.repository::ownedFile,
+                    onRetry = discoveries::retryLoading
                 )
             }
             composable("profile") {
@@ -495,6 +509,7 @@ internal fun EcoEyeApp() {
                 BackHandler { nav.popBackStack("details", inclusive = false) }
                 SavedConfirmScreen(
                     plant = selectedPlant,
+                    isCatalog = selectedDiscovery?.origin == "curated",
                     onViewSaved = { goTab("saved") },
                     onKeepExploring = { goTab("home") }
                 )

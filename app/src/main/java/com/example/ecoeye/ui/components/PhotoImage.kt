@@ -16,13 +16,13 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal fun decodePhoto(context: Context, uri: Uri): Bitmap? = try {
+internal fun decodePhoto(context: Context, uri: Uri, maxDimension: Int = 1600): Bitmap? = try {
     val resolver = context.contentResolver
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null else {
         var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1600) sample *= 2
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxDimension) sample *= 2
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
         val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
         val orientation = try {
@@ -47,11 +47,11 @@ internal fun decodePhoto(context: Context, uri: Uri): Bitmap? = try {
 } catch (_: Exception) { null }
 
 @Composable
-internal fun rememberPhoto(uri: Uri?): Bitmap? {
+internal fun rememberPhoto(uri: Uri?, maxDimension: Int = 1600): Bitmap? {
     val context = LocalContext.current
-    var photo by remember(uri) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(uri) {
-        if (uri != null) photo = withContext(Dispatchers.IO) { decodePhoto(context, uri) }
+    var photo by remember(uri, maxDimension) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(uri, maxDimension) {
+        if (uri != null) photo = withContext(Dispatchers.IO) { decodePhoto(context, uri, maxDimension) }
     }
     return photo
 }
