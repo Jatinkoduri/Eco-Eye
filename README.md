@@ -23,6 +23,17 @@ This is an interactive course prototype, not a production plant-identification s
 - JDK 17
 - Internet connection for the first Gradle dependency sync
 
+## Build and lint
+
+Use JDK 17 for the Gradle daemon, then run these commands from the project root:
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:lintDebug
+```
+
+In Android Studio, set the Gradle JDK to JDK 17. If a local `gradle/gradle-daemon-jvm.properties` specifies another Java version, its daemon criteria take precedence over `JAVA_HOME`; update the local Gradle JDK configuration to use 17. The lint tooling in this project fails to initialize with Java 25.
+
 ## Run the app
 
 1. Download and unzip the project.
