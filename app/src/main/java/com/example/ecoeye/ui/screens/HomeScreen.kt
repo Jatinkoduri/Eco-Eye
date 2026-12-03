@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -29,21 +31,24 @@ import com.example.ecoeye.ui.theme.*
 
 // ---------- Home ----------
 @Composable
-internal fun HomeNavigation(onSearch: () -> Unit, onHistory: () -> Unit, onSaved: () -> Unit, onProfile: () -> Unit) {
+internal fun HomeNavigation(selected: String, onTab: (String) -> Unit) {
     Surface(color = Color(0xFFFCFDF9), shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(76.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf(
-                Triple("Search", Icons.Outlined.Search, onSearch),
-                Triple("History", Icons.Outlined.MenuBook, onHistory),
-                Triple("Saved", Icons.Outlined.BookmarkBorder, onSaved),
-                Triple("Profile", Icons.Outlined.Person, onProfile)
-            ).forEachIndexed { index, (label, icon, action) ->
-                Column(Modifier.weight(1f).fillMaxHeight().clickable(onClick = action),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    val tint = if (index == 0) Color(0xFF174C29) else Color(0xFF344D3D)
+                Triple("home", "Home", Icons.Outlined.Home),
+                Triple("search", "Search", Icons.Outlined.Search),
+                Triple("history", "History", Icons.Outlined.MenuBook),
+                Triple("saved", "Saved", Icons.Outlined.BookmarkBorder),
+                Triple("profile", "Profile", Icons.Outlined.Person)
+            ).forEach { (route, label, icon) ->
+                val isSelected = selected == route
+                Column(Modifier.weight(1f).fillMaxHeight().selectable(
+                    selected = isSelected, role = Role.Tab, onClick = { onTab(route) }
+                ), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    val tint = if (isSelected) Color(0xFF174C29) else Color(0xFF68776B)
                     Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.height(3.dp))
-                    Text(label, color = tint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(label, color = tint, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
                 }
             }
         }

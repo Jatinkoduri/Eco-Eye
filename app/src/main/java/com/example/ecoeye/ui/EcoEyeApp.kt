@@ -5,15 +5,10 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -26,7 +21,7 @@ import com.example.ecoeye.ui.theme.*
 import com.example.ecoeye.ui.screens.*
 
 private val mainTabs = listOf("home", "search", "history", "saved", "profile")
-private val fullScreenRoutes = listOf("camera", "gallery", "identifying")
+private val fullScreenRoutes = listOf("camera", "gallery", "identifying", "savedConfirm")
 
 @Composable
 internal fun EcoEyeApp() {
@@ -52,10 +47,16 @@ internal fun EcoEyeApp() {
     // ----- navigation helpers -----
     fun go(route: String) = nav.navigate(route) { launchSingleTop = true }
 
-    // Jump to a tab and clear everything above Home, so you never get stuck.
-    fun goTab(route: String) = nav.navigate(route) {
-        popUpTo("home") { inclusive = false }
-        launchSingleTop = true
+    fun goTab(route: String) {
+        if (current == route) return
+        if (route == "home") {
+            nav.popBackStack("home", inclusive = false)
+        } else {
+            nav.navigate(route) {
+                popUpTo("home") { inclusive = false }
+                launchSingleTop = true
+            }
+        }
     }
 
     fun startIdentify() = nav.navigate("identifying") {
@@ -105,32 +106,11 @@ internal fun EcoEyeApp() {
         containerColor = Pale,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (showNav && current == "home") {
-                HomeNavigation(onSearch = { goTab("search") }, onHistory = { goTab("history") },
-                    onSaved = { goTab("saved") }, onProfile = { goTab("profile") })
-            } else if (showNav) {
-                NavigationBar(containerColor = Color.White) {
-                    val items = listOf(
-                        Triple("home", "Home", Icons.Outlined.Home),
-                        Triple("search", "Search", Icons.Outlined.Search),
-                        Triple("history", "History", Icons.Outlined.History),
-                        Triple("saved", "Saved", Icons.Outlined.BookmarkBorder),
-                        Triple("profile", "Profile", Icons.Outlined.Person)
-                    )
-                    items.forEach { (route, label, icon) ->
-                        NavigationBarItem(
-                            selected = lastTab == route,
-                            onClick = { goTab(route) },
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label, fontSize = 11.sp) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Forest,
-                                selectedTextColor = Forest,
-                                indicatorColor = Mint
-                            )
-                        )
-                    }
-                }
+            if (showNav) {
+                HomeNavigation(
+                    selected = if (current in mainTabs) current!! else lastTab,
+                    onTab = { goTab(it) }
+                )
             }
         }
     ) { padding ->
@@ -245,7 +225,7 @@ internal fun EcoEyeApp() {
                 )
             }
             composable("savedConfirm") {
-                BackHandler { goTab("home") }
+                BackHandler { nav.popBackStack("details", inclusive = false) }
                 SavedConfirmScreen(
                     plant = selectedPlant,
                     onViewSaved = { goTab("saved") },
