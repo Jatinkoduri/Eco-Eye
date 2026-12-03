@@ -19,6 +19,14 @@ Choose **Identify with Pl@ntNet** after reviewing a photo for live candidates, o
 
 The image-based identification service is based on the [Pl@ntNet recognition API](https://my.plantnet.org/). Photos are sent to Pl@ntNet; the backend does not permanently store uploads. JPEG and PNG images up to 10 MB are supported. Review [Pl@ntNet's terms](https://my.plantnet.org/terms_of_use) and your account's quota before use.
 
+## Local discoveries
+
+Confirmed identifications are stored on this device in a versioned Room database when History is enabled. Every confirmation has its own record, including repeated identifications of the same species. Each retained record contains the selected candidate's available provider details, score and timestamp; curated plant information and reference photographs remain separate. Submitted photos are copied to private app storage and can be reopened offline without an identification request.
+
+Storage uses Android's [Room persistence library](https://developer.android.com/training/data-storage/room) and [app-specific internal files](https://developer.android.com/training/data-storage/app-specific).
+
+When History is disabled, a new unsaved discovery is temporary. Saving it explicitly retains the record and its photo. Removing a saved record keeps it if that record was retained in History; otherwise its record and any unreferenced private photo are deleted. The History setting itself is not persisted in this version. If the app cannot retain a photo or write the database it reports a failure; missing photos show an unavailable message. Data and private photos are removed from the device on uninstall or app-data deletion. Android system backup may retain and restore app data depending on device settings; the app has no separate cloud sync or photo export.
+
 ## Local identification backend
 
 The development proxy accepts only loopback connections and is not intended for public deployment. With Python 3.10 or later:

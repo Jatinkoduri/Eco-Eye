@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 import com.example.ecoeye.data.model.*
+import com.example.ecoeye.data.Discovery
 import com.example.ecoeye.ui.theme.*
 import com.example.ecoeye.ui.components.*
 
@@ -35,6 +36,7 @@ import com.example.ecoeye.ui.components.*
 internal fun DetailsScreen(
     plant: Plant,
     photoUri: Uri?,
+    discovery: Discovery?,
     isSaved: Boolean,
     onBack: () -> Unit,
     onSafety: () -> Unit,
@@ -59,6 +61,8 @@ internal fun DetailsScreen(
                         modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
                     )
                 }
+            } else if (photoUri != null) {
+                Text("Submitted photo unavailable or loading.", color = Muted)
             }
             Column {
                 if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
@@ -67,6 +71,10 @@ internal fun DetailsScreen(
                     Text(plant.scientific, color = Muted, fontStyle = FontStyle.Italic)
                 }
                 Text("Identification is not verified.", color = Muted, style = MaterialTheme.typography.bodySmall)
+                discovery?.let {
+                    Text("Recorded ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.identifiedAt))}", color = Muted, style = MaterialTheme.typography.bodySmall)
+                    it.score?.let { score -> Text("Provider estimate: ${kotlin.math.round(score * 100).toInt()}%", color = Muted, style = MaterialTheme.typography.bodySmall) }
+                }
             }
             Card(
                 colors = CardDefaults.cardColors(containerColor = plant.risk.bg),

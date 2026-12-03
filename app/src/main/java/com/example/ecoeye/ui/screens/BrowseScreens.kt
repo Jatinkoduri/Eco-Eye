@@ -91,9 +91,9 @@ internal fun SearchScreen(onPlant: (Plant) -> Unit) {
 internal fun ListScreen(
     title: String,
     subtitle: String,
-    items: List<Plant>,
+    items: List<Discovery>,
     emptyText: String,
-    onPlant: (Plant) -> Unit,
+    onPlant: (Discovery) -> Unit,
     onEmptyAction: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -112,7 +112,12 @@ internal fun ListScreen(
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(items) { PlantRow(it) { onPlant(it) } }
+                items(items, key = { it.id }) { discovery ->
+                    Column {
+                        PlantRow(discovery.plant()) { onPlant(discovery) }
+                        Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(discovery.identifiedAt)), color = Muted, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
         }
     }

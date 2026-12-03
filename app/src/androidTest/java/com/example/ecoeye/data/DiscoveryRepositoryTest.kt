@@ -1,0 +1,88 @@
+﻿package com.example.ecoeye.data
+
+import android.graphics.Bitmap
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import android.content.Context
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.util.UUID
+
+@RunWith(AndroidJUnit4::class)
+class DiscoveryRepositoryTest {
+    private lateinit var context: Context
+    private lateinit var database: DiscoveryDatabase
+    private lateinit var directory: File
+    private lateinit var repo: DiscoveryRepository
+    @Before fun setup() {
+        context = ApplicationProvider.getApplicationContext()
+        database = Room.inMemoryDatabaseBuilder(context, DiscoveryDatabase::class.java).build()
+        directory = File(context.cacheDir, "discovery-test-${UUID.randomUUID()}")
+        repo = DiscoveryRepository(context, database, directory)
+    }
+    @After fun tearDown() { database.close(); directory.deleteRecursively() }
+
+    private fun item(id: String, history: Boolean = true, origin: String = "live") = Discovery(
+        id, 1000, origin, if (origin == "live") "Pl@ntNet" else null,
+        if (origin == "live") "3039194" else null, "Parthenocissus quinquefolia", "Virginia Creeper",
+        "Vitaceae", if (origin == "live") 0.87 else null, null, history, false
+    )
+    private fun image(): File {
+        directory.mkdirs()
+        val f = File(directory, "test-source.png")
+        Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).also { bitmap ->
+            f.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+        }
+        return f
+    }
+    @Test fun retainedRecordsRemainDistinctAndKeepProviderAndOrigin() = runBlocking {
+        val source = image()
+        val first = repo.retain(item("one"), source.path)
+        val second = repo.retain(item("two", origin = "demo"), source.path)
+        assertEquals(first, repo.retain(item("one"), source.path))
+        assertEquals("Pl@ntNet", database.discoveries().get("one")?.provider)
+        assertEquals("3039194", database.discoveries().get("one")?.providerId)
+        assertEquals(0.87, database.discoveries().get("one")!!.score!!, 0.0)
+        assertEquals("demo", database.discoveries().get("two")?.origin)
+        assertNotEquals(first.id, second.id)
+        assertNotEquals(first.photo, second.photo)
+        assertTrue(repo.ownedFile(first.photo!!)!!.isFile)
+        assertTrue(repo.setSaved(first, true, null)!!.saved)
+        assertFalse(repo.setSaved(first, false, null)!!.saved)
+        assertNotNull(database.discoveries().get("one"))
+    }
+    @Test fun historyOffIsRetainedOnlyWhenSavedAndCleansPhoto() = runBlocking {
+        val source = image()
+        val unsaved = item("off", history = false)
+        assertNull(database.discoveries().get(unsaved.id))
+        val saved = repo.setSaved(unsaved, true, source.path)!!
+        assertTrue(saved.saved)
+        assertEquals(saved, repo.setSaved(unsaved, true, source.path))
+        val owned = repo.ownedFile(saved.photo!!)!!
+        assertTrue(owned.isFile)
+        assertNull(repo.setSaved(saved, false, null))
+        assertNull(database.discoveries().get(saved.id))
+        assertFalse(owned.exists())
+        assertTrue(source.exists())
+    }
+    @Test fun invalidPhotoCannotCreateMisleadingRecord() = runBlocking {
+        try { repo.retain(item("bad"), File(directory, "missing").path); fail("expected failure") }
+        catch (_: IllegalArgumentException) { }
+        assertNull(database.discoveries().get("bad"))
+        assertNull(repo.ownedFile("../outside.jpg"))
+        directory.mkdirs()
+        val corrupt = File(directory, "corrupt.png").apply { writeText("not an image") }
+        try { repo.retain(item("corrupt"), corrupt.path); fail("expected failure") }
+        catch (_: IllegalArgumentException) { }
+        assertNull(database.discoveries().get("corrupt"))
+        assertFalse(File(directory, "corrupt.pending").exists())
+        assertTrue(corrupt.exists())
+    }
+}

@@ -44,10 +44,14 @@ internal fun EcoEyeApp() {
     val snackbar = remember { SnackbarHostState() }
 
     var selectedPlant by rememberSaveable { mutableStateOf(plants[0]) }
-    var savedPlants by remember { mutableStateOf(listOf<Plant>()) }
+    val discoveries: DiscoveryViewModel = viewModel()
+    val records by discoveries.records.collectAsState()
+    val savedPlants = records.filter { it.saved }
+    val history = records.filter { it.inHistory }
+    var selectedDiscovery by rememberSaveable { mutableStateOf<Discovery?>(null) }
+    var flowId by rememberSaveable { mutableStateOf<String?>(null) }
     var demoMode by rememberSaveable { mutableStateOf(false) }
     val identification: IdentificationViewModel = viewModel()
-    var history by remember { mutableStateOf(listOf(plants[3], plants[1], plants[0])) }
     var pendingImportUri by rememberSaveable { mutableStateOf<String?>(null) }
     var importPermission by rememberSaveable { mutableStateOf(false) }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
@@ -57,7 +61,6 @@ internal fun EcoEyeApp() {
     var validatingCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var reviewedCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var acceptedCapture by rememberSaveable { mutableStateOf<String?>(null) }
-    var photoForPlant by rememberSaveable { mutableStateOf<String?>(null) } // photo only shows for this plant
     var lastTab by remember { mutableStateOf("home") }
     var alertsOn by remember { mutableStateOf(true) }
     var historyOn by remember { mutableStateOf(true) }
@@ -88,6 +91,7 @@ internal fun EcoEyeApp() {
     }
 
     fun identify(demo: Boolean) {
+        flowId = java.util.UUID.randomUUID().toString()
         demoMode = demo
         val uri = acceptedCapture?.let { captureUriFor(context, it) } ?: acceptedImport?.let { Uri.fromFile(File(it)) }
         if (demo) identification.demo(plants) else identification.start(context, uri, context.getString(R.string.backend_base_url))
@@ -95,17 +99,51 @@ internal fun EcoEyeApp() {
     }
 
     fun openPlant(p: Plant) {
+        selectedDiscovery = null
         selectedPlant = p
         go("details")
     }
 
-    fun toggleSave(p: Plant, openConfirm: Boolean) {
-        if (savedPlants.any { it.scientific.equals(p.scientific, ignoreCase = true) }) {
-            savedPlants = savedPlants.filterNot { it.scientific.equals(p.scientific, ignoreCase = true) }
-            scope.launch { snackbar.showSnackbar("Removed from saved") }
-        } else {
-            savedPlants = savedPlants + p
-            if (openConfirm) go("savedConfirm")
+    fun openDiscovery(item: Discovery) {
+        selectedDiscovery = item
+        selectedPlant = item.plant()
+        go("details")
+    }
+
+    fun toggleSave(p: Plant) {
+        val item = selectedDiscovery ?: Discovery(
+            id = java.util.UUID.randomUUID().toString(), identifiedAt = System.currentTimeMillis(),
+            origin = "curated", provider = null, providerId = null, scientific = p.scientific,
+            common = p.name, family = p.family, score = null, photo = null, inHistory = false, saved = false
+        ).also { selectedDiscovery = it }
+        val stored = records.firstOrNull { it.id == item.id }
+        val source = if (item.id == flowId) acceptedCapture ?: acceptedImport else null
+        discoveries.save(stored ?: item, source, !(stored?.saved ?: item.saved))
+    }
+
+    LaunchedEffect(discoveries.event) {
+        when (val event = discoveries.event) {
+            is DiscoveryEvent.Confirmed -> {
+                discoveries.consume()
+                if (nav.currentDestination?.route == "identifying") {
+                    selectedDiscovery = event.discovery
+                    selectedPlant = event.discovery.plant()
+                    nav.navigate("details") { popUpTo("identifying") { inclusive = true }; launchSingleTop = true }
+                }
+            }
+            is DiscoveryEvent.Saved -> {
+                val stillSelected = selectedDiscovery?.id == event.id
+                if (stillSelected) selectedDiscovery = event.discovery ?: selectedDiscovery?.copy(saved = false, photo = null)
+                discoveries.consume()
+                if (event.saved && stillSelected && nav.currentDestination?.route in listOf("details", "funfact")) go("savedConfirm")
+                else snackbar.showSnackbar(when {
+                    event.cleanupFailed -> "Removed, but photo cleanup failed. The app will retry later."
+                    event.saved -> "Discovery saved"
+                    else -> "Removed from saved"
+                })
+            }
+            is DiscoveryEvent.Failed -> { discoveries.consume(); snackbar.showSnackbar(event.message) }
+            null -> Unit
         }
     }
 
@@ -180,7 +218,6 @@ internal fun EcoEyeApp() {
             discardCapture(acceptedImport)
             acceptedCapture = null
             acceptedImport = null
-            photoForPlant = null
         }
     }
 
@@ -277,7 +314,7 @@ internal fun EcoEyeApp() {
                     subtitle = "Plants you've identified",
                     items = history,
                     emptyText = "Nothing identified yet",
-                    onPlant = { openPlant(it) },
+                    onPlant = { openDiscovery(it) },
                     onEmptyAction = { goTab("home") }
                 )
             }
@@ -287,7 +324,7 @@ internal fun EcoEyeApp() {
                     subtitle = "Your saved discoveries",
                     items = savedPlants,
                     emptyText = "No saved plants yet",
-                    onPlant = { openPlant(it) },
+                    onPlant = { openDiscovery(it) },
                     onEmptyAction = { goTab("home") }
                 )
             }
@@ -295,7 +332,7 @@ internal fun EcoEyeApp() {
                 ProfileScreen(
                     identified = history.size,
                     saved = savedPlants.size,
-                    alerts = history.count { it.risk == Risk.HAZARDOUS || it.risk == Risk.TOXIC },
+                    alerts = history.count { it.plant().risk == Risk.HAZARDOUS || it.plant().risk == Risk.TOXIC },
                     alertsOn = alertsOn, onAlerts = { alertsOn = it },
                     historyOn = historyOn, onHistory = { historyOn = it },
                     petWarnings = petWarnings, onPetWarnings = { petWarnings = it }
@@ -334,7 +371,6 @@ internal fun EcoEyeApp() {
                         reviewedCapture = null
                         discardCapture(acceptedImport)
                         acceptedImport = null
-                        photoForPlant = null
                         identify(false)
                     },
                     onDemo = {
@@ -343,7 +379,6 @@ internal fun EcoEyeApp() {
                         reviewedCapture = null
                         discardCapture(acceptedImport)
                         acceptedImport = null
-                        photoForPlant = null
                         identify(true)
                     }
                 )
@@ -381,7 +416,6 @@ internal fun EcoEyeApp() {
                         discardCapture(acceptedImport)
                         acceptedImport = reviewedImport
                         reviewedImport = null
-                        photoForPlant = null
                         identify(false)
                     },
                     onDemo = {
@@ -390,7 +424,6 @@ internal fun EcoEyeApp() {
                         discardCapture(acceptedImport)
                         acceptedImport = reviewedImport
                         reviewedImport = null
-                        photoForPlant = null
                         identify(true)
                     }
                 )
@@ -414,39 +447,31 @@ internal fun EcoEyeApp() {
                         nav.navigate("gallery") { popUpTo("home") { inclusive = false }; launchSingleTop = true }
                     },
                     onConfirm = { candidate, demo ->
-                        val matchedName = matchCuratedSpecies(candidate.id, candidate.scientific)
-                        val known = plants.firstOrNull { it.scientific == matchedName }
-                        val plant = if (known != null) known.copy(isDemo = demo, providerId = if (demo) null else candidate.id)
-                        else Plant(
-                            name = candidate.common ?: candidate.scientific,
-                            scientific = candidate.scientific,
-                            family = candidate.family ?: "Family unavailable",
-                            habitat = "Habitat information unavailable",
-                            description = "Description unavailable for this species.",
-                            safety = "Safety information unavailable.", risk = Risk.UNKNOWN,
-                            pets = "Unavailable", people = "Unavailable", precautions = emptyList(),
-                            funFact = "No fun fact is available for this species.", emoji = "",
-                            isDemo = demo, providerId = candidate.id
+                        val item = Discovery(
+                            id = flowId ?: java.util.UUID.randomUUID().toString().also { flowId = it },
+                            identifiedAt = System.currentTimeMillis(), origin = if (demo) "demo" else "live",
+                            provider = if (demo) null else "Pl@ntNet", providerId = if (demo) null else candidate.id,
+                            scientific = candidate.scientific, common = candidate.common, family = candidate.family,
+                            score = candidate.score, photo = null, inHistory = historyOn, saved = false
                         )
-                        selectedPlant = plant
-                        if (historyOn) history = listOf(plant) + history.filterNot { it.scientific.equals(plant.scientific, ignoreCase = true) }
-                        photoForPlant = if (acceptedCapture != null || acceptedImport != null) plant.name else null
-                        nav.navigate("details") {
-                            popUpTo("identifying") { inclusive = true }
-                            launchSingleTop = true
-                        }
+                        discoveries.confirm(item, acceptedCapture ?: acceptedImport)
                     }
                 )
             }
             composable("details") {
-                val showPhoto = photoForPlant == selectedPlant.name
+                val item = selectedDiscovery
+                val stored = records.firstOrNull { it.id == item?.id }
+                val owned = (stored ?: item)?.photo?.let { discoveries.repository.ownedFile(it) }
+                val source = if (item?.id == flowId) acceptedCapture ?: acceptedImport else null
+                val photo = owned ?: source?.let(::File)
                 DetailsScreen(
                     plant = selectedPlant,
-                    photoUri = if (showPhoto) acceptedCapture?.let { captureUri(it) } ?: acceptedImport?.let { Uri.fromFile(File(it)) } else null,
-                    isSaved = savedPlants.any { it.scientific.equals(selectedPlant.scientific, ignoreCase = true) },
+                    photoUri = photo?.let { Uri.fromFile(it) },
+                    discovery = stored ?: item,
+                    isSaved = records.firstOrNull { it.id == selectedDiscovery?.id }?.saved ?: (selectedDiscovery?.saved == true),
                     onBack = { nav.popBackStack() },
                     onSafety = { go("safety") },
-                    onSave = { toggleSave(selectedPlant, openConfirm = true) }
+                    onSave = { toggleSave(selectedPlant) }
                 )
             }
             composable("safety") {
@@ -460,9 +485,9 @@ internal fun EcoEyeApp() {
             composable("funfact") {
                 FunFactScreen(
                     plant = selectedPlant,
-                    isSaved = savedPlants.any { it.scientific.equals(selectedPlant.scientific, ignoreCase = true) },
+                    isSaved = records.firstOrNull { it.id == selectedDiscovery?.id }?.saved ?: (selectedDiscovery?.saved == true),
                     onBack = { nav.popBackStack() },
-                    onSave = { toggleSave(selectedPlant, openConfirm = true) },
+                    onSave = { toggleSave(selectedPlant) },
                     onExplore = { goTab("search") }
                 )
             }
