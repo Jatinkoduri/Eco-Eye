@@ -58,6 +58,7 @@ internal fun DetailsScreen(
                 } else Text(plant.emoji, fontSize = 88.sp)
             }
             Column {
+                if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
                 Text(plant.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Forest)
                 Text(plant.scientific, color = Muted, fontStyle = FontStyle.Italic)
             }
@@ -124,23 +125,25 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
                     Text(plant.safety, color = Ink)
                 }
             }
-            Text("Who is at risk", fontWeight = FontWeight.Bold, color = Ink)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (petWarnings) RiskWho("🐾", "Pets", plant.pets, Modifier.weight(1f))
-                RiskWho("🧑", "People", plant.people, Modifier.weight(1f))
-            }
-            Text("Precautions", fontWeight = FontWeight.Bold, color = Ink)
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    plant.precautions.forEach {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.CheckCircle, null, tint = Forest, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Text(it, color = Ink)
+            if (plant.risk != Risk.UNKNOWN) {
+                Text("Who is at risk", fontWeight = FontWeight.Bold, color = Ink)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (petWarnings) RiskWho("🐾", "Pets", plant.pets, Modifier.weight(1f))
+                    RiskWho("🧑", "People", plant.people, Modifier.weight(1f))
+                }
+                Text("Precautions", fontWeight = FontWeight.Bold, color = Ink)
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        plant.precautions.forEach {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.CheckCircle, null, tint = Forest, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Text(it, color = Ink)
+                            }
                         }
                     }
                 }

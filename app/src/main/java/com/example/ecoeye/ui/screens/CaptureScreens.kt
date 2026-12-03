@@ -58,7 +58,7 @@ internal fun CameraScreen(onClose: () -> Unit, onShutter: () -> Unit, onGallery:
 
 @Composable
 internal fun PhotoReviewScreen(
-    photoUri: Uri?, busy: Boolean, onClose: () -> Unit, onRetake: () -> Unit, onContinue: () -> Unit,
+    photoUri: Uri?, busy: Boolean, onClose: () -> Unit, onRetake: () -> Unit, onContinue: () -> Unit, onDemo: () -> Unit,
     replacementLabel: String = "Retake", imageDescription: String = "Captured photo"
 ) {
     val photo = rememberPhoto(photoUri)
@@ -76,7 +76,8 @@ internal fun PhotoReviewScreen(
             }
         }
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrimaryButton("Continue", enabled = photo != null && !busy, onClick = onContinue)
+            PrimaryButton("Identify with Pl@ntNet", enabled = photo != null && !busy, onClick = onContinue)
+            SecondaryButton("Try demo results") { if (photo != null && !busy) onDemo() }
             SecondaryButton(replacementLabel) { if (!busy) onRetake() }
         }
     }
@@ -102,71 +103,66 @@ internal fun GalleryScreen(onClose: () -> Unit, onBrowse: () -> Unit, busy: Bool
     }
 }
 
-// ---------- Identifying ----------
+// ---------- Identification ----------
 @Composable
-internal fun IdentifyingScreen(onDone: () -> Unit) {
-    val latestDone by rememberUpdatedState(onDone)
-    LaunchedEffect(Unit) {
-        delay(1800)
-        latestDone()
-    }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
-            Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Forest, strokeWidth = 4.dp, modifier = Modifier.size(120.dp))
-                Text("🌿", fontSize = 48.sp)
-            }
-            Spacer(Modifier.height(24.dp))
-            Text("Identifying…", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Preparing sample results. No plant recognition is performed.",
-                color = Muted, textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-// ---------- Possible matches ----------
-@Composable
-internal fun MatchesScreen(onBack: () -> Unit, onConfirm: (Plant) -> Unit) {
-    // Demo result: replace this list with real identification results.
-    val matches = listOf(plants[0], plants[1], plants[2])
-    var chosen by remember { mutableStateOf(matches[0]) }
+internal fun IdentificationScreen(
+    state: com.example.ecoeye.ui.IdentificationState,
+    onRetry: () -> Unit, onChooseAnother: () -> Unit, onClose: () -> Unit,
+    onConfirm: (com.example.ecoeye.ui.Candidate, Boolean) -> Unit
+) {
+    val results = state as? com.example.ecoeye.ui.IdentificationState.Results
+    var chosen by remember(results) { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        TopBar("Possible matches", onBack)
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text("Sample results - not based on your photo", color = Muted)
-            matches.forEach { p ->
-                val sel = p == chosen
-                Card(
-                    onClick = { chosen = p },
-                    colors = CardDefaults.cardColors(containerColor = if (sel) Mint else Color.White),
-                    border = if (sel) BorderStroke(2.dp, Forest) else null,
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(p.emoji, fontSize = 30.sp)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(p.name, fontWeight = FontWeight.Bold, color = Ink)
-                            Text(p.scientific, color = Muted, style = MaterialTheme.typography.bodySmall)
-                            Spacer(Modifier.height(4.dp))
-                            RiskBadge(p.risk)
-                        }
-                        RadioButton(selected = sel, onClick = { chosen = p })
+        TopBar(if (results != null) "Possible matches" else "Plant identification", onClose)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            when (state) {
+                is com.example.ecoeye.ui.IdentificationState.Loading -> {
+                    CircularProgressIndicator(color = Forest)
+                    Text("Identifying your photo with Pl@ntNet...", color = Ink)
+                }
+                is com.example.ecoeye.ui.IdentificationState.Idle -> {
+                    Text("The previous request was interrupted. Retry to continue.", color = Ink)
+                    PrimaryButton("Retry", onClick = onRetry)
+                }
+                is com.example.ecoeye.ui.IdentificationState.Error -> {
+                    Text(state.message, color = Ink)
+                    PrimaryButton("Retry", onClick = onRetry)
+                }
+                is com.example.ecoeye.ui.IdentificationState.Results -> {
+                    Text(if (state.demo) "DEMO: sample results, not based on your photo" else "Pl@ntNet estimates, not proof of identity or safety.", color = Muted)
+                    if (state.candidates.isEmpty()) {
+                        Text("No plant matches found. Try another photo.", color = Ink)
+                        PrimaryButton("Retry", onClick = onRetry)
                     }
+                    state.candidates.forEachIndexed { index, candidate ->
+                        val selected = chosen == index
+                        Card(onClick = { chosen = index },
+                            colors = CardDefaults.cardColors(containerColor = if (selected) Mint else Color.White),
+                            border = if (selected) BorderStroke(2.dp, Forest) else null,
+                            shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(candidate.common ?: candidate.scientific, fontWeight = FontWeight.Bold, color = Ink)
+                                    Text(candidate.scientific, color = Muted, style = MaterialTheme.typography.bodySmall)
+                                    candidate.family?.let { Text(it, color = Muted, style = MaterialTheme.typography.bodySmall) }
+                                }
+                                candidate.score?.let { Text("%.1f%%".format(java.util.Locale.US, it * 100), color = Forest) }
+                                RadioButton(selected = selected, onClick = { chosen = index })
+                            }
+                        }
+                    }
+                    if (!state.demo) Text("Identification powered by Pl@ntNet", style = MaterialTheme.typography.bodySmall, color = Muted)
                 }
             }
-            Text(
-                "Demo prototype: matches are sample results, not real image recognition.",
-                style = MaterialTheme.typography.labelSmall, color = Muted
-            )
+            if (state !is com.example.ecoeye.ui.IdentificationState.Loading) {
+                SecondaryButton("Choose another photo", onChooseAnother)
+            }
         }
-        Column(Modifier.padding(20.dp)) { PrimaryButton("Confirm match") { onConfirm(chosen) } }
+        if (results != null && results.candidates.isNotEmpty()) {
+            Column(Modifier.padding(20.dp)) {
+                PrimaryButton("Confirm match") { onConfirm(results.candidates[chosen], results.demo) }
+            }
+        }
     }
 }

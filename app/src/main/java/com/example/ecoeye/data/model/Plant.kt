@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.example.ecoeye.ui.theme.*
 
 internal enum class Risk(val label: String, val fg: Color, val bg: Color, val icon: String) {
+    UNKNOWN("Safety information unavailable.", Muted, Pale, "?"),
     SAFE("Generally safe", Forest, Mint, "✅"),
     CAUTION("Caution", Amber, AmberBg, "⚠️"),
     HAZARDOUS("Hazardous", Warning, WarningBg, "☠️"),
@@ -22,5 +23,7 @@ internal data class Plant(
     val people: String,
     val precautions: List<String>,
     val funFact: String,
-    val emoji: String
-)
+    val emoji: String,
+    val isDemo: Boolean = false,
+    val providerId: String? = null
+) : java.io.Serializable

@@ -13,9 +13,32 @@ Eco-Eye is a camera-first Android prototype for exploring local plants. It is bu
 - Save plants and view the saved list
 - Sample plant data for Virginia Creeper, Poison Ivy, Box Elder, and Lily of the Valley
 
-## Important implementation note
+## Identification and safety
 
-This is an interactive course prototype, not a production plant-identification system. Camera and gallery selection launch successfully, but the identification result is currently a clearly labeled sample result (Virginia Creeper). No machine-learning model, plant-identification API, GPS lookup, or verified toxicity database is connected yet. Safety text is educational placeholder content and should not be used to make real-world exposure decisions.
+Choose **Identify with Pl@ntNet** after reviewing a photo for live candidates, or **Try demo results** for deterministic examples. Demo results are labeled and never replace a failed live request. Scores are estimates, not proof of identification or safety. For species without curated information, safety information is explicitly unavailable. This educational prototype is not a substitute for professional identification or medical/veterinary advice.
+
+The image-based identification service is based on the [Pl@ntNet recognition API](https://my.plantnet.org/). Photos are sent to Pl@ntNet; the backend does not permanently store uploads. JPEG and PNG images up to 10 MB are supported. Review [Pl@ntNet's terms](https://my.plantnet.org/terms_of_use) and your account's quota before use.
+
+## Local identification backend
+
+The development proxy accepts only loopback connections and is not intended for public deployment. With Python 3.10 or later:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` if needed and set `PLANTNET_API_KEY`, or set that environment variable in the server process. The real `.env` is ignored by Git. Never put the key in the Android app or commit it. Start the server from the backend directory:
+
+```powershell
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+For an emulator or USB-connected device, run `adb reverse tcp:8000 tcp:8000` on the development computer. The debug app connects through this tunnel to `http://127.0.0.1:8000`; debug-only network policy permits cleartext only for that loopback address. The release app has no configured backend URL and reports that the service is not configured. Do not expose this unauthenticated proxy to a network; deployment requires an authenticated HTTPS backend.
+
+Run backend tests with `python -m pytest backend -q` from the project root. These tests mock Pl@ntNet and do not consume API quota.
 
 ## Requirements
 
