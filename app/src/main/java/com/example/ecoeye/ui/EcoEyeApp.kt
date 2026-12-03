@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,9 +29,10 @@ import com.example.ecoeye.data.model.*
 import com.example.ecoeye.ui.theme.*
 import com.example.ecoeye.ui.screens.*
 import com.example.ecoeye.ui.components.decodePhoto
+import com.example.ecoeye.ui.components.importGalleryPhoto
 
 private val mainTabs = listOf("home", "search", "history", "saved", "profile")
-private val fullScreenRoutes = listOf("camera", "gallery", "photoReview", "identifying", "savedConfirm")
+private val fullScreenRoutes = listOf("camera", "gallery", "galleryReview", "photoReview", "identifying", "savedConfirm")
 
 @Composable
 internal fun EcoEyeApp() {
@@ -43,7 +45,11 @@ internal fun EcoEyeApp() {
     val selectedPlant = plants.firstOrNull { it.name == selectedPlantName } ?: plants[0]
     var savedPlants by remember { mutableStateOf(setOf<String>()) }
     var history by remember { mutableStateOf(listOf(plants[3], plants[1], plants[0])) }
-    var selectedPhoto by remember { mutableStateOf<Uri?>(null) }
+    var pendingImportUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var importPermission by rememberSaveable { mutableStateOf(false) }
+    var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    var reviewedImport by rememberSaveable { mutableStateOf<String?>(null) }
+    var acceptedImport by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var validatingCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var reviewedCapture by rememberSaveable { mutableStateOf<String?>(null) }
@@ -159,22 +165,74 @@ internal fun EcoEyeApp() {
     }
 
     LaunchedEffect(current) {
-        if (current in mainTabs && acceptedCapture != null) {
+        if (current in mainTabs && (acceptedCapture != null || acceptedImport != null)) {
             discardCapture(acceptedCapture)
+            discardCapture(acceptedImport)
             acceptedCapture = null
+            acceptedImport = null
             photoForPlant = null
         }
     }
 
+    fun releaseImportPermission(uri: String?, granted: Boolean) {
+        if (uri != null && granted) {
+            try {
+                context.contentResolver.releasePersistableUriPermission(Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: SecurityException) { }
+        }
+    }
+
+    fun cancelImport() {
+        val uri = pendingImportUri
+        pendingImportUri = null
+        releaseImportPermission(uri, importPermission)
+        importPermission = false
+    }
+
     val galleryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent()
+        ActivityResultContracts.PickVisualMedia()
     ) { uri ->
+        pickerOpen = false
         if (uri != null) {
-            selectedPhoto = uri
-            discardCapture(acceptedCapture)
-            acceptedCapture = null
-            photoForPlant = null
-            startIdentify()
+            importPermission = try {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                true
+            } catch (_: SecurityException) { false }
+            pendingImportUri = uri.toString()
+        }
+    }
+
+    fun openGalleryPicker() {
+        if (pickerOpen || pendingImportUri != null) return
+        try {
+            pickerOpen = true
+            galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        } catch (_: Exception) {
+            pickerOpen = false
+            scope.launch { snackbar.showSnackbar("Unable to open the photo picker. Please try again.") }
+        }
+    }
+
+    LaunchedEffect(pendingImportUri) {
+        val source = pendingImportUri ?: return@LaunchedEffect
+        val imported = importGalleryPhoto(context, Uri.parse(source))
+        releaseImportPermission(source, importPermission)
+        importPermission = false
+        pendingImportUri = null
+        if (imported != null) {
+            discardCapture(reviewedImport)
+            reviewedImport = imported
+            if (nav.currentDestination?.route == "gallery") go("galleryReview")
+        } else {
+            scope.launch { snackbar.showSnackbar("Could not import this photo. Choose a readable, supported image and try again.") }
+        }
+    }
+
+    LaunchedEffect(pendingImportUri) {
+        if (pendingImportUri == null) {
+            val keep = setOfNotNull(reviewedImport, acceptedImport)
+            val orphans = File(context.cacheDir, "imports").listFiles()?.filter { it.absolutePath !in keep }.orEmpty()
+            withContext(Dispatchers.IO) { orphans.forEach { it.delete() } }
         }
     }
 
@@ -263,20 +321,46 @@ internal fun EcoEyeApp() {
                         discardCapture(acceptedCapture)
                         acceptedCapture = reviewedCapture
                         reviewedCapture = null
-                        selectedPhoto = null
+                        discardCapture(acceptedImport)
+                        acceptedImport = null
                         photoForPlant = null
                         startIdentify()
                     }
                 )
             }
             composable("gallery") {
+                fun closeGallery() {
+                    cancelImport()
+                    nav.popBackStack()
+                }
+                BackHandler { closeGallery() }
                 GalleryScreen(
-                    onClose = { nav.popBackStack() },
-                    onBrowse = { galleryLauncher.launch("image/*") },
-                    onContinueWithSample = {
+                    onClose = { closeGallery() },
+                    onBrowse = { openGalleryPicker() },
+                    busy = pendingImportUri != null || pickerOpen
+                )
+            }
+            composable("galleryReview") {
+                fun closeGalleryReview() {
+                    cancelImport()
+                    discardCapture(reviewedImport)
+                    reviewedImport = null
+                    nav.popBackStack()
+                }
+                BackHandler { closeGalleryReview() }
+                PhotoReviewScreen(
+                    photoUri = reviewedImport?.let { Uri.fromFile(File(it)) },
+                    busy = pendingImportUri != null || pickerOpen,
+                    replacementLabel = "Choose another photo",
+                    imageDescription = "Selected photo",
+                    onClose = { closeGalleryReview() },
+                    onRetake = { openGalleryPicker() },
+                    onContinue = {
                         discardCapture(acceptedCapture)
                         acceptedCapture = null
-                        selectedPhoto = null
+                        discardCapture(acceptedImport)
+                        acceptedImport = reviewedImport
+                        reviewedImport = null
                         photoForPlant = null
                         startIdentify()
                     }
@@ -296,7 +380,7 @@ internal fun EcoEyeApp() {
                     onConfirm = { p ->
                         selectedPlantName = p.name
                         if (historyOn) history = listOf(p) + history.filter { it.name != p.name }
-                        photoForPlant = if (acceptedCapture != null || selectedPhoto != null) p.name else null
+                        photoForPlant = if (acceptedCapture != null || acceptedImport != null) p.name else null
                         nav.navigate("details") {
                             popUpTo("matches") { inclusive = true }
                             launchSingleTop = true
@@ -308,7 +392,7 @@ internal fun EcoEyeApp() {
                 val showPhoto = photoForPlant == selectedPlant.name
                 DetailsScreen(
                     plant = selectedPlant,
-                    photoUri = if (showPhoto) acceptedCapture?.let { captureUri(it) } ?: selectedPhoto else null,
+                    photoUri = if (showPhoto) acceptedCapture?.let { captureUri(it) } ?: acceptedImport?.let { Uri.fromFile(File(it)) } else null,
                     isSaved = selectedPlant.name in savedPlants,
                     onBack = { nav.popBackStack() },
                     onSafety = { go("safety") },
