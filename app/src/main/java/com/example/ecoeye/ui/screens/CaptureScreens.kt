@@ -107,6 +107,7 @@ internal fun GalleryScreen(onClose: () -> Unit, onBrowse: () -> Unit, busy: Bool
 @Composable
 internal fun IdentificationScreen(
     state: com.example.ecoeye.ui.IdentificationState,
+    settings: com.example.ecoeye.ui.SettingsState, onRetrySettings: () -> Unit,
     onRetry: () -> Unit, onChooseAnother: () -> Unit, onClose: () -> Unit,
     onConfirm: (com.example.ecoeye.ui.Candidate, Boolean) -> Unit
 ) {
@@ -161,7 +162,13 @@ internal fun IdentificationScreen(
         }
         if (results != null && results.candidates.isNotEmpty()) {
             Column(Modifier.padding(20.dp)) {
-                PrimaryButton("Confirm match") { onConfirm(results.candidates[chosen], results.demo) }
+                if (settings is com.example.ecoeye.ui.SettingsState.Error) {
+                    Text("Settings are unavailable. Retry before confirming.", color = Muted)
+                    TextButton(onClick = onRetrySettings) { Text("Retry settings") }
+                } else if (settings !is com.example.ecoeye.ui.SettingsState.Ready || settings.writing) {
+                    Text("Loading settings…", color = Muted)
+                }
+                PrimaryButton("Confirm match", enabled = settings is com.example.ecoeye.ui.SettingsState.Ready && !settings.writing) { onConfirm(results.candidates[chosen], results.demo) }
             }
         }
     }

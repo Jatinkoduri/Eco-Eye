@@ -45,6 +45,9 @@ internal fun EcoEyeApp() {
 
     var selectedPlant by rememberSaveable { mutableStateOf(plants[0]) }
     val discoveries: DiscoveryViewModel = viewModel()
+    val settingsViewModel: SettingsViewModel = viewModel()
+    val settingsState by settingsViewModel.controller.state.collectAsState()
+    val activeSettings = (settingsState as? SettingsState.Ready)?.settings
     val loadState by discoveries.loadState.collectAsState()
     val records = (loadState as? DiscoveryLoadState.Ready)?.records.orEmpty()
     val savedPlants = records.filter { it.saved }
@@ -63,9 +66,6 @@ internal fun EcoEyeApp() {
     var reviewedCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var acceptedCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var lastTab by remember { mutableStateOf("home") }
-    var alertsOn by remember { mutableStateOf(true) }
-    var historyOn by remember { mutableStateOf(true) }
-    var petWarnings by remember { mutableStateOf(true) }
 
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route
@@ -313,7 +313,7 @@ internal fun EcoEyeApp() {
                     onSettings = { goTab("profile") }
                 )
             }
-            composable("search") { SearchScreen(onPlant = { openPlant(it) }) }
+            composable("search") { SearchScreen(showSafetyAlerts = activeSettings?.alerts == true, onPlant = { openPlant(it) }) }
             composable("history") {
                 ListScreen(
                     title = "History",
@@ -344,14 +344,14 @@ internal fun EcoEyeApp() {
             }
             composable("profile") {
                 ProfileScreen(
-                    identified = history.size,
-                    saved = savedPlants.size,
-                    alerts = history.count { it.plant().risk == Risk.HAZARDOUS || it.plant().risk == Risk.TOXIC },
-                    alertsOn = alertsOn, onAlerts = { alertsOn = it },
-                    historyOn = historyOn, onHistory = { historyOn = it },
-                    petWarnings = petWarnings, onPetWarnings = { petWarnings = it }
+                    historyCount = history.size,
+                    savedCount = savedPlants.size,
+                    historyRisks = history.count { it.plant().risk == Risk.HAZARDOUS || it.plant().risk == Risk.TOXIC },
+                    settings = settingsState, onSetting = settingsViewModel.controller::set,
+                    onRetry = settingsViewModel.controller::retry, onHelp = { go("help") }
                 )
             }
+            composable("help") { HelpScreen(onBack = { nav.popBackStack() }) }
             composable("camera") {
                 fun closeCamera() {
                     discardCapture(validatingCapture)
@@ -450,6 +450,7 @@ internal fun EcoEyeApp() {
                 BackHandler { leaveIdentification() }
                 IdentificationScreen(
                     state = identification.state,
+                    settings = settingsState, onRetrySettings = settingsViewModel.controller::retry,
                     onClose = { leaveIdentification() },
                     onRetry = {
                         val uri = acceptedCapture?.let { captureUri(it) } ?: acceptedImport?.let { Uri.fromFile(File(it)) }
@@ -461,12 +462,14 @@ internal fun EcoEyeApp() {
                         nav.navigate("gallery") { popUpTo("home") { inclusive = false }; launchSingleTop = true }
                     },
                     onConfirm = { candidate, demo ->
+                        val readySettings = settingsState as? SettingsState.Ready
+                        if (readySettings == null || readySettings.writing) return@IdentificationScreen
                         val item = Discovery(
                             id = flowId ?: java.util.UUID.randomUUID().toString().also { flowId = it },
                             identifiedAt = System.currentTimeMillis(), origin = if (demo) "demo" else "live",
                             provider = if (demo) null else "Pl@ntNet", providerId = if (demo) null else candidate.id,
                             scientific = candidate.scientific, common = candidate.common, family = candidate.family,
-                            score = candidate.score, photo = null, inHistory = historyOn, saved = false
+                            score = candidate.score, photo = null, inHistory = readySettings.settings.history, saved = false
                         )
                         discoveries.confirm(item, acceptedCapture ?: acceptedImport)
                     }
@@ -491,7 +494,7 @@ internal fun EcoEyeApp() {
             composable("safety") {
                 SafetyScreen(
                     plant = selectedPlant,
-                    petWarnings = petWarnings,
+                    petWarnings = activeSettings?.pets ?: true,
                     onBack = { nav.popBackStack() },
                     onNext = { go("funfact") }
                 )

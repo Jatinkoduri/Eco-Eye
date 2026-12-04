@@ -25,11 +25,15 @@ Confirmed identifications are stored on this device in a versioned Room database
 
 Storage uses Android's [Room persistence library](https://developer.android.com/training/data-storage/room) and [app-specific internal files](https://developer.android.com/training/data-storage/app-specific).
 
-When History is disabled, a new unsaved discovery is temporary. Saving it explicitly retains the record and its photo. Removing a saved record keeps it if that record was retained in History; otherwise its record and any unreferenced private photo are deleted. The History setting itself is not persisted in this version. If the app cannot retain a photo or write the database it reports a failure; missing photos show an unavailable message. Data and private photos are removed from the device on uninstall or app-data deletion. Android system backup may retain and restore app data depending on device settings; the app has no separate cloud sync or photo export.
+When History is disabled, a new unsaved discovery is temporary. Saving it explicitly retains the record and its photo. Removing a saved record keeps it if that record was retained in History; otherwise its record and any unreferenced private photo are deleted. If the app cannot retain a photo or write the database it reports a failure; missing photos show an unavailable message. Data and private photos are removed from the device on uninstall or app-data deletion. Android system backup may retain and restore app data depending on device settings; the app has no separate cloud sync or photo export.
 
 History is ordered newest first. **Clear history** asks for confirmation, removes unsaved history records and their unreferenced photos, and removes saved discoveries from History while retaining them and their photos in Saved. Switching History off affects future identifications and does not clear existing entries.
 
 Search covers only the bundled plant catalog, by common or scientific name. Name searches and risk filters work together; Reset search clears both. Catalog browsing does not create History entries.
+
+## Settings and Help
+
+Safety alerts, Save to history, and Show pet warnings default to on and persist locally with [Preferences DataStore](https://developer.android.com/topic/libraries/architecture/datastore). The app waits for settings before confirming a match. Safety alerts control the optional Search reminder, not safety labels or details. Save to history affects future confirmations only; explicit saves still work when it is off. Show pet warnings controls the optional pet-specific Safety section, while overall risk and general precautions remain visible. Profile counts describe the current History and Saved lists; Saved includes catalog plants. Help & support provides in-app usage and safety guidance.
 
 ## Local identification backend
 

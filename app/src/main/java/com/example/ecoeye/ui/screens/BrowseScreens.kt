@@ -33,7 +33,7 @@ import com.example.ecoeye.ui.components.*
 import java.io.File
 
 @Composable
-internal fun SearchScreen(onPlant: (Plant) -> Unit) {
+internal fun SearchScreen(showSafetyAlerts: Boolean, onPlant: (Plant) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
     val filters = listOf("All", "Caution", "Hazardous")
@@ -65,7 +65,7 @@ internal fun SearchScreen(onPlant: (Plant) -> Unit) {
                 TextButton(onClick = { query = ""; filter = "All" }) { Text("Reset search") }
             }
         }
-        item { InfoCard("Safety alert", "Hazardous plants like Poison Ivy are common on trails. Check safety before touching.", "⚠️", bg = Mint) }
+        if (showSafetyAlerts) item { InfoCard("Safety alert", "Hazardous plants like Poison Ivy are common on trails. Check safety before touching.", "⚠️", bg = Mint) }
         item { Text("Bundled plants", fontWeight = FontWeight.Bold, color = Ink, style = MaterialTheme.typography.titleMedium) }
         items(results, key = { it.scientific }) { PlantRow(it) { onPlant(it) } }
         if (plants.isEmpty()) item { Text("The bundled plant catalog is empty.", color = Muted) }
