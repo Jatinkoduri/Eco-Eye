@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -25,6 +26,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.example.ecoeye.data.*
 import com.example.ecoeye.data.model.*
 import com.example.ecoeye.ui.DiscoveryLoadState
@@ -44,7 +50,7 @@ internal fun SearchScreen(showSafetyAlerts: Boolean, onPlant: (Plant) -> Unit) {
         contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text("Search", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+            Text("Search", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
             Text("Search the bundled plant catalog", color = Muted, style = MaterialTheme.typography.bodySmall)
         }
         item {
@@ -82,16 +88,33 @@ internal fun ListScreen(
 ) {
     var showConfirmation by rememberSaveable { mutableStateOf(false) }
     if (showConfirmation) {
-        AlertDialog(
+        val wideDialog = compactScreen() && landscapeScreen()
+        val explanation = "History entries will be removed. Saved discoveries and their photos will remain in Saved. Unsaved discoveries and photos no longer referenced will be deleted."
+        if (wideDialog) {
+            val maxHeight = (LocalConfiguration.current.screenHeightDp - 80).coerceAtLeast(160).dp
+            Dialog(onDismissRequest = { showConfirmation = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                Surface(Modifier.fillMaxWidth(0.9f).widthIn(max = 600.dp).heightIn(max = maxHeight), shape = RoundedCornerShape(28.dp), tonalElevation = 6.dp) {
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                        Text("Clear history?", style = MaterialTheme.typography.headlineSmall)
+                        Spacer(Modifier.height(8.dp))
+                        Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { Text(explanation) }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { showConfirmation = false }) { Text("Cancel") }
+                            TextButton(onClick = { showConfirmation = false; onClearHistory?.invoke() }) { Text("Clear history") }
+                        }
+                    }
+                }
+            }
+        } else AlertDialog(
             onDismissRequest = { showConfirmation = false }, title = { Text("Clear history?") },
-            text = { Text("History entries will be removed. Saved discoveries and their photos will remain in Saved. Unsaved discoveries and photos no longer referenced will be deleted.") },
+            text = { Text(explanation, Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = { TextButton(onClick = { showConfirmation = false; onClearHistory?.invoke() }) { Text("Clear history") } },
             dismissButton = { TextButton(onClick = { showConfirmation = false }) { Text("Cancel") } }
         )
     }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column {
-            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
             Text(subtitle, color = Muted, style = MaterialTheme.typography.bodySmall)
             if (onClearHistory != null && items.isNotEmpty() && loadState is DiscoveryLoadState.Ready) {
                 TextButton(onClick = { showConfirmation = true }, enabled = !busy) { Text("Clear history") }

@@ -25,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 import com.example.ecoeye.data.model.*
 import com.example.ecoeye.data.Discovery
@@ -43,11 +45,14 @@ internal fun DetailsScreen(
     onSave: () -> Unit
 ) {
     val shown = rememberPhoto(photoUri)
+    val compact = compactScreen()
+    val landscape = landscapeScreen()
+    val scrollWhole = compact && !landscape
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().then(if (scrollWhole) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
         TopBar("", onBack)
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            (if (scrollWhole) Modifier else Modifier.weight(1f).verticalScroll(rememberScrollState())).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (shown != null) {
@@ -57,7 +62,7 @@ internal fun DetailsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        shown.asImageBitmap(), "Your submitted photo",
+                        shown.asImageBitmap(), null,
                         modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
                     )
                 }
@@ -66,7 +71,7 @@ internal fun DetailsScreen(
             }
             Column {
                 if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
-                Text(plant.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Forest)
+                Text(plant.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Forest)
                 if (!plant.name.equals(plant.scientific, ignoreCase = true)) {
                     Text(plant.scientific, color = Muted, fontStyle = FontStyle.Italic)
                 }
@@ -102,7 +107,7 @@ internal fun DetailsScreen(
             }
             Text(plant.description, color = Ink)
             plant.identifyingFeatures?.let {
-                Text("Identifying features", fontWeight = FontWeight.Bold, color = Ink)
+                Text("Identifying features", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Ink)
                 Text(it, color = Ink)
             }
             plant.referencePhoto?.let { photo ->
@@ -121,9 +126,14 @@ internal fun DetailsScreen(
             SourceLinks("Information sources", plant.detailSources)
             Spacer(Modifier.height(4.dp))
         }
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (landscape && compact) {
+            Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f)) { PrimaryButton(if (isSaved) "Saved ✓  (tap to remove)" else "Save discovery", onClick = onSave) }
+                Box(Modifier.weight(1f)) { SecondaryButton("Plant safety", onClick = onSafety) }
+            }
+        } else Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton(if (isSaved) "Saved ✓  (tap to remove)" else "Save discovery", onClick = onSave)
-            SecondaryButton("Plant safety", onSafety)
+            SecondaryButton("Plant safety", onClick = onSafety)
         }
     }
 }
@@ -132,7 +142,7 @@ internal fun DetailsScreen(
 private fun SourceLinks(title: String, sources: List<ContentSource>) {
     if (sources.isEmpty()) return
     val uriHandler = LocalUriHandler.current
-    Text(title, fontWeight = FontWeight.Bold, color = Ink)
+    Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Ink)
     sources.forEach { source ->
         TextButton(onClick = { uriHandler.openUri(source.url) }, contentPadding = PaddingValues(0.dp)) {
             Text("${source.title} (reviewed ${source.reviewedOn})")
@@ -142,7 +152,10 @@ private fun SourceLinks(title: String, sources: List<ContentSource>) {
 
 @Composable
 private fun DetailRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth()) {
+    if (compactScreen()) Column(Modifier.fillMaxWidth()) {
+        Text(label, color = Muted)
+        Text(value, color = Ink, fontWeight = FontWeight.Medium)
+    } else Row(Modifier.fillMaxWidth()) {
         Text(label, color = Muted, modifier = Modifier.width(90.dp))
         Text(value, color = Ink, fontWeight = FontWeight.Medium)
     }
@@ -151,10 +164,12 @@ private fun DetailRow(label: String, value: String) {
 // ---------- Safety ----------
 @Composable
 internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit, onNext: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
+    val compact = compactScreen()
+    val scrollWhole = compact && !landscapeScreen()
+    Column(Modifier.fillMaxSize().then(if (scrollWhole) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
         TopBar("Plant safety", onBack)
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            (if (scrollWhole) Modifier else Modifier.weight(1f).verticalScroll(rememberScrollState())).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
@@ -172,13 +187,13 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
                 }
             }
             if (plant.risk != Risk.UNKNOWN) {
-                Text("Who is at risk", fontWeight = FontWeight.Bold, color = Ink)
+                Text("Who is at risk", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Ink)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     RiskWho("🧑", "People", plant.people, Modifier.fillMaxWidth())
                     if (petWarnings) RiskWho("🐾", "Pets", plant.pets, Modifier.fillMaxWidth())
                     plant.otherAnimals?.let { RiskWho("🐎", "Other animals", it, Modifier.fillMaxWidth()) }
                 }
-                Text("Precautions", fontWeight = FontWeight.Bold, color = Ink)
+                Text("Precautions", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Ink)
                 Card(
                     colors = CardDefaults.cardColors(containerColor = Color.White),
                     shape = RoundedCornerShape(16.dp),
@@ -209,7 +224,7 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
                 style = MaterialTheme.typography.bodySmall, color = Muted
             )
         }
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 20.dp)) {
             if (plant.risk == Risk.UNKNOWN) PrimaryButton("Back to details", onClick = onBack)
             else PrimaryButton("Continue", onClick = onNext)
         }
@@ -236,10 +251,13 @@ internal fun FunFactScreen(
     onSave: () -> Unit,
     onExplore: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize()) {
+    val compact = compactScreen()
+    val landscape = landscapeScreen()
+    val scrollWhole = compact && !landscape
+    Column(Modifier.fillMaxSize().then(if (scrollWhole) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
         TopBar("Fun fact", onBack)
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+            (if (scrollWhole) Modifier else Modifier.weight(1f).verticalScroll(rememberScrollState())).padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -252,9 +270,14 @@ internal fun FunFactScreen(
             Spacer(Modifier.height(10.dp))
             Text(plant.funFact, color = Ink, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
         }
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (landscape && compact) {
+            Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f)) { PrimaryButton(if (isSaved) "Saved ✓  (tap to remove)" else "Save discovery", onClick = onSave) }
+                Box(Modifier.weight(1f)) { SecondaryButton("Explore another", onClick = onExplore) }
+            }
+        } else Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton(if (isSaved) "Saved ✓  (tap to remove)" else "Save discovery", onClick = onSave)
-            SecondaryButton("Explore another", onExplore)
+            SecondaryButton("Explore another", onClick = onExplore)
         }
     }
 }
@@ -263,13 +286,13 @@ internal fun FunFactScreen(
 @Composable
 internal fun SavedConfirmScreen(plant: Plant, isCatalog: Boolean, onViewSaved: () -> Unit, onKeepExploring: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Icon(Icons.Filled.CheckCircle, null, tint = Forest, modifier = Modifier.size(64.dp))
         Spacer(Modifier.height(12.dp))
-        Text(if (isCatalog) "Catalog plant saved!" else "Discovery saved!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+        Text(if (isCatalog) "Catalog plant saved!" else "Discovery saved!", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(20.dp))
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -282,6 +305,6 @@ internal fun SavedConfirmScreen(plant: Plant, isCatalog: Boolean, onViewSaved: (
         Spacer(Modifier.height(28.dp))
         PrimaryButton("View saved", onClick = onViewSaved)
         Spacer(Modifier.height(10.dp))
-        SecondaryButton("Keep exploring", onKeepExploring)
+        SecondaryButton("Keep exploring", onClick = onKeepExploring)
     }
 }

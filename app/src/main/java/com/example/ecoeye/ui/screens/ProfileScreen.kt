@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,7 +30,7 @@ internal fun ProfileScreen(historyCount: Int, savedCount: Int, historyRisks: Int
     settings: SettingsState, onSetting: (Setting, Boolean) -> Unit, onRetry: () -> Unit, onHelp: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Profile", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+        Text("Profile", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
         Card(colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White), shape = RoundedCornerShape(20.dp)) {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(56.dp).background(Mint, CircleShape), contentAlignment = Alignment.Center) { Text("🧑‍🌾", fontSize = 28.sp) }
@@ -78,7 +80,7 @@ private fun StatCard(label: String, value: String, modifier: Modifier) {
 @Composable
 private fun SettingRow(label: String, description: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) { Text(label, color = Ink, fontWeight = FontWeight.Medium); Text(description, color = Muted, style = MaterialTheme.typography.bodySmall) }
+        Column(Modifier.weight(1f)) { Text(label, Modifier.clearAndSetSemantics { }, color = Ink, fontWeight = FontWeight.Medium); Text(description, color = Muted, style = MaterialTheme.typography.bodySmall) }
         Spacer(Modifier.width(8.dp))
         Switch(checked = checked, onCheckedChange = onChange, enabled = enabled, modifier = Modifier.semantics { contentDescription = label }, colors = SwitchDefaults.colors(checkedTrackColor = Forest))
     }

@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -33,22 +37,21 @@ import com.example.ecoeye.ui.components.*
 // ---------- Camera ----------
 @Composable
 internal fun CameraScreen(onClose: () -> Unit, onShutter: () -> Unit, onGallery: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color(0xFF111A14))) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF111A14))) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
-            Text("Camera", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text("Camera", Modifier.semantics { heading() }, color = Color.White, fontWeight = FontWeight.SemiBold)
         }
         Column(
-            Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
         ) {
             Icon(Icons.Outlined.CameraAlt, null, tint = Leaf, modifier = Modifier.size(80.dp))
             Spacer(Modifier.height(20.dp))
             Text("Open your device camera to photograph a plant.", color = Color.White,
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
-            Text("You'll be able to review your photo before continuing.", color = Color.White,
-                textAlign = TextAlign.Center)
+            Text("You'll be able to review your photo before continuing.", color = Color.White, textAlign = TextAlign.Center)
             Spacer(Modifier.height(28.dp))
             Button(onClick = onShutter) { Text("Open device camera") }
             TextButton(onClick = onGallery) { Text("Choose from gallery", color = Color.White) }
@@ -62,12 +65,13 @@ internal fun PhotoReviewScreen(
     replacementLabel: String = "Retake", imageDescription: String = "Captured photo"
 ) {
     val photo = rememberPhoto(photoUri)
-    Column(Modifier.fillMaxSize()) {
+    val compact = compactScreen()
+    Column(Modifier.fillMaxSize().then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") }
-            Text("Review photo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Review photo", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
-        Box(Modifier.weight(1f).fillMaxWidth().padding(20.dp).clip(RoundedCornerShape(20.dp))
+        Box((if (compact) Modifier.height(180.dp) else Modifier.weight(1f)).fillMaxWidth().padding(20.dp).clip(RoundedCornerShape(20.dp))
             .background(Color(0xFF111A14)), contentAlignment = Alignment.Center) {
             if (photo != null) {
                 Image(photo.asImageBitmap(), imageDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
@@ -77,8 +81,8 @@ internal fun PhotoReviewScreen(
         }
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton("Identify with Pl@ntNet", enabled = photo != null && !busy, onClick = onContinue)
-            SecondaryButton("Try demo results") { if (photo != null && !busy) onDemo() }
-            SecondaryButton(replacementLabel) { if (!busy) onRetake() }
+            SecondaryButton("Try demo results", enabled = photo != null && !busy, onClick = onDemo)
+            SecondaryButton(replacementLabel, enabled = !busy, onClick = onRetake)
         }
     }
 }
@@ -89,9 +93,9 @@ internal fun GalleryScreen(onClose: () -> Unit, onBrowse: () -> Unit, busy: Bool
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") }
-            Text("Choose a photo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Choose a photo", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
-        Column(Modifier.weight(1f).fillMaxWidth().padding(32.dp),
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Icon(Icons.Outlined.PhotoLibrary, null, tint = Forest, modifier = Modifier.size(72.dp))
             Spacer(Modifier.height(16.dp))
@@ -113,9 +117,11 @@ internal fun IdentificationScreen(
 ) {
     val results = state as? com.example.ecoeye.ui.IdentificationState.Results
     var chosen by remember(results) { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize()) {
+    val compact = compactScreen()
+    val scrollWhole = compact && !landscapeScreen()
+    Column(Modifier.fillMaxSize().then(if (scrollWhole) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
         TopBar(if (results != null) "Possible matches" else "Plant identification", onClose)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+        Column((if (scrollWhole) Modifier else Modifier.weight(1f).verticalScroll(rememberScrollState())).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (state) {
                 is com.example.ecoeye.ui.IdentificationState.Loading -> {
@@ -138,10 +144,10 @@ internal fun IdentificationScreen(
                     }
                     state.candidates.forEachIndexed { index, candidate ->
                         val selected = chosen == index
-                        Card(onClick = { chosen = index },
+                        Card(
                             colors = CardDefaults.cardColors(containerColor = if (selected) Mint else Color.White),
                             border = if (selected) BorderStroke(2.dp, Forest) else null,
-                            shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                            shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = { chosen = index })) {
                             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(candidate.common ?: candidate.scientific, fontWeight = FontWeight.Bold, color = Ink)
@@ -149,7 +155,7 @@ internal fun IdentificationScreen(
                                     candidate.family?.let { Text(it, color = Muted, style = MaterialTheme.typography.bodySmall) }
                                 }
                                 candidate.score?.let { Text("%.1f%%".format(java.util.Locale.US, it * 100), color = Forest) }
-                                RadioButton(selected = selected, onClick = { chosen = index })
+                                RadioButton(selected = selected, onClick = null)
                             }
                         }
                     }
@@ -157,11 +163,11 @@ internal fun IdentificationScreen(
                 }
             }
             if (state !is com.example.ecoeye.ui.IdentificationState.Loading) {
-                SecondaryButton("Choose another photo", onChooseAnother)
+                SecondaryButton("Choose another photo", onClick = onChooseAnother)
             }
         }
         if (results != null && results.candidates.isNotEmpty()) {
-            Column(Modifier.padding(20.dp)) {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 20.dp)) {
                 if (settings is com.example.ecoeye.ui.SettingsState.Error) {
                     Text("Settings are unavailable. Retry before confirming.", color = Muted)
                     TextButton(onClick = onRetrySettings) { Text("Retry settings") }

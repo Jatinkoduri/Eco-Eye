@@ -16,12 +16,27 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalConfiguration
 
 import com.example.ecoeye.data.model.*
 import com.example.ecoeye.ui.theme.*
 import com.example.ecoeye.ui.components.*
 
 // ---------- Shared pieces ----------
+@Composable
+internal fun compactScreen(): Boolean {
+    val configuration = LocalConfiguration.current
+    return configuration.screenHeightDp < 500 || configuration.fontScale >= 1.5f
+}
+
+@Composable
+internal fun landscapeScreen(): Boolean {
+    val configuration = LocalConfiguration.current
+    return configuration.screenWidthDp > configuration.screenHeightDp
+}
+
 @Composable
 internal fun RiskBadge(risk: Risk) {
     Surface(color = risk.bg, shape = RoundedCornerShape(50)) {
@@ -44,7 +59,7 @@ internal fun TopBar(title: String, onBack: (() -> Unit)? = null) {
         if (onBack != null) {
             IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back", tint = Ink) }
         } else Spacer(Modifier.width(12.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink)
+        if (title.isNotEmpty()) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink)
     }
 }
 
@@ -53,19 +68,20 @@ internal fun PrimaryButton(text: String, enabled: Boolean = true, onClick: () ->
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(52.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         shape = RoundedCornerShape(26.dp)
     ) { Text(text, fontWeight = FontWeight.SemiBold) }
 }
 
 @Composable
-internal fun SecondaryButton(text: String, onClick: () -> Unit) {
+internal fun SecondaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(52.dp),
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         shape = RoundedCornerShape(26.dp),
         border = BorderStroke(1.5.dp, Forest)
-    ) { Text(text, color = Forest, fontWeight = FontWeight.SemiBold) }
+    ) { Text(text, color = if (enabled) Forest else Muted, fontWeight = FontWeight.SemiBold) }
 }
 
 @Composable

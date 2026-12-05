@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.example.ecoeye.ui.components.TopBar
 import com.example.ecoeye.ui.theme.*
 
@@ -37,7 +39,7 @@ internal fun HelpScreen(onBack: () -> Unit) {
 @Composable
 private fun HelpSection(title: String, text: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, fontWeight = FontWeight.Bold, color = Forest)
+        Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Forest)
         Text(text, color = Ink, style = MaterialTheme.typography.bodyMedium)
     }
 }

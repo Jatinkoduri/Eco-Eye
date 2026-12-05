@@ -2,6 +2,8 @@
 
 Eco-Eye is a camera-first Android prototype for exploring local plants. It is built with Kotlin, Jetpack Compose, Material 3, and Navigation Compose.
 
+Its launcher icon is original vector artwork. See [accessibility notes](ACCESSIBILITY.md) for measured color pairs and verification limits.
+
 ## Current prototype features
 
 - Home screen with camera and gallery entry points

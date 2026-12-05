@@ -9,6 +9,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,6 +40,7 @@ import com.example.ecoeye.ui.components.importGalleryPhoto
 private val mainTabs = listOf("home", "search", "history", "saved", "profile")
 private val fullScreenRoutes = listOf("camera", "gallery", "galleryReview", "photoReview", "identifying", "savedConfirm")
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EcoEyeApp() {
     val context = LocalContext.current
@@ -296,7 +301,7 @@ internal fun EcoEyeApp() {
         containerColor = Pale,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (showNav) {
+            if (showNav && !WindowInsets.isImeVisible) {
                 HomeNavigation(
                     selected = if (current in mainTabs) current!! else lastTab,
                     onTab = { goTab(it) }
@@ -304,7 +309,7 @@ internal fun EcoEyeApp() {
             }
         }
     ) { padding ->
-        NavHost(navController = nav, startDestination = "home", modifier = Modifier.padding(padding)) {
+        NavHost(navController = nav, startDestination = "home", modifier = Modifier.padding(padding).imePadding()) {
             composable("home") {
                 HomeScreen(
                     onCamera = { go("camera") },
