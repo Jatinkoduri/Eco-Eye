@@ -92,18 +92,11 @@ class DiscoveryRepositoryTest {
             locationAccuracy = 4f, locationAt = 1_000L, locationSource = "CAMERA", notifyNearby = true), image().path)
         repo.removePin(saved.id)
         val result = database.discoveries().get(saved.id)!!
-        assertNull(result.latitude)
-        assertNull(result.longitude)
-        assertNull(result.locationAccuracy)
-        assertNull(result.locationAt)
-        assertNull(result.locationSource)
+        assertEquals(41.0, result.latitude!!, 0.0)
+        assertEquals(-72.0, result.longitude!!, 0.0)
+        assertFalse(result.pinned)
         assertFalse(result.notifyNearby)
         assertTrue(repo.ownedFile(result.photo!!)!!.isFile)
-        repo.placeManualPin(saved.id, 41.1, -72.1)
-        assertEquals("MANUAL", database.discoveries().get(saved.id)!!.locationSource)
-        try { repo.setNearbyAlert(saved.id, true); fail("manual pins must not alert") }
-        catch (_: IllegalArgumentException) { }
-        assertFalse(database.discoveries().get(saved.id)!!.notifyNearby)
     }
 
     @Test fun historyClearKeepsSavedAndSharedPhotosAndDeletesOnlyUnreferenced() = runBlocking {
@@ -145,4 +138,30 @@ class DiscoveryRepositoryTest {
             } finally { reopened.close() }
         } finally { first.close(); context.deleteDatabase(dbName) }
     }
+    @Test fun exifCoordinatesMatchPinAfterDatabaseReopen() = runBlocking {
+        val name = "pin-${UUID.randomUUID()}.db"
+        val source = File(directory.apply { mkdirs() }, "geotagged.jpg")
+        Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).also { bitmap ->
+            source.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }; bitmap.recycle()
+        }
+        writePhotoLocation(source, LocationFix(39.6789, -75.1234, 3f, System.currentTimeMillis()))
+        val coordinates = photoLocation(source)!!
+        val first = Room.databaseBuilder(context, DiscoveryDatabase::class.java, name).build()
+        try {
+            val repository = DiscoveryRepository(context, first, directory)
+            val saved = repository.setSaved(item("exif").copy(latitude = coordinates.latitude, longitude = coordinates.longitude), true, source.path)!!
+            assertFalse(saved.pinned)
+            repository.pin(saved.id)
+        } finally { first.close() }
+        val reopened = Room.databaseBuilder(context, DiscoveryDatabase::class.java, name).build()
+        try {
+            val pin = reopened.discoveries().get("exif")!!
+            val exif = photoLocation(File(directory, pin.photo!!))!!
+            assertTrue(pin.pinned); assertEquals(exif.latitude, pin.latitude!!, 0.0); assertEquals(exif.longitude, pin.longitude!!, 0.0)
+            DiscoveryRepository(context, reopened, directory).removePin(pin.id)
+            val unpinned = reopened.discoveries().get(pin.id)!!
+            assertFalse(unpinned.pinned); assertEquals(exif.latitude, unpinned.latitude!!, 0.0); assertTrue(unpinned.saved)
+        } finally { reopened.close(); context.deleteDatabase(name) }
+    }
+
 }

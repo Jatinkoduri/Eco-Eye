@@ -55,7 +55,7 @@ import com.example.ecoeye.ui.components.*
 internal fun DetailsScreen(
     basePlant: Plant, photoUri: Uri?, discovery: Discovery?, isSaved: Boolean,
     settings: SettingsState, onConfigurePets: () -> Unit, onBack: () -> Unit,
-    onSafety: () -> Unit, onSave: () -> Unit
+    onSafety: () -> Unit, onSave: () -> Unit, onPin: () -> Unit, onUnpin: () -> Unit
 ) {
     val plant = basePlant.localized()
     val shown = rememberPhoto(photoUri)
@@ -166,6 +166,10 @@ internal fun DetailsScreen(
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
             PrimaryButton(if (isSaved) stringResource(R.string.ui_saved_tap_to_remove) else stringResource(R.string.ui_save_discovery), onClick = onSave)
+            if (isSaved && discovery != null) {
+                if (discovery.latitude == null || discovery.longitude == null) Text("No location was saved with this photo.")
+                else TextButton(onClick = if (discovery.pinned) onUnpin else onPin) { Text(if (discovery.pinned) "Unpin" else "Pin on map") }
+            }
         }
       }
     }
@@ -350,7 +354,7 @@ internal fun FunFactScreen(
 
 // ---------- Saved confirmation ----------
 @Composable
-internal fun SavedConfirmScreen(basePlant: Plant, isCatalog: Boolean, onViewSaved: () -> Unit, onKeepExploring: () -> Unit) {
+internal fun SavedConfirmScreen(basePlant: Plant, isCatalog: Boolean, discovery: Discovery?, onPin: () -> Unit, onViewSaved: () -> Unit, onKeepExploring: () -> Unit) {
     val plant = basePlant.localized()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -370,6 +374,9 @@ internal fun SavedConfirmScreen(basePlant: Plant, isCatalog: Boolean, onViewSave
             }
         }
         Spacer(Modifier.height(28.dp))
+        if (discovery?.latitude != null && discovery.longitude != null) {
+            TextButton(enabled = !discovery.pinned, onClick = onPin) { Text(if (discovery.pinned) "Pinned on map" else "Pin on map") }
+        } else Text("No location was saved with this photo.")
         PrimaryButton(stringResource(R.string.ui_view_saved), onClick = onViewSaved)
         Spacer(Modifier.height(10.dp))
         SecondaryButton(stringResource(R.string.ui_keep_exploring), onClick = onKeepExploring)
