@@ -1,8 +1,8 @@
-#Sun Nov 29 15:38:44 EST 2026
-base.0=/Users/jatinkoduri/Desktop/EcoEyeAndroid/app/build/intermediates/dex/debug/mergeExtDexDebug/classes.dex
-base.1=/Users/jatinkoduri/Desktop/EcoEyeAndroid/app/build/intermediates/dex/debug/mergeProjectDexDebug/0/classes.dex
-base.2=/Users/jatinkoduri/Desktop/EcoEyeAndroid/app/build/intermediates/dex/debug/mergeProjectDexDebug/1/classes.dex
-base.3=/Users/jatinkoduri/Desktop/EcoEyeAndroid/app/build/intermediates/dex/debug/mergeExtDexDebug/classes2.dex
+#Sat Dec 05 22:27:28 EST 2026
+base.0=C\:\\Users\\simpl\\AndroidStudioProjects\\Eco-Eye\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
+base.1=C\:\\Users\\simpl\\AndroidStudioProjects\\Eco-Eye\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
+base.2=C\:\\Users\\simpl\\AndroidStudioProjects\\Eco-Eye\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\1\\classes.dex
+base.3=C\:\\Users\\simpl\\AndroidStudioProjects\\Eco-Eye\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes2.dex
 path.0=classes.dex
 path.1=0/classes.dex
 path.2=1/classes.dex

@@ -42,12 +42,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
 
 // ---------- Colors ----------
 private val Forest = Color(0xFF236B3A)
@@ -150,6 +152,7 @@ private val fullScreenRoutes = listOf("camera", "gallery", "identifying")
 
 @Composable
 private fun EcoEyeApp() {
+    val context = LocalContext.current
     val nav = rememberNavController()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -198,12 +201,14 @@ private fun EcoEyeApp() {
         }
     }
 
+    var tempPhotoUri by remember { mutableStateOf<Uri?>(null) }
+
     val cameraLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.TakePicturePreview()
-    ) { bitmap ->
-        if (bitmap != null) {
-            cameraPhoto = bitmap
-            selectedPhoto = null
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success && tempPhotoUri != null) {
+            selectedPhoto = tempPhotoUri
+            cameraPhoto = null
             photoForPlant = null
             startIdentify()
         }
@@ -254,7 +259,12 @@ private fun EcoEyeApp() {
         NavHost(navController = nav, startDestination = "home", modifier = Modifier.padding(padding)) {
             composable("home") {
                 HomeScreen(
-                    onCamera = { go("camera") },
+                    onCamera = {
+                        val photoFile = File(context.cacheDir, "plant_${System.currentTimeMillis()}.jpg")
+                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
+                        tempPhotoUri = uri
+                        cameraLauncher.launch(uri)
+                    },
                     onGallery = { go("gallery") }
                 )
             }
@@ -290,9 +300,15 @@ private fun EcoEyeApp() {
                 )
             }
             composable("camera") {
+                val context = LocalContext.current
                 CameraScreen(
                     onClose = { nav.popBackStack() },
-                    onShutter = { cameraLauncher.launch(null) },
+                    onShutter = {
+                        val photoFile = File(context.cacheDir, "plant_${System.currentTimeMillis()}.jpg")
+                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
+                        tempPhotoUri = uri
+                        cameraLauncher.launch(uri)
+                    },
                     onGallery = { go("gallery") }
                 )
             }
