@@ -12,6 +12,13 @@ class CatalogSearchTest {
         assertTrue(searchCatalog(plants, "unrelated", "All").isEmpty())
         assertTrue(searchCatalog(emptyList(), "", "All").isEmpty())
     }
+    @Test fun localizedNamesMatchWhileResultsAndFilterKeysStayCanonical() {
+        val spanish = mapOf("Toxicodendron radicans" to "Hiedra venenosa")
+        val result = searchCatalog(plants, "hiedra", "Hazardous") { spanish[it.scientific] }.single()
+        assertEquals("Poison Ivy", result.name)
+        assertEquals("Poison Ivy", searchCatalog(plants, "poison ivy", "All") { spanish[it.scientific] }.single().name)
+        assertTrue(searchCatalog(plants, "hiedra", "Caution") { spanish[it.scientific] }.isEmpty())
+    }
     @Test fun queryAndRiskFiltersCombineWithoutClassifyingUnknownAsSafe() {
         assertEquals("Poison Ivy", searchCatalog(plants, "toxicodendron", "Hazardous").single().name)
         assertTrue(searchCatalog(plants, "toxicodendron", "Caution").isEmpty())

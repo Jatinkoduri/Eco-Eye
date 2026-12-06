@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -144,15 +145,15 @@ internal fun EcoEyeApp() {
                 discoveries.consume()
                 if (event.saved && stillSelected && nav.currentDestination?.route in listOf("details", "funfact")) go("savedConfirm")
                 else snackbar.showSnackbar(when {
-                    event.cleanupFailed -> "Removed, but photo cleanup failed. The app will retry later."
-                    event.saved -> "Discovery saved"
-                    else -> "Removed from saved"
+                    event.cleanupFailed -> context.getString(R.string.ui_removed_but_photo_cleanup_failed_the)
+                    event.saved -> context.getString(R.string.ui_discovery_saved_1bca53)
+                    else -> context.getString(R.string.ui_removed_from_saved)
                 })
             }
-            is DiscoveryEvent.Failed -> { discoveries.consume(); snackbar.showSnackbar(event.message) }
+            is DiscoveryEvent.Failed -> { discoveries.consume(); snackbar.showSnackbar(context.getString(event.message)) }
             is DiscoveryEvent.HistoryCleared -> {
                 discoveries.consume()
-                snackbar.showSnackbar(if (event.cleanupFailed) "History cleared, but some photos could not be deleted. Cleanup will be retried." else "History cleared")
+                snackbar.showSnackbar(if (event.cleanupFailed) context.getString(R.string.ui_history_cleared_but_some_photos_coul) else context.getString(R.string.ui_history_cleared))
             }
             null -> Unit
         }
@@ -197,7 +198,7 @@ internal fun EcoEyeApp() {
         } catch (_: Exception) {
             pendingCapture = null
             discardCapture(path)
-            scope.launch { snackbar.showSnackbar("Unable to open the device camera. Please try again.") }
+            scope.launch { snackbar.showSnackbar(context.getString(R.string.ui_unable_to_open_the_device_camera_ple)) }
         }
     }
 
@@ -214,7 +215,7 @@ internal fun EcoEyeApp() {
             discardCapture(path)
         }
         validatingCapture = null
-        if (!valid) snackbar.showSnackbar("Could not read the captured photo. Please try again.")
+        if (!valid) snackbar.showSnackbar(context.getString(R.string.ui_could_not_read_the_captured_photo_pl))
     }
 
     LaunchedEffect(Unit) {
@@ -267,7 +268,7 @@ internal fun EcoEyeApp() {
             galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         } catch (_: Exception) {
             pickerOpen = false
-            scope.launch { snackbar.showSnackbar("Unable to open the photo picker. Please try again.") }
+            scope.launch { snackbar.showSnackbar(context.getString(R.string.ui_unable_to_open_the_photo_picker_plea)) }
         }
     }
 
@@ -282,7 +283,7 @@ internal fun EcoEyeApp() {
             reviewedImport = imported
             if (nav.currentDestination?.route == "gallery") go("galleryReview")
         } else {
-            scope.launch { snackbar.showSnackbar("Could not import this photo. Choose a readable, supported image and try again.") }
+            scope.launch { snackbar.showSnackbar(context.getString(R.string.ui_could_not_import_this_photo_choose_a)) }
         }
     }
 
@@ -321,11 +322,11 @@ internal fun EcoEyeApp() {
             composable("search") { SearchScreen(showSafetyAlerts = activeSettings?.alerts == true, onPlant = { openPlant(it) }) }
             composable("history") {
                 ListScreen(
-                    title = "History",
-                    subtitle = "Plants you've identified",
+                    title = stringResource(R.string.nav_history),
+                    subtitle = context.getString(R.string.ui_plants_you_ve_identified),
                     loadState = loadState,
                     items = history,
-                    emptyText = "Nothing identified yet",
+                    emptyText = context.getString(R.string.ui_nothing_identified_yet),
                     onPlant = { openDiscovery(it) },
                     onEmptyAction = { goTab("home") },
                     photoFile = discoveries.repository::ownedFile,
@@ -336,11 +337,11 @@ internal fun EcoEyeApp() {
             }
             composable("saved") {
                 ListScreen(
-                    title = "Saved",
-                    subtitle = "Your saved discoveries",
+                    title = stringResource(R.string.nav_saved),
+                    subtitle = context.getString(R.string.ui_your_saved_discoveries),
                     loadState = loadState,
                     items = savedPlants,
-                    emptyText = "No saved plants yet",
+                    emptyText = context.getString(R.string.ui_no_saved_plants_yet),
                     onPlant = { openDiscovery(it) },
                     onEmptyAction = { goTab("home") },
                     photoFile = discoveries.repository::ownedFile,
@@ -427,8 +428,8 @@ internal fun EcoEyeApp() {
                 PhotoReviewScreen(
                     photoUri = reviewedImport?.let { Uri.fromFile(File(it)) },
                     busy = pendingImportUri != null || pickerOpen,
-                    replacementLabel = "Choose another photo",
-                    imageDescription = "Selected photo",
+                    replacementLabel = context.getString(R.string.ui_choose_another_photo),
+                    imageDescription = context.getString(R.string.ui_selected_photo),
                     onClose = { closeGalleryReview() },
                     onRetake = { openGalleryPicker() },
                     onContinue = {
@@ -489,7 +490,7 @@ internal fun EcoEyeApp() {
                 val source = if (item?.id == flowId) acceptedCapture ?: acceptedImport else null
                 val photo = owned ?: source?.let(::File)
                 DetailsScreen(
-                    plant = selectedPlant,
+                    basePlant = selectedPlant,
                     photoUri = photo?.let { Uri.fromFile(it) },
                     discovery = stored ?: item,
                     isSaved = records.firstOrNull { it.id == selectedDiscovery?.id }?.saved ?: (selectedDiscovery?.saved == true),
@@ -500,7 +501,7 @@ internal fun EcoEyeApp() {
             }
             composable("safety") {
                 SafetyScreen(
-                    plant = selectedPlant,
+                    basePlant = selectedPlant,
                     petWarnings = activeSettings?.pets ?: true,
                     onBack = { nav.popBackStack() },
                     onNext = { go("funfact") }
@@ -508,7 +509,7 @@ internal fun EcoEyeApp() {
             }
             composable("funfact") {
                 FunFactScreen(
-                    plant = selectedPlant,
+                    basePlant = selectedPlant,
                     isSaved = records.firstOrNull { it.id == selectedDiscovery?.id }?.saved ?: (selectedDiscovery?.saved == true),
                     onBack = { nav.popBackStack() },
                     onSave = { toggleSave(selectedPlant) },
@@ -518,7 +519,7 @@ internal fun EcoEyeApp() {
             composable("savedConfirm") {
                 BackHandler { nav.popBackStack("details", inclusive = false) }
                 SavedConfirmScreen(
-                    plant = selectedPlant,
+                    basePlant = selectedPlant,
                     isCatalog = selectedDiscovery?.origin == "curated",
                     onViewSaved = { goTab("saved") },
                     onKeepExploring = { goTab("home") }

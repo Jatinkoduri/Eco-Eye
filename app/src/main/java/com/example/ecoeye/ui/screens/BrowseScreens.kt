@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -19,6 +20,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.example.ecoeye.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -43,21 +46,22 @@ internal fun SearchScreen(showSafetyAlerts: Boolean, onPlant: (Plant) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
     val filters = listOf("All", "Caution", "Hazardous")
-    val results = searchCatalog(plants, query, filter)
+    val localizedNames = plants.associate { it.scientific to curatedName(it.scientific) }
+    val results = searchCatalog(plants, query, filter) { localizedNames[it.scientific] }
     val listState = rememberLazyListState()
     LazyColumn(
         Modifier.fillMaxSize(), state = listState,
         contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text("Search", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiInk)
-            Text("Search the bundled plant catalog", color = UiMuted, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.nav_search), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiInk)
+            Text(stringResource(R.string.ui_search_the_bundled_plant_catalog), color = UiMuted, style = MaterialTheme.typography.bodySmall)
         }
         item {
             OutlinedTextField(
                 value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search plants by name") }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
-                trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, "Clear query") } },
+                placeholder = { Text(stringResource(R.string.ui_search_plants_by_name)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, stringResource(R.string.ui_clear_query)) } },
                 singleLine = true, shape = RoundedCornerShape(26.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = UiSurface, unfocusedContainerColor = UiSurface)
             )
@@ -65,17 +69,17 @@ internal fun SearchScreen(showSafetyAlerts: Boolean, onPlant: (Plant) -> Unit) {
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 filters.forEach { f ->
-                    FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f) },
+                    FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(stringResource(when (f) { "Caution" -> R.string.filter_caution; "Hazardous" -> R.string.filter_hazardous; else -> R.string.filter_all })) },
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = UiForest, selectedLabelColor = MaterialTheme.colorScheme.onPrimary))
                 }
-                TextButton(onClick = { query = ""; filter = "All" }) { Text("Reset search") }
+                TextButton(onClick = { query = ""; filter = "All" }) { Text(stringResource(R.string.ui_reset_search)) }
             }
         }
-        if (showSafetyAlerts) item { InfoCard("Safety alert", "Hazardous plants like Poison Ivy are common on trails. Check safety before touching.", "⚠️", bg = UiMint) }
-        item { Text("Bundled plants", fontWeight = FontWeight.Bold, color = UiInk, style = MaterialTheme.typography.titleMedium) }
+        if (showSafetyAlerts) item { InfoCard(stringResource(R.string.ui_safety_alert), stringResource(R.string.search_safety_alert_body), "⚠️", bg = UiMint) }
+        item { Text(stringResource(R.string.ui_bundled_plants), fontWeight = FontWeight.Bold, color = UiInk, style = MaterialTheme.typography.titleMedium) }
         items(results, key = { it.scientific }) { PlantRow(it) { onPlant(it) } }
-        if (plants.isEmpty()) item { Text("The bundled plant catalog is empty.", color = UiMuted) }
-        else if (results.isEmpty()) item { Text("No catalog plants match your search and filters.", color = UiMuted) }
+        if (plants.isEmpty()) item { Text(stringResource(R.string.ui_the_bundled_plant_catalog_is_empty), color = UiMuted) }
+        else if (results.isEmpty()) item { Text(stringResource(R.string.ui_no_catalog_plants_match_your_search), color = UiMuted) }
     }
 }
 
@@ -89,27 +93,27 @@ internal fun ListScreen(
     var showConfirmation by rememberSaveable { mutableStateOf(false) }
     if (showConfirmation) {
         val wideDialog = compactScreen() && landscapeScreen()
-        val explanation = "History entries will be removed. Saved discoveries and their photos will remain in Saved. Unsaved discoveries and photos no longer referenced will be deleted."
+        val explanation = stringResource(R.string.ui_history_entries_will_be_removed_save)
         if (wideDialog) {
             val maxHeight = (LocalConfiguration.current.screenHeightDp - 80).coerceAtLeast(160).dp
             Dialog(onDismissRequest = { showConfirmation = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
                 Surface(Modifier.fillMaxWidth(0.9f).widthIn(max = 600.dp).heightIn(max = maxHeight), shape = RoundedCornerShape(28.dp), tonalElevation = 6.dp) {
                     Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                        Text("Clear history?", style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(R.string.ui_clear_history), style = MaterialTheme.typography.headlineSmall)
                         Spacer(Modifier.height(8.dp))
                         Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { Text(explanation) }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { showConfirmation = false }) { Text("Cancel") }
-                            TextButton(onClick = { showConfirmation = false; onClearHistory?.invoke() }) { Text("Clear history") }
+                            TextButton(onClick = { showConfirmation = false }) { Text(stringResource(R.string.ui_cancel)) }
+                            TextButton(onClick = { showConfirmation = false; onClearHistory?.invoke() }) { Text(stringResource(R.string.ui_clear_history_496121)) }
                         }
                     }
                 }
             }
         } else AlertDialog(
-            onDismissRequest = { showConfirmation = false }, title = { Text("Clear history?") },
+            onDismissRequest = { showConfirmation = false }, title = { Text(stringResource(R.string.ui_clear_history)) },
             text = { Text(explanation, Modifier.verticalScroll(rememberScrollState())) },
-            confirmButton = { TextButton(onClick = { showConfirmation = false; onClearHistory?.invoke() }) { Text("Clear history") } },
-            dismissButton = { TextButton(onClick = { showConfirmation = false }) { Text("Cancel") } }
+            confirmButton = { TextButton(onClick = { showConfirmation = false; onClearHistory?.invoke() }) { Text(stringResource(R.string.ui_clear_history_496121)) } },
+            dismissButton = { TextButton(onClick = { showConfirmation = false }) { Text(stringResource(R.string.ui_cancel)) } }
         )
     }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -117,15 +121,15 @@ internal fun ListScreen(
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiInk)
             Text(subtitle, color = UiMuted, style = MaterialTheme.typography.bodySmall)
             if (onClearHistory != null && items.isNotEmpty() && loadState is DiscoveryLoadState.Ready) {
-                TextButton(onClick = { showConfirmation = true }, enabled = !busy) { Text("Clear history") }
+                TextButton(onClick = { showConfirmation = true }, enabled = !busy) { Text(stringResource(R.string.ui_clear_history_496121)) }
             }
         }
         when (loadState) {
             DiscoveryLoadState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             DiscoveryLoadState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Could not load discoveries.", color = UiMuted)
-                    TextButton(onClick = onRetry) { Text("Retry") }
+                    Text(stringResource(R.string.ui_could_not_load_discoveries), color = UiMuted)
+                    TextButton(onClick = onRetry) { Text(stringResource(R.string.ui_retry)) }
                 }
             }
             is DiscoveryLoadState.Ready -> if (items.isEmpty()) {
@@ -133,8 +137,8 @@ internal fun ListScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Outlined.BookmarkBorder, null, tint = UiLeaf, modifier = Modifier.size(48.dp))
                         Text(emptyText, fontWeight = FontWeight.Bold)
-                        Text("Identify a plant to get started.", color = UiMuted, textAlign = TextAlign.Center)
-                        TextButton(onClick = onEmptyAction) { Text("Explore plants") }
+                        Text(stringResource(R.string.ui_identify_a_plant_to_get_started), color = UiMuted, textAlign = TextAlign.Center)
+                        TextButton(onClick = onEmptyAction) { Text(stringResource(R.string.ui_explore_plants)) }
                     }
                 }
             } else {
@@ -148,24 +152,26 @@ internal fun ListScreen(
 
 @Composable
 private fun DiscoveryRow(discovery: Discovery, photoFile: (String) -> File?, onClick: () -> Unit) {
-    val plant = discovery.plant()
+    val plant = discovery.plant().localized()
     val uri = discovery.photo?.let(photoFile)?.let(Uri::fromFile)
     val bitmap = rememberPhoto(uri, maxDimension = 256)
     Card(onClick = onClick, colors = CardDefaults.cardColors(containerColor = UiSurface), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (bitmap != null) Image(bitmap.asImageBitmap(), "Submitted photo", Modifier.size(60.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+            if (bitmap != null) Image(bitmap.asImageBitmap(), stringResource(R.string.ui_submitted_photo), Modifier.size(60.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
             else Box(Modifier.size(60.dp).background(UiPale, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.LocalFlorist, "Photo unavailable", tint = UiLeaf)
+                Icon(Icons.Outlined.LocalFlorist, stringResource(R.string.ui_photo_unavailable), tint = UiLeaf)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(plant.name, fontWeight = FontWeight.Bold, color = UiInk)
                 Text(plant.scientific, color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(discovery.identifiedAt)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                Text(when (discovery.origin) { "demo" -> "Demo result"; "live" -> "Live result"; else -> "Catalog plant" } + if (discovery.saved) " · Saved" else " · Not saved", color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                Text(formatDateTime(discovery.identifiedAt), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                val origin = stringResource(when (discovery.origin) { "demo" -> R.string.origin_demo; "live" -> R.string.origin_live; else -> R.string.origin_catalog })
+                val status = stringResource(if (discovery.saved) R.string.status_saved else R.string.status_not_saved)
+                Text(stringResource(R.string.discovery_origin_status, origin, status), color = UiMuted, style = MaterialTheme.typography.bodySmall)
                 RiskBadge(plant.risk)
             }
-            Icon(Icons.Filled.ChevronRight, "View plant", tint = UiMuted)
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.ui_view_plant), tint = UiMuted)
         }
     }
 }

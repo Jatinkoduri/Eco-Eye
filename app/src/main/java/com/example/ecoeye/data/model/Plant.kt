@@ -3,11 +3,12 @@ package com.example.ecoeye.data.model
 import androidx.compose.ui.graphics.Color
 import com.example.ecoeye.ui.theme.*
 
-internal enum class Risk(val label: String, val fg: Color, val bg: Color, val icon: String) {
-    UNKNOWN("Safety information unavailable.", Muted, Pale, "?"),
-    CAUTION("Caution", Amber, AmberBg, "⚠️"),
-    HAZARDOUS("Hazardous", Warning, WarningBg, "☠️"),
-    TOXIC("Toxic", Warning, WarningBg, "☠️")
+// Display labels are string resources (see Risk.localizedLabel); enum names are stable internal values.
+internal enum class Risk(val fg: Color, val bg: Color, val icon: String) {
+    UNKNOWN(Muted, Pale, "?"),
+    CAUTION(Amber, AmberBg, "⚠️"),
+    HAZARDOUS(Warning, WarningBg, "☠️"),
+    TOXIC(Warning, WarningBg, "☠️")
 }
 
 internal data class Plant(

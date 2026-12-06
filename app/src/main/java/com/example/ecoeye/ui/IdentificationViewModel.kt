@@ -2,6 +2,8 @@ package com.example.ecoeye.ui
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
+import com.example.ecoeye.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,8 +27,39 @@ internal sealed interface IdentificationState {
     data object Idle : IdentificationState
     data object Loading : IdentificationState
     data class Results(val candidates: List<Candidate>, val demo: Boolean) : IdentificationState
-    data class Error(val message: String) : IdentificationState
+    data class Error(@StringRes val message: Int) : IdentificationState
 }
+
+// The local proxy (backend/main.py) returns English `error` text; map it to localized messages,
+// falling back on the HTTP status so no raw English reaches the UI.
+private val backendErrors = mapOf(
+    "This development service only accepts local connections." to R.string.error_service_local_only,
+    "Identification service is not configured." to R.string.error_service_not_configured,
+    "Upload one JPEG or PNG image." to R.string.error_image_invalid,
+    "Upload exactly one image." to R.string.error_image_invalid,
+    "Image exceeds the 10 MB limit." to R.string.error_photo_too_large,
+    "Only JPEG and PNG images are supported." to R.string.error_choose_jpeg_png,
+    "Image type does not match its content." to R.string.error_image_invalid,
+    "The image is invalid or cannot be read." to R.string.error_image_invalid,
+    "Identification service authentication failed." to R.string.error_service_auth,
+    "Identification quota exhausted. Try again later." to R.string.error_quota,
+    "Identification service is unavailable. Try again." to R.string.error_service_unavailable,
+    "Identification timed out. Try again." to R.string.error_timeout
+)
+
+@StringRes
+internal fun backendErrorMessage(status: Int, message: String?): Int =
+    backendErrors[message?.trim()] ?: when (status) {
+        400 -> R.string.error_image_invalid
+        413 -> R.string.error_photo_too_large
+        415 -> R.string.error_choose_jpeg_png
+        429 -> R.string.error_quota
+        503 -> R.string.error_service_not_configured
+        504 -> R.string.error_timeout
+        else -> R.string.error_identification_failed
+    }
+
+private class PhotoTooLargeException : IOException()
 
 internal fun parseCandidates(json: String): List<Candidate> {
     val list = JSONObject(json).getJSONArray("candidates")
@@ -66,11 +99,11 @@ internal class IdentificationViewModel : ViewModel() {
         if (state is IdentificationState.Loading) return
         cancel()
         if (uri == null) {
-            state = IdentificationState.Error("The reviewed photo is no longer available. Choose another photo.")
+            state = IdentificationState.Error(R.string.error_reviewed_photo_missing)
             return
         }
         if (baseUrl.isBlank()) {
-            state = IdentificationState.Error("Identification service is not configured.")
+            state = IdentificationState.Error(R.string.error_service_not_configured)
             return
         }
         val requestGeneration = generation
@@ -87,11 +120,11 @@ private suspend fun upload(context: Context, uri: Uri, baseUrl: String): Identif
     return try {
         val signature = ByteArray(8)
         context.contentResolver.openInputStream(uri)?.use { java.io.DataInputStream(it).readFully(signature) }
-            ?: return IdentificationState.Error("The photo cannot be read. Choose another photo.")
+            ?: return IdentificationState.Error(R.string.error_photo_unreadable)
         val mime = when {
             signature.size >= 3 && signature[0] == 0xff.toByte() && signature[1] == 0xd8.toByte() && signature[2] == 0xff.toByte() -> "image/jpeg"
             signature.contentEquals(byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) -> "image/png"
-            else -> return IdentificationState.Error("Choose a JPEG or PNG image for identification.")
+            else -> return IdentificationState.Error(R.string.error_choose_jpeg_png)
         }
         val boundary = "EcoEyeBoundary${System.nanoTime()}"
         connection = (URL("${baseUrl.trimEnd('/')}/identify").openConnection() as HttpURLConnection).apply {
@@ -113,7 +146,7 @@ private suspend fun upload(context: Context, uri: Uri, baseUrl: String): Identif
                     val count = source.read(buffer)
                     if (count < 0) break
                     total += count
-                    if (total > 10 * 1024 * 1024) throw IOException("Photo exceeds the 10 MB limit.")
+                    if (total > 10 * 1024 * 1024) throw PhotoTooLargeException()
                     out.write(buffer, 0, count)
                 }
             }
@@ -123,13 +156,15 @@ private suspend fun upload(context: Context, uri: Uri, baseUrl: String): Identif
         val body = (if (status in 200..299) connection.inputStream else connection.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
         coroutineContext.ensureActive()
         if (status in 200..299) IdentificationState.Results(parseCandidates(body), false)
-        else IdentificationState.Error(try { JSONObject(body).optString("error").ifBlank { "Identification failed. Try again." } } catch (_: Exception) { "Identification failed. Try again." })
+        else IdentificationState.Error(backendErrorMessage(status, try { JSONObject(body).optString("error") } catch (_: Exception) { null }))
     } catch (cancel: kotlinx.coroutines.CancellationException) {
         throw cancel
-    } catch (e: IOException) {
-        IdentificationState.Error(if (e.message == "Photo exceeds the 10 MB limit.") e.message!! else "Could not reach the identification service. Check the connection and try again.")
+    } catch (_: PhotoTooLargeException) {
+        IdentificationState.Error(R.string.error_photo_too_large)
+    } catch (_: IOException) {
+        IdentificationState.Error(R.string.error_connection)
     } catch (_: Exception) {
-        IdentificationState.Error("Could not read identification results. Try again.")
+        IdentificationState.Error(R.string.error_results_unreadable)
     } finally {
         connection?.disconnect()
     }

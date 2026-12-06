@@ -58,11 +58,14 @@ internal abstract class DiscoveryDatabase : RoomDatabase() {
     abstract fun discoveries(): DiscoveryDao
 }
 
+// English placeholder stored on non-curated plants; the UI substitutes a localized label (see Plant.localized).
+internal const val FAMILY_UNAVAILABLE = "Family unavailable"
+
 internal fun Discovery.plant(): Plant {
     val matched = matchCuratedSpecies(providerId, scientific)
     val known = plants.firstOrNull { it.scientific == matched }
     return known?.copy(isDemo = origin == "demo", providerId = providerId) ?: Plant(
-        name = common ?: scientific, scientific = scientific, family = family ?: "Family unavailable",
+        name = common ?: scientific, scientific = scientific, family = family ?: FAMILY_UNAVAILABLE,
         habitat = "Habitat information unavailable", description = "Description unavailable for this species.",
         safety = "Safety information unavailable.", risk = Risk.UNKNOWN, pets = "Unavailable", people = "Unavailable",
         precautions = emptyList(), funFact = "No fun fact is available for this species.", emoji = "",

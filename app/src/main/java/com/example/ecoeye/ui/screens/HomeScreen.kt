@@ -18,6 +18,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.example.ecoeye.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -28,11 +30,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 import com.example.ecoeye.data.*
 import com.example.ecoeye.ui.theme.*
+import com.example.ecoeye.ui.components.allowsLetterSpacing
 import com.example.ecoeye.ui.components.compactScreen
 
 // ---------- Home ----------
@@ -43,25 +47,28 @@ internal fun HomeNavigation(selected: String, onTab: (String) -> Unit) {
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
     val routes = listOf("home", "search", "history", "saved", "profile")
-    LaunchedEffect(selected, scrollTabs) {
+    // Scrolling tabs grow to fit translated labels, so scroll by measured widths (start-relative, so RTL works too).
+    val tabWidths = remember { mutableStateMapOf<String, Int>() }
+    LaunchedEffect(selected, scrollTabs, tabWidths.size) {
         if (scrollTabs) {
             val index = routes.indexOf(selected).coerceAtLeast(0)
-            scrollState.animateScrollTo(with(density) { (index * 110).dp.roundToPx() })
+            val target = routes.take(index).sumOf { tabWidths[it] ?: with(density) { 110.dp.roundToPx() } }
+            scrollState.animateScrollTo(target)
         }
     }
     Surface(color = UiSurface, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().then(if (scrollTabs) Modifier.horizontalScroll(scrollState) else Modifier).heightIn(min = 64.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf(
-                Triple("home", "Home", Icons.Outlined.Home),
-                Triple("search", "Search", Icons.Outlined.Search),
-                Triple("history", "History", Icons.Outlined.MenuBook),
-                Triple("saved", "Saved", Icons.Outlined.BookmarkBorder),
-                Triple("profile", "Profile", Icons.Outlined.Person)
+                Triple("home", stringResource(R.string.nav_home), Icons.Outlined.Home),
+                Triple("search", stringResource(R.string.nav_search), Icons.Outlined.Search),
+                Triple("history", stringResource(R.string.nav_history), Icons.Outlined.MenuBook),
+                Triple("saved", stringResource(R.string.nav_saved), Icons.Outlined.BookmarkBorder),
+                Triple("profile", stringResource(R.string.nav_profile), Icons.Outlined.Person)
             ).forEach { (route, label, icon) ->
                 val isSelected = selected == route
-                Column((if (scrollTabs) Modifier.width(110.dp) else Modifier.weight(1f)).heightIn(min = 64.dp).selectable(
+                Column((if (scrollTabs) Modifier.widthIn(min = 110.dp).onSizeChanged { tabWidths[route] = it.width } else Modifier.weight(1f)).heightIn(min = 64.dp).selectable(
                     selected = isSelected, role = Role.Tab, onClick = { onTab(route) }
-                ).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                ).padding(vertical = 6.dp, horizontal = if (scrollTabs) 8.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     val tint = if (isSelected) UiForest else UiMuted
                     Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.height(3.dp))
@@ -84,15 +91,15 @@ internal fun HomeScreen(onCamera: () -> Unit, onGallery: () -> Unit, onSearch: (
             horizontalArrangement = Arrangement.SpaceBetween) {
             Box {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.background(UiPale, CircleShape)) {
-                    Icon(Icons.Filled.Menu, "Open menu", tint = UiForest)
+                    Icon(Icons.Filled.Menu, stringResource(R.string.ui_open_menu), tint = UiForest)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(text = { Text("Search plants") }, onClick = { menuOpen = false; onSearch() })
-                    DropdownMenuItem(text = { Text("Choose from gallery") }, onClick = { menuOpen = false; onGallery() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.ui_search_plants)) }, onClick = { menuOpen = false; onSearch() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.ui_choose_from_gallery)) }, onClick = { menuOpen = false; onGallery() })
                 }
             }
             IconButton(onClick = onSettings, modifier = Modifier.background(UiPale, CircleShape)) {
-                Icon(Icons.Outlined.Settings, "Settings", tint = UiForest)
+                Icon(Icons.Outlined.Settings, stringResource(R.string.ui_settings), tint = UiForest)
             }
         }
 
@@ -100,19 +107,19 @@ internal fun HomeScreen(onCamera: () -> Unit, onGallery: () -> Unit, onSearch: (
             Column(Modifier.fillMaxSize().padding(top = 64.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LeafLogo(Modifier.size(90.dp))
-                Text("Eco-Eye", color = UiInk, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("Discover Nature Around You", color = UiMuted, textAlign = TextAlign.Center)
-                Button(onClick = onCamera, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Open camera") }
-                OutlinedButton(onClick = onGallery, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = UiSurface, contentColor = UiForest)) { Text("Choose from gallery") }
+                Text(stringResource(R.string.ui_eco_eye), color = UiInk, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ui_discover_nature_around_you), color = UiMuted, textAlign = TextAlign.Center)
+                Button(onClick = onCamera, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.ui_open_camera)) }
+                OutlinedButton(onClick = onGallery, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = UiSurface, contentColor = UiForest)) { Text(stringResource(R.string.ui_choose_from_gallery)) }
             }
         } else {
         Column(Modifier.align(Alignment.TopCenter).padding(top = screenHeight * 0.12f),
             horizontalAlignment = Alignment.CenterHorizontally) {
             LeafLogo(Modifier.size((screenHeight * 0.21f).coerceIn(100.dp, 150.dp)))
-            Text("Eco-Eye", color = UiInk, fontSize = 42.sp,
+            Text(stringResource(R.string.ui_eco_eye), color = UiInk, fontSize = 42.sp,
                 lineHeight = 46.sp, fontWeight = FontWeight.Bold)
-            Text("Discover Nature\nAround You", color = UiMuted, fontSize = 15.sp,
-                lineHeight = 21.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.ui_discover_nature_around_you_d1b29d), color = UiMuted, fontSize = 15.sp,
+                lineHeight = 21.sp, letterSpacing = if (allowsLetterSpacing()) 2.sp else 0.sp, textAlign = TextAlign.Center)
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = screenHeight * 0.03f), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.clickable(role = Role.Button, onClick = onCamera).padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -122,9 +129,9 @@ internal fun HomeScreen(onCamera: () -> Unit, onGallery: () -> Unit, onSearch: (
                         Icon(Icons.Outlined.CameraAlt, null, tint = Color.White, modifier = Modifier.size(48.dp))
                     }
                 }
-                Text("Open camera", color = UiInk, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.ui_open_camera), color = UiInk, fontWeight = FontWeight.SemiBold)
             }
-            TextButton(onClick = onGallery) { Text("Choose from gallery", color = UiInk) }
+            TextButton(onClick = onGallery) { Text(stringResource(R.string.ui_choose_from_gallery), color = UiInk) }
         }
         }
     }

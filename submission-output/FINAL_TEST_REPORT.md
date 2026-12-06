@@ -1,3 +1,31 @@
+# Follow-up verification — TASK-016 localization
+
+Date: 2026-12-06. Scope: localization into ten languages (English default plus Spanish, Simplified Chinese, Filipino, Vietnamese, Arabic, French, Korean, Portuguese, Hindi) and the per-app language setting. Details are in [LOCALIZATION.md](../LOCALIZATION.md).
+
+The isolated APK is built from the commit that contains this section and is excluded from Git. Its file name, source commit and SHA-256 are added to this report locally after that commit.
+
+Environment and commands: Zulu JDK 17.0.16. A temporary init script set the application ID to `com.example.ecoeye.task016` and moved the build directory outside OneDrive; the local Java 25 daemon-criteria file was moved aside and restored. Command: `:app:assembleDebug :app:lintDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest`, plus a forced `lintAnalyzeDebug` rerun on the final source. Instrumentation used `adb shell am instrument -w com.example.ecoeye.task016.test/androidx.test.runner.AndroidJUnitRunner`; `connectedDebugAndroidTest` was not used. The original `com.example.ecoeye` installation was not modified, cleared or uninstalled.
+
+## Automated results
+
+- Debug build and lint **passed**: 0 errors and 13 warnings (11 dependency-update notices, `LockedOrientationActivity`, `DiscouragedApi`). None concerns translations, and no lint check is suppressed.
+- 23 JVM tests **passed**: 0 failures. They include six localization resource checks (locales present; exact key parity; placeholders; per-language plural categories; array sizes; no blank or unreviewed English values), English curated-text parity with the Kotlin catalog, mapping proxy errors to localized messages, and search by localized name.
+- Six isolated instrumented tests **passed** on the Pixel_10a Android 17 emulator.
+
+## Device review (isolated app, Pixel_10a Android 17 emulator)
+
+- **Visual:** a screen tour in all nine non-English locales, plus English: Home, Search, curated Details, Safety and Fun Fact, Saved confirmation and list, History and the Clear-history dialog, Profile, the Language dialog, Help, photo review, the connection error, demo results and demo Details. Non-curated Details and Safety were also checked in all nine locales. Arabic RTL and Hindi rendering were inspected closely. At 200% font: Arabic, Hindi, Filipino, French and Vietnamese. In dark theme: Arabic, Hindi and Simplified Chinese.
+- **Automated text scan:** across all visited screens, no English resource text appeared where a translation exists. The single flag was a deliberate Filipino proper name ("ASPCA Animal Poison Control").
+- **State:** language choice persisted across force-stop and relaunch, and System default cleared it. A locale change while the app was running preserved photo review, results with the chosen candidate, and unsaved Details with the submitted photo. Saving afterwards worked.
+- **Spoken accessibility:** text-level only. Content descriptions and plural Profile statistics in the UI dumps are localized. TalkBack was **not** run.
+- **Fluent review:** none. All translations are machine-assisted and unreviewed.
+
+Fixed during verification: long source titles that wrapped were clipped by the link's pill shape; the Hindi theme option reused the language dialog's "system default language" text; and at 200% font, translated bottom-tab labels were cut off.
+
+Observed and not changed: on cold start the first introduction page appears for about 0.5–1 s before Home. The pre-localization TASK-015 build behaves the same way; it comes from the TASK-014 startup gate.
+
+Not verified: physical devices; TalkBack or other screen readers; live app-to-provider identification in a non-English locale; external source pages; and fluent-speaker or domain-expert review.
+
 # Final test report — TASK-012
 
 Date: 2026-12-05. Implementation source: commit `dc625d3605341d9d9b8178df2f9a7afaa697a0e2`. TASK-012 adds documentation and the local handoff artifact; the later documentation commit is reported separately in Git. No application source fix was made in TASK-012.

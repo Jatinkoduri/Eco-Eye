@@ -17,8 +17,11 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ecoeye.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -39,8 +42,8 @@ import com.example.ecoeye.ui.components.*
 internal fun CameraScreen(onClose: () -> Unit, onShutter: () -> Unit, onGallery: () -> Unit) {
     Column(Modifier.fillMaxSize().background(UiPale)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close", tint = UiInk) }
-            Text("Camera", Modifier.semantics { heading() }, color = UiInk, fontWeight = FontWeight.SemiBold)
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.close), tint = UiInk) }
+            Text(stringResource(R.string.ui_camera), Modifier.semantics { heading() }, color = UiInk, fontWeight = FontWeight.SemiBold)
         }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 16.dp),
@@ -48,13 +51,13 @@ internal fun CameraScreen(onClose: () -> Unit, onShutter: () -> Unit, onGallery:
         ) {
             Icon(Icons.Outlined.CameraAlt, null, tint = UiLeaf, modifier = Modifier.size(80.dp))
             Spacer(Modifier.height(20.dp))
-            Text("Open your device camera to photograph a plant.", color = UiInk,
+            Text(stringResource(R.string.ui_open_your_device_camera_to_photograp), color = UiInk,
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
-            Text("You'll be able to review your photo before continuing.", color = UiInk, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.ui_you_ll_be_able_to_review_your_photo), color = UiInk, textAlign = TextAlign.Center)
             Spacer(Modifier.height(28.dp))
-            Button(onClick = onShutter) { Text("Open device camera") }
-            TextButton(onClick = onGallery) { Text("Choose from gallery", color = UiInk) }
+            Button(onClick = onShutter) { Text(stringResource(R.string.ui_open_device_camera)) }
+            TextButton(onClick = onGallery) { Text(stringResource(R.string.ui_choose_from_gallery), color = UiInk) }
         }
     }
 }
@@ -62,26 +65,26 @@ internal fun CameraScreen(onClose: () -> Unit, onShutter: () -> Unit, onGallery:
 @Composable
 internal fun PhotoReviewScreen(
     photoUri: Uri?, busy: Boolean, onClose: () -> Unit, onRetake: () -> Unit, onContinue: () -> Unit, onDemo: () -> Unit,
-    replacementLabel: String = "Retake", imageDescription: String = "Captured photo"
+    replacementLabel: String = stringResource(R.string.ui_retake), imageDescription: String = stringResource(R.string.ui_captured_photo)
 ) {
     val photo = rememberPhoto(photoUri)
     val compact = compactScreen()
     Column(Modifier.fillMaxSize().then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") }
-            Text("Review photo", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.close)) }
+            Text(stringResource(R.string.ui_review_photo), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
         Box((if (compact) Modifier.height(180.dp) else Modifier.weight(1f)).fillMaxWidth().padding(20.dp).clip(RoundedCornerShape(20.dp))
             .background(Color(0xFF111A14)), contentAlignment = Alignment.Center) {
             if (photo != null) {
                 Image(photo.asImageBitmap(), imageDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             } else {
-                Text("Loading photo. If it cannot be displayed, choose another.", color = Color.White, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.ui_loading_photo_if_it_cannot_be_displa), color = Color.White, textAlign = TextAlign.Center)
             }
         }
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            PrimaryButton("Identify with Pl@ntNet", enabled = photo != null && !busy, onClick = onContinue)
-            SecondaryButton("Try demo results", enabled = photo != null && !busy, onClick = onDemo)
+            PrimaryButton(stringResource(R.string.ui_identify_with_pl_ntnet), enabled = photo != null && !busy, onClick = onContinue)
+            SecondaryButton(stringResource(R.string.ui_try_demo_results), enabled = photo != null && !busy, onClick = onDemo)
             SecondaryButton(replacementLabel, enabled = !busy, onClick = onRetake)
         }
     }
@@ -92,17 +95,17 @@ internal fun PhotoReviewScreen(
 internal fun GalleryScreen(onClose: () -> Unit, onBrowse: () -> Unit, busy: Boolean) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") }
-            Text("Choose a photo", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.close)) }
+            Text(stringResource(R.string.intro_photo_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Icon(Icons.Outlined.PhotoLibrary, null, tint = UiForest, modifier = Modifier.size(72.dp))
             Spacer(Modifier.height(16.dp))
-            Text("Choose a photo from your device to review before continuing.",
+            Text(stringResource(R.string.ui_choose_a_photo_from_your_device_to_r),
                 color = UiInk, textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
-            PrimaryButton(if (busy) "Importing photo..." else "Choose device photo", enabled = !busy, onClick = onBrowse)
+            PrimaryButton(if (busy) stringResource(R.string.ui_importing_photo) else stringResource(R.string.ui_choose_device_photo), enabled = !busy, onClick = onBrowse)
         }
     }
 }
@@ -116,31 +119,32 @@ internal fun IdentificationScreen(
     onConfirm: (com.example.ecoeye.ui.Candidate, Boolean) -> Unit
 ) {
     val results = state as? com.example.ecoeye.ui.IdentificationState.Results
-    var chosen by remember(results) { mutableIntStateOf(0) }
+    // Saveable so the chosen candidate survives activity recreation (e.g. a per-app language change).
+    var chosen by rememberSaveable(results) { mutableIntStateOf(0) }
     val compact = compactScreen()
     val scrollWhole = compact && !landscapeScreen()
     Column(Modifier.fillMaxSize().then(if (scrollWhole) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
-        TopBar(if (results != null) "Possible matches" else "Plant identification", onClose)
+        TopBar(if (results != null) stringResource(R.string.ui_possible_matches) else stringResource(R.string.ui_plant_identification), onClose)
         Column((if (scrollWhole) Modifier else Modifier.weight(1f).verticalScroll(rememberScrollState())).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (state) {
                 is com.example.ecoeye.ui.IdentificationState.Loading -> {
                     CircularProgressIndicator(color = UiForest)
-                    Text("Identifying your photo with Pl@ntNet...", color = UiInk)
+                    Text(stringResource(R.string.ui_identifying_your_photo_with_pl_ntnet), color = UiInk)
                 }
                 is com.example.ecoeye.ui.IdentificationState.Idle -> {
-                    Text("The previous request was interrupted. Retry to continue.", color = UiInk)
-                    PrimaryButton("Retry", onClick = onRetry)
+                    Text(stringResource(R.string.ui_the_previous_request_was_interrupted), color = UiInk)
+                    PrimaryButton(stringResource(R.string.ui_retry), onClick = onRetry)
                 }
                 is com.example.ecoeye.ui.IdentificationState.Error -> {
-                    Text(state.message, color = UiInk)
-                    PrimaryButton("Retry", onClick = onRetry)
+                    Text(stringResource(state.message), color = UiInk)
+                    PrimaryButton(stringResource(R.string.ui_retry), onClick = onRetry)
                 }
                 is com.example.ecoeye.ui.IdentificationState.Results -> {
-                    Text(if (state.demo) "DEMO: sample results, not based on your photo" else "Pl@ntNet estimates, not proof of identity or safety.", color = UiMuted)
+                    Text(if (state.demo) stringResource(R.string.ui_demo_sample_results_not_based_on_you) else stringResource(R.string.ui_pl_ntnet_estimates_not_proof_of_iden), color = UiMuted)
                     if (state.candidates.isEmpty()) {
-                        Text("No plant matches found. Try another photo.", color = UiInk)
-                        PrimaryButton("Retry", onClick = onRetry)
+                        Text(stringResource(R.string.ui_no_plant_matches_found_try_another_p), color = UiInk)
+                        PrimaryButton(stringResource(R.string.ui_retry), onClick = onRetry)
                     }
                     state.candidates.forEachIndexed { index, candidate ->
                         val selected = chosen == index
@@ -150,31 +154,32 @@ internal fun IdentificationScreen(
                             shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = { chosen = index })) {
                             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(candidate.common ?: candidate.scientific, fontWeight = FontWeight.Bold, color = UiInk)
+                                    // Demo candidates are curated catalog plants; live names come from the provider as returned.
+                                    Text((if (state.demo) curatedName(candidate.scientific) else null) ?: candidate.common ?: candidate.scientific, fontWeight = FontWeight.Bold, color = UiInk)
                                     Text(candidate.scientific, color = UiMuted, style = MaterialTheme.typography.bodySmall)
                                     candidate.family?.let { Text(it, color = UiMuted, style = MaterialTheme.typography.bodySmall) }
                                 }
-                                candidate.score?.let { Text("%.1f%%".format(java.util.Locale.US, it * 100), color = UiForest) }
+                                candidate.score?.let { Text(formatPercent(it, 1), color = UiForest) }
                                 RadioButton(selected = selected, onClick = null)
                             }
                         }
                     }
-                    if (!state.demo) Text("Identification powered by Pl@ntNet", style = MaterialTheme.typography.bodySmall, color = UiMuted)
+                    if (!state.demo) Text(stringResource(R.string.ui_identification_powered_by_pl_ntnet), style = MaterialTheme.typography.bodySmall, color = UiMuted)
                 }
             }
             if (state !is com.example.ecoeye.ui.IdentificationState.Loading) {
-                SecondaryButton("Choose another photo", onClick = onChooseAnother)
+                SecondaryButton(stringResource(R.string.ui_choose_another_photo), onClick = onChooseAnother)
             }
         }
         if (results != null && results.candidates.isNotEmpty()) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 20.dp)) {
                 if (settings is com.example.ecoeye.ui.SettingsState.Error) {
-                    Text("Settings are unavailable. Retry before confirming.", color = UiMuted)
-                    TextButton(onClick = onRetrySettings) { Text("Retry settings") }
+                    Text(stringResource(R.string.ui_settings_are_unavailable_retry_befor), color = UiMuted)
+                    TextButton(onClick = onRetrySettings) { Text(stringResource(R.string.ui_retry_settings)) }
                 } else if (settings !is com.example.ecoeye.ui.SettingsState.Ready || settings.writing) {
-                    Text("Loading settings…", color = UiMuted)
+                    Text(stringResource(R.string.ui_loading_settings), color = UiMuted)
                 }
-                PrimaryButton("Confirm match", enabled = settings is com.example.ecoeye.ui.SettingsState.Ready && !settings.writing) { onConfirm(results.candidates[chosen], results.demo) }
+                PrimaryButton(stringResource(R.string.ui_confirm_match), enabled = settings is com.example.ecoeye.ui.SettingsState.Ready && !settings.writing) { onConfirm(results.candidates[chosen], results.demo) }
             }
         }
     }

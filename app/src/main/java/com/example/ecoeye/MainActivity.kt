@@ -1,7 +1,7 @@
 package com.example.ecoeye
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.getValue
@@ -22,10 +22,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ecoeye.R
+import androidx.compose.ui.res.stringResource
 import com.example.ecoeye.ui.EcoEyeApp
 import com.example.ecoeye.ui.theme.EcoEyeTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -42,8 +44,8 @@ class MainActivity : ComponentActivity() {
                     is SettingsState.Ready -> IntroductionScreen(onDone = settings.controller::completeIntroduction, busy = current.writing, error = current.error)
                     SettingsState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Could not load settings.")
-                            TextButton(onClick = settings.controller::retry) { Text("Retry settings") }
+                            Text(stringResource(R.string.ui_could_not_load_settings))
+                            TextButton(onClick = settings.controller::retry) { Text(stringResource(R.string.ui_retry_settings)) }
                         }
                     }
                 }

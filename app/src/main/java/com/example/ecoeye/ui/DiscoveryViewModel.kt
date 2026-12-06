@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.annotation.StringRes
+import com.example.ecoeye.R
 import com.example.ecoeye.data.Discovery
 import com.example.ecoeye.data.DiscoveryRepository
 import com.example.ecoeye.data.PhotoCleanupException
@@ -17,7 +19,7 @@ import kotlinx.coroutines.launch
 internal sealed interface DiscoveryEvent {
     data class Confirmed(val discovery: Discovery) : DiscoveryEvent
     data class Saved(val id: String, val discovery: Discovery?, val saved: Boolean, val cleanupFailed: Boolean = false) : DiscoveryEvent
-    data class Failed(val message: String) : DiscoveryEvent
+    data class Failed(@StringRes val message: Int) : DiscoveryEvent
     data class HistoryCleared(val cleanupFailed: Boolean) : DiscoveryEvent
 }
 
@@ -41,7 +43,7 @@ internal class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
         retryLoading()
         viewModelScope.launch {
             try { repository.cleanAbandonedPhotos() }
-            catch (_: Exception) { event = DiscoveryEvent.Failed("Could not check discovery photo storage.") }
+            catch (_: Exception) { event = DiscoveryEvent.Failed(R.string.error_photo_storage_check) }
         }
     }
 
@@ -60,7 +62,7 @@ internal class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
         busy = true
         viewModelScope.launch {
             try { event = DiscoveryEvent.HistoryCleared(repository.clearHistory()) }
-            catch (_: Exception) { event = DiscoveryEvent.Failed("Could not clear history. Please try again.") }
+            catch (_: Exception) { event = DiscoveryEvent.Failed(R.string.error_clear_history) }
             finally { busy = false }
         }
     }
@@ -74,7 +76,7 @@ internal class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
                 val result = if (item.inHistory) repository.retain(item, source) else item
                 event = DiscoveryEvent.Confirmed(result)
             } catch (_: Exception) {
-                event = DiscoveryEvent.Failed("Could not retain this discovery and photo. Please try again.")
+                event = DiscoveryEvent.Failed(R.string.error_retain_discovery)
             } finally { busy = false }
         }
     }
@@ -87,7 +89,7 @@ internal class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: PhotoCleanupException) {
                 event = DiscoveryEvent.Saved(item.id, null, false, cleanupFailed = true)
             } catch (_: Exception) {
-                event = DiscoveryEvent.Failed("Could not update the saved discovery. Please try again.")
+                event = DiscoveryEvent.Failed(R.string.error_update_saved)
             } finally { busy = false }
         }
     }

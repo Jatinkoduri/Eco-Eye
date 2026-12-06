@@ -34,3 +34,7 @@ The same relative-luminance calculation gives these ratios for shared colors. Th
 | Text #E0EFE1 | Selected background #2C4432 | 8.89:1 |
 
 Theme palettes follow the [Android Compose Material 3 guidance](https://developer.android.com/develop/ui/compose/designsystems/material3#color-schemes). Photographs retain their original colors. Physical-device and spoken TalkBack review remain outstanding.
+
+## Localized accessibility text (TASK-016)
+
+Content descriptions, headings and the spoken Profile statistics are translated in every app language. Statistics use plural resources, so a count is announced in the correct grammatical form. Latin names inside right-to-left text are isolated with directional marks. Screens were checked at 200% font size in Arabic, Hindi, Filipino, French and Vietnamese, and in dark theme in Arabic, Hindi and Simplified Chinese (see [LOCALIZATION.md](LOCALIZATION.md)). This evidence comes from UI text dumps and screenshots. TalkBack speech output, voice selection and pronunciation in each language were not tested.

@@ -3,6 +3,8 @@
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.annotation.StringRes
+import com.example.ecoeye.R
 import com.example.ecoeye.data.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -14,7 +16,7 @@ import kotlinx.coroutines.launch
 internal sealed interface SettingsState {
     data object Loading : SettingsState
     data object Error : SettingsState
-    data class Ready(val settings: AppSettings, val writing: Boolean = false, val error: String? = null) : SettingsState
+    data class Ready(val settings: AppSettings, val writing: Boolean = false, @StringRes val error: Int? = null) : SettingsState
 }
 
 internal class SettingsController(private val storage: SettingsStorage, private val scope: CoroutineScope) {
@@ -50,7 +52,7 @@ internal class SettingsController(private val storage: SettingsStorage, private 
                 if (mutableState.value !is SettingsState.Error) mutableState.value = SettingsState.Ready(saved)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
-                if (mutableState.value !is SettingsState.Error) mutableState.value = previous.copy(error = "Could not save setting. Please try again.")
+                if (mutableState.value !is SettingsState.Error) mutableState.value = previous.copy(error = R.string.error_save_setting)
             } finally { writing = false }
         }
     }

@@ -14,6 +14,7 @@ Its launcher icon is original vector artwork. See [accessibility notes](ACCESSIB
 - Plant safety information, including pet/child cautions
 - Save plants and view the saved list
 - Sample plant data for Virginia Creeper, Poison Ivy, Box Elder, and Lily of the Valley
+- App text and curated plant content in ten languages, with a per-app language setting
 
 ## Identification and safety
 
@@ -31,13 +32,19 @@ When History is disabled, a new unsaved discovery is temporary. Saving it explic
 
 History is ordered newest first. **Clear history** asks for confirmation, removes unsaved history records and their unreferenced photos, and removes saved discoveries from History while retaining them and their photos in Saved. Switching History off affects future identifications and does not clear existing entries.
 
-Search covers only the bundled plant catalog, by common or scientific name. Name searches and risk filters work together; Reset search clears both. Catalog browsing does not create History entries.
+Search covers only the bundled plant catalog, by common name (displayed or English) or scientific name. Name searches and risk filters work together; Reset search clears both. Catalog browsing does not create History entries.
 
 ## Settings and Help
 
 A three-step introduction appears until completed or skipped. Reopen it from **Help & support > View introduction**; the guide does not capture or upload a photo.
 
 Appearance defaults to System and can be set to Light or Dark in Profile. Safety alerts, Save to history, and Show pet warnings default to on and persist locally with [Preferences DataStore](https://developer.android.com/topic/libraries/architecture/datastore). The app waits for settings before confirming a match. Safety alerts control the optional Search reminder, not safety labels or details. Save to history affects future confirmations only; explicit saves still work when it is off. Show pet warnings controls the optional pet-specific Safety section, while overall risk and general precautions remain visible. Profile counts describe the current History and Saved lists; Saved includes catalog plants. Help & support provides in-app usage and safety guidance.
+
+## Languages
+
+Eco-Eye is available in English (the default and fallback), Spanish, Simplified Chinese, Filipino, Vietnamese, Arabic, French, Korean, Portuguese and Hindi. **Profile > Language** lists each language by its native name plus **System default**; the choice applies immediately, persists across restarts, and uses AndroidX per-app language storage (on Android 13+ the platform per-app setting). Arabic uses a right-to-left layout with mirrored directional icons. Dates, numbers, percentages and spoken counts follow the selected language.
+
+The translations, including curated safety and precaution text, are machine-assisted and **have not been reviewed by fluent speakers**; they are not professional or validated translations. Plant names returned by the identification service, linked source titles and source pages remain in English. See [LOCALIZATION.md](LOCALIZATION.md) for the language selection data, conventions, automated checks and review status.
 
 ## Local identification backend
 
@@ -87,9 +94,9 @@ In Android Studio, set the Gradle JDK to JDK 17. If a local `gradle/gradle-daemo
 
 ## Verification and submission handoff
 
-Run `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebugAndroidTest` for JVM tests and the instrumented test APK. The on-device test APK must target a separately identified test installation; invoke instrumentation directly with `adb shell am instrument -w <test-application-id>/androidx.test.runner.AndroidJUnitRunner`. Avoid `connectedDebugAndroidTest` on an installation whose data must be preserved: that task has removed its target during previous testing.
+Run `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebugAndroidTest` for JVM tests and the instrumented test APK. The JVM tests include localization checks that every language has every key, matching placeholders, the required plural forms, and no unreviewed English fallback. The on-device test APK must target a separately identified test installation; invoke instrumentation directly with `adb shell am instrument -w <test-application-id>/androidx.test.runner.AndroidJUnitRunner`. Avoid `connectedDebugAndroidTest` on an installation whose data must be preserved: that task has removed its target during previous testing.
 
-The [submission materials](submission-output/SUBMISSION_CHECKLIST.md) include a test report, demo script and usability-session template. The locally prepared debug APK (excluded from Git) is an isolated test variant, identified and checksummed in the report; it can coexist with the main app. Install it on a selected emulator or USB device with `adb -s <serial> install -r submission-output/Eco-Eye-1.0-task012-isolated-debug.apk`; this replaces only an existing installation of that isolated package. Its local backend connection requires starting the development proxy and running `adb reverse tcp:8000 tcp:8000` for the selected emulator or USB device. Use `adb devices` to check the connection, and target a device with `adb -s <serial> reverse tcp:8000 tcp:8000` when several are attached. Remove the reverse mapping when finished with `adb -s <serial> reverse --remove tcp:8000`.
+The [submission materials](submission-output/SUBMISSION_CHECKLIST.md) include a test report, demo script and usability-session template. The locally prepared debug APK (excluded from Git) is an isolated test variant, identified and checksummed in the report; it can coexist with the main app. Install it on a selected emulator or USB device with `adb -s <serial> install -r submission-output/<isolated-apk-name>.apk` (the current file name is given in the report); this replaces only an existing installation of that isolated package. Its local backend connection requires starting the development proxy and running `adb reverse tcp:8000 tcp:8000` for the selected emulator or USB device. Use `adb devices` to check the connection, and target a device with `adb -s <serial> reverse tcp:8000 tcp:8000` when several are attached. Remove the reverse mapping when finished with `adb -s <serial> reverse --remove tcp:8000`.
 
 The debug APK is not a standalone production deployment: live identification requires the local proxy, a configured key and network access. Without the backend, the live request reports an error and can be retried; demo results are explicitly selected and labeled. Saved records and bundled catalog content remain available offline. See [accessibility notes](ACCESSIBILITY.md) and the test report for outstanding device and assistive-technology checks. No usability sessions or recording are claimed by these materials.
 
