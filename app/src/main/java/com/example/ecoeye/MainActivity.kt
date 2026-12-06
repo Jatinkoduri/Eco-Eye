@@ -6,9 +6,22 @@ import androidx.activity.compose.setContent
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import com.example.ecoeye.data.Appearance
 import com.example.ecoeye.ui.SettingsViewModel
 import com.example.ecoeye.ui.SettingsState
+import com.example.ecoeye.ui.screens.IntroductionScreen
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.example.ecoeye.ui.EcoEyeApp
 import com.example.ecoeye.ui.theme.EcoEyeTheme
 
@@ -19,7 +32,22 @@ class MainActivity : ComponentActivity() {
             val settings: SettingsViewModel = viewModel()
             val state by settings.controller.state.collectAsState()
             val appearance = (state as? SettingsState.Ready)?.settings?.appearance ?: Appearance.SYSTEM
-            EcoEyeTheme(appearance) { EcoEyeApp() }
+            var entered by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(state) {
+                if ((state as? SettingsState.Ready)?.settings?.introductionSeen == true) entered = true
+            }
+            EcoEyeTheme(appearance) {
+                if (entered) EcoEyeApp() else when (val current = state) {
+                    SettingsState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    is SettingsState.Ready -> IntroductionScreen(onDone = settings.controller::completeIntroduction, busy = current.writing, error = current.error)
+                    SettingsState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("Could not load settings.")
+                            TextButton(onClick = settings.controller::retry) { Text("Retry settings") }
+                        }
+                    }
+                }
+            }
         }
     }
 }

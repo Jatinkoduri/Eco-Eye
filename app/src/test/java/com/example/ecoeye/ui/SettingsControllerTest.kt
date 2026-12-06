@@ -18,6 +18,10 @@ class SettingsControllerTest {
             hangRead -> flow { awaitCancellation() }
             else -> data
         }
+        override suspend fun completeIntroduction(): AppSettings {
+            if (failWrite) throw IOException("write")
+            return data.value.copy(introductionSeen = true).also { data.value = it }
+        }
         override suspend fun setAppearance(value: Appearance): AppSettings {
             if (failWrite) throw IOException("write")
             return data.value.copy(appearance = value).also { data.value = it }

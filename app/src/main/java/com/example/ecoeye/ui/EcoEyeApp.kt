@@ -38,7 +38,7 @@ import com.example.ecoeye.ui.components.decodePhoto
 import com.example.ecoeye.ui.components.importGalleryPhoto
 
 private val mainTabs = listOf("home", "search", "history", "saved", "profile")
-private val fullScreenRoutes = listOf("camera", "gallery", "galleryReview", "photoReview", "identifying", "savedConfirm")
+private val fullScreenRoutes = listOf("camera", "gallery", "galleryReview", "photoReview", "identifying", "savedConfirm", "introduction")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -357,7 +357,8 @@ internal fun EcoEyeApp() {
                     onRetry = settingsViewModel.controller::retry, onHelp = { go("help") }
                 )
             }
-            composable("help") { HelpScreen(onBack = { nav.popBackStack() }) }
+            composable("help") { HelpScreen(onBack = { nav.popBackStack() }, onIntroduction = { go("introduction") }) }
+            composable("introduction") { IntroductionScreen(onDone = { nav.popBackStack() }) }
             composable("camera") {
                 fun closeCamera() {
                     discardCapture(validatingCapture)

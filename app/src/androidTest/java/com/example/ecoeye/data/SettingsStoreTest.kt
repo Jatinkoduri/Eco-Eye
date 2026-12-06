@@ -28,12 +28,13 @@ class SettingsStoreTest {
             store1.set(Setting.HISTORY, false)
             store1.set(Setting.PETS, false)
             store1.setAppearance(Appearance.DARK)
+            store1.completeIntroduction()
             job1.cancelAndJoin()
             val job2 = SupervisorJob()
             try {
                 val store2 = DataStoreSettingsStorage(PreferenceDataStoreFactory.create(scope = CoroutineScope(job2 + Dispatchers.IO)) { file })
                 val reloaded = store2.values.first()
-                assertEquals(AppSettings(false, false, false, Appearance.DARK), reloaded)
+                assertEquals(AppSettings(false, false, false, Appearance.DARK, true), reloaded)
                 val repository = DiscoveryRepository(context, database, File(dir, "photos"))
                 fun item(id: String, history: Boolean) = Discovery(id, 100L, "demo", null, null,
                     "Acer negundo", "Box Elder", "Sapindaceae", null, null, history, false)

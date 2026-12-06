@@ -37,6 +37,8 @@ internal class SettingsController(private val storage: SettingsStorage, private 
 
     fun setAppearance(value: Appearance) = update { storage.setAppearance(value) }
 
+    fun completeIntroduction() = update { storage.completeIntroduction() }
+
     private fun update(save: suspend () -> AppSettings) {
         val previous = mutableState.value as? SettingsState.Ready ?: return
         if (writing) return

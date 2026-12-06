@@ -35,6 +35,8 @@ Search covers only the bundled plant catalog, by common or scientific name. Name
 
 ## Settings and Help
 
+A three-step introduction appears until completed or skipped. Reopen it from **Help & support > View introduction**; the guide does not capture or upload a photo.
+
 Appearance defaults to System and can be set to Light or Dark in Profile. Safety alerts, Save to history, and Show pet warnings default to on and persist locally with [Preferences DataStore](https://developer.android.com/topic/libraries/architecture/datastore). The app waits for settings before confirming a match. Safety alerts control the optional Search reminder, not safety labels or details. Save to history affects future confirmations only; explicit saves still work when it is off. Show pet warnings controls the optional pet-specific Safety section, while overall risk and general precautions remain visible. Profile counts describe the current History and Saved lists; Saved includes catalog plants. Help & support provides in-app usage and safety guidance.
 
 ## Local identification backend
