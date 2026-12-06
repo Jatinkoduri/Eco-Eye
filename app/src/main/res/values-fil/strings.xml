@@ -307,4 +307,27 @@
         <item>Iwasan ang pakikipag-ugnay at magsuot ng mga guwantes na proteksiyon</item>
         <item>Ilayo ang mga bata</item>
     </string-array>
+    <string name="nav_map">Mapa</string>
+    <string name="map_explanation">Nananatili ang mga lokasyon sa device na ito. Ang mga alerto ay tinatayang at nalalapat lamang sa mga naka-enable na pin habang ang Walk mode ay aktibo.</string>
+    <string name="map_unavailable">Hindi available ang mapa: mag-configure ng Google Maps key. Ang iyong mga naka-pin na natuklasan ay nakalista sa ibaba.</string>
+    <string name="map_pins">Mga naka-pin na pagtuklas</string>
+    <string name="map_empty">Wala pang naka-pin na pagtuklas.</string>
+    <string name="map_photo">Larawan ng pagtuklas</string>
+    <string name="map_open_details">Buksan ang mga detalye ng halaman</string>
+    <string name="map_remove_pin">Alisin ang pin</string>
+    <string name="map_notify">Abisuhan ako sa malapit</string>
+    <string name="map_ineligible">Ang mga alerto ay nangangailangan ng isang tumpak na lokasyon ng camera at sinuri ang toxicity para sa eksaktong species na ito. Ang mga manu-manong pin ay hindi maaaring alertuhan.</string>
+    <string name="map_place_heading">Maglagay ng pagtuklas sa mapa</string>
+    <string name="map_place">Ilagay ang pin para sa %1$s</string>
+    <string name="map_long_press">Pindutin nang matagal ang mapa upang ilagay ang pin na ito. Ang mga manu-manong inilagay na pin ay hindi maaaring magpadala ng mga kalapit na alerto.</string>
+    <string name="walk_start">Simulan ang Walk mode</string>
+    <string name="walk_stop">Ihinto ang mode ng paglalakad</string>
+    <string name="walk_running">Aktibo ang walk mode</string>
+    <string name="walk_description">Nanonood ng mga naka-enable na pin. Ang mga distansya ay tinatayang.</string>
+    <string name="walk_permission_error">I-enable ang lokasyon at mga notification para simulan ang Walk mode.</string>
+    <string name="walk_channel">Mode ng paglalakad</string>
+    <string name="nearby_channel">Mga alerto sa malapit na halaman</string>
+    <string name="nearby_title">Posibleng nakakalason na halaman sa malapit</string>
+    <string name="nearby_open">Buksan ang naka-pin na pagtuklas</string>
+    <string name="camera_location_explanation">Opsyonal ang lokasyon. Kung pinapayagan, ang isang bagong lokasyon ay maaaring i-save gamit ang isang nakumpirma na pagtuklas para sa iyong pribadong mapa. Maaari ka pa ring kumuha at tumukoy ng larawan nang wala ito.</string>
 </resources>

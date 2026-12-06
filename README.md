@@ -46,6 +46,12 @@ Eco-Eye is available in English (the default and fallback), Spanish, Simplified 
 
 The translations, including curated safety and precaution text, are machine-assisted and **have not been reviewed by fluent speakers**; they are not professional or validated translations. Plant names returned by the identification service, linked source titles and source pages remain in English. See [LOCALIZATION.md](LOCALIZATION.md) for the language selection data, conventions, automated checks and review status.
 
+Plant Map uses Google Maps for Android when `MAPS_API_KEY` is supplied in the ignored project-root `secrets.properties`, as an environment variable, or in the user-level `~/.gradle/gradle.properties`. Enable the Maps SDK for Android and restrict the key to the app's package name and signing certificate; a debug build with an isolated application ID needs its own allowed package and certificate. The project-level Gradle and local properties files are tracked: do not put a key in either file or commit it elsewhere. Without a key, Map displays a list of pins and their controls. Manually placing a pin requires a working map.
+
+Location is optional for identification. A fresh camera location is kept temporarily and retained only with a discovery; gallery pins can be placed manually and do not trigger nearby alerts. Identification uploads are re-encoded without photo metadata. Walk mode is started by the user and runs a location foreground service with an ongoing notification. Only explicitly enabled pins with sufficiently accurate camera locations and exact-species reviewed toxicity are eligible. Distances are approximate, and no background monitoring continues after Walk mode stops. Android location services and location and notification permissions must remain enabled.
+
+For location privacy, the discoveries database and retained photos are excluded from Android cloud backup and device transfer. Discoveries therefore do not automatically move to a replacement device. When a map is displayed, Google receives map-tile requests that can reveal the visible area and network address; discovery records and alert preferences are not uploaded by Eco-Eye.
+
 ## Local identification backend
 
 The development proxy accepts only loopback connections and is not intended for public deployment. With Python 3.10 or later:

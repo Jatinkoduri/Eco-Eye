@@ -1,9 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
 }
+
+val localSecrets = Properties().apply {
+    val file = rootProject.file("secrets.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+val mapsKey = providers.gradleProperty("MAPS_API_KEY").orElse(providers.environmentVariable("MAPS_API_KEY"))
+    .orElse(localSecrets.getProperty("MAPS_API_KEY", ""))
 
 android {
     namespace = "com.example.ecoeye"
@@ -16,10 +25,13 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["mapsApiKey"] = mapsKey.get()
+        buildConfigField("boolean", "MAPS_CONFIGURED", mapsKey.get().isNotBlank().toString())
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
@@ -45,6 +57,7 @@ dependencies {
     implementation("androidx.room:room-runtime:2.7.2")
     implementation("androidx.room:room-ktx:2.7.2")
     implementation("androidx.datastore:datastore-preferences:1.1.3")
+    implementation("com.google.android.gms:play-services-maps:20.1.0")
     ksp("androidx.room:room-compiler:2.7.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")

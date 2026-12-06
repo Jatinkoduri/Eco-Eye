@@ -55,6 +55,8 @@ internal fun CameraScreen(onClose: () -> Unit, onShutter: () -> Unit, onGallery:
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.ui_you_ll_be_able_to_review_your_photo), color = UiInk, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.camera_location_explanation), color = UiInk, textAlign = TextAlign.Center)
             Spacer(Modifier.height(28.dp))
             Button(onClick = onShutter) { Text(stringResource(R.string.ui_open_device_camera)) }
             TextButton(onClick = onGallery) { Text(stringResource(R.string.ui_choose_from_gallery), color = UiInk) }

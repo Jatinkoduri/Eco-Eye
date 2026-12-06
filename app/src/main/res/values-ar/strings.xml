@@ -319,4 +319,27 @@
         <item>تجنب الاتصال وارتداء القفازات الواقية</item>
         <item>إبقاء الأطفال بعيدا</item>
     </string-array>
+    <string name="nav_map">الخريطة</string>
+    <string name="map_explanation">تبقى المواقع على هذا الجهاز. التنبيهات تقريبية وتنطبق فقط على الدبابيس الممكّنة أثناء تنشيط وضع المشي.</string>
+    <string name="map_unavailable">الخريطة غير متاحة: قم بتكوين مفتاح خرائط Google. اكتشافاتك المثبتة مدرجة أدناه.</string>
+    <string name="map_pins">الاكتشافات المثبتة</string>
+    <string name="map_empty">لا توجد اكتشافات مثبتة حتى الآن.</string>
+    <string name="map_photo">صورة الاكتشاف</string>
+    <string name="map_open_details">فتح تفاصيل النبات</string>
+    <string name="map_remove_pin">إزالة الدبوس</string>
+    <string name="map_notify">أعلمني في مكان قريب</string>
+    <string name="map_ineligible">تتطلب التنبيهات موقعًا دقيقًا للكاميرا ومراجعة السمية لهذا النوع تحديدًا. لا يمكن للدبابيس اليدوية التنبيه.</string>
+    <string name="map_place_heading">ضع الاكتشاف على الخريطة</string>
+    <string name="map_place">ضع دبوسًا لـ %1$s</string>
+    <string name="map_long_press">اضغط مع الاستمرار على الخريطة لوضع هذا الدبوس. لا يمكن للدبابيس الموضوعة يدويًا إرسال تنبيهات قريبة.</string>
+    <string name="walk_start">ابدأ وضع المشي</string>
+    <string name="walk_stop">وضع إيقاف المشي</string>
+    <string name="walk_running">وضع المشي نشط</string>
+    <string name="walk_description">مراقبة الدبابيس الممكّنة. المسافات تقريبية.</string>
+    <string name="walk_permission_error">قم بتمكين الموقع والإشعارات لبدء وضع المشي.</string>
+    <string name="walk_channel">وضع المشي</string>
+    <string name="nearby_channel">تنبيهات النباتات القريبة</string>
+    <string name="nearby_title">من المحتمل وجود مصنع سام قريب</string>
+    <string name="nearby_open">افتح الاكتشاف المثبت</string>
+    <string name="camera_location_explanation">الموقع اختياري. إذا سمح بذلك، يمكن حفظ موقع جديد مع اكتشاف مؤكد لخريطتك الخاصة. لا يزال بإمكانك التقاط صورة وتحديدها بدونها.</string>
 </resources>

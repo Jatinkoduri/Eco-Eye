@@ -310,4 +310,27 @@
         <item>Evite el contacto y use guantes protectores.</item>
         <item>Mantenga a los niños alejados</item>
     </string-array>
+    <string name="nav_map">Mapa</string>
+    <string name="map_explanation">Las ubicaciones permanecen en este dispositivo. Las alertas son aproximadas y solo se aplican a los pines habilitados mientras el modo Caminar está activo.</string>
+    <string name="map_unavailable">Mapa no disponible: configura una clave de Google Maps. Sus descubrimientos fijados se enumeran a continuación.</string>
+    <string name="map_pins">Descubrimientos fijados</string>
+    <string name="map_empty">Aún no hay descubrimientos fijados.</string>
+    <string name="map_photo">Foto del descubrimiento</string>
+    <string name="map_open_details">Detalles de planta abierta</string>
+    <string name="map_remove_pin">Quitar pasador</string>
+    <string name="map_notify">Avísame cerca</string>
+    <string name="map_ineligible">Las alertas requieren una ubicación precisa de la cámara y una toxicidad revisada para esta especie exacta. Los pines manuales no pueden alertar.</string>
+    <string name="map_place_heading">Colocar un descubrimiento en el mapa</string>
+    <string name="map_place">Colocar pin para %1$s</string>
+    <string name="map_long_press">Mantenga presionado el mapa para colocar este marcador. Los pines colocados manualmente no pueden enviar alertas cercanas.</string>
+    <string name="walk_start">Iniciar el modo Caminar</string>
+    <string name="walk_stop">Detener el modo Caminar</string>
+    <string name="walk_running">El modo caminar está activo</string>
+    <string name="walk_description">Buscando pines habilitados. Las distancias son aproximadas.</string>
+    <string name="walk_permission_error">Habilite la ubicación y las notificaciones para iniciar el modo Caminar.</string>
+    <string name="walk_channel">Modo caminar</string>
+    <string name="nearby_channel">Alertas de plantas cercanas</string>
+    <string name="nearby_title">Posible planta tóxica cercana</string>
+    <string name="nearby_open">Abrir el descubrimiento anclado</string>
+    <string name="camera_location_explanation">La ubicación es opcional. Si está permitido, se puede guardar una ubicación nueva con un descubrimiento confirmado para su mapa privado. Aún puedes tomar e identificar una foto sin ella.</string>
 </resources>

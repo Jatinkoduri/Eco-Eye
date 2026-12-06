@@ -318,4 +318,27 @@
         <item>Avoid contact and wear protective gloves</item>
         <item>Keep children away</item>
     </string-array>
+    <string name="nav_map">Map</string>
+    <string name="map_explanation">Locations stay on this device. Alerts are approximate and only apply to enabled pins while Walk mode is active.</string>
+    <string name="map_unavailable">Map unavailable: configure a Google Maps key. Your pinned discoveries are listed below.</string>
+    <string name="map_pins">Pinned discoveries</string>
+    <string name="map_empty">No pinned discoveries yet.</string>
+    <string name="map_photo">Discovery photo</string>
+    <string name="map_open_details">Open plant details</string>
+    <string name="map_remove_pin">Remove pin</string>
+    <string name="map_notify">Notify me nearby</string>
+    <string name="map_ineligible">Alerts require a precise camera location and reviewed toxicity for this exact species. Manual pins cannot alert.</string>
+    <string name="map_place_heading">Place a discovery on the map</string>
+    <string name="map_place">Place pin for %1$s</string>
+    <string name="map_long_press">Press and hold the map to place this pin. Manually placed pins cannot send nearby alerts.</string>
+    <string name="walk_start">Start Walk mode</string>
+    <string name="walk_stop">Stop Walk mode</string>
+    <string name="walk_running">Walk mode is active</string>
+    <string name="walk_description">Watching for enabled pins. Distances are approximate.</string>
+    <string name="walk_permission_error">Enable location and notifications to start Walk mode.</string>
+    <string name="walk_channel">Walk mode</string>
+    <string name="nearby_channel">Nearby plant alerts</string>
+    <string name="nearby_title">Possible toxic plant nearby</string>
+    <string name="nearby_open">Open the pinned discovery</string>
+    <string name="camera_location_explanation">Location is optional. If allowed, a fresh location can be saved with a confirmed discovery for your private map. You can still take and identify a photo without it.</string>
 </resources>

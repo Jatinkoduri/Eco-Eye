@@ -1,6 +1,7 @@
 package com.example.ecoeye.ui
 
 import android.content.ClipData
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -38,12 +39,12 @@ import com.example.ecoeye.ui.screens.*
 import com.example.ecoeye.ui.components.decodePhoto
 import com.example.ecoeye.ui.components.importGalleryPhoto
 
-private val mainTabs = listOf("home", "search", "history", "saved", "profile")
+private val mainTabs = listOf("home", "search", "map", "saved", "profile")
 private val fullScreenRoutes = listOf("camera", "gallery", "galleryReview", "photoReview", "identifying", "savedConfirm", "introduction")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun EcoEyeApp() {
+internal fun EcoEyeApp(requestedPin: String? = null, consumePin: () -> Unit = {}) {
     val context = LocalContext.current
     val nav = rememberNavController()
     val scope = rememberCoroutineScope()
@@ -71,7 +72,10 @@ internal fun EcoEyeApp() {
     var validatingCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var reviewedCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var acceptedCapture by rememberSaveable { mutableStateOf<String?>(null) }
+    var reviewedLocation by remember { mutableStateOf<LocationFix?>(null) }
+    var acceptedLocation by remember { mutableStateOf<LocationFix?>(null) }
     var lastTab by remember { mutableStateOf("home") }
+    var mapPin by remember { mutableStateOf<String?>(null) }
 
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route
@@ -89,6 +93,17 @@ internal fun EcoEyeApp() {
                 popUpTo("home") { inclusive = false }
                 launchSingleTop = true
             }
+        }
+    }
+
+    LaunchedEffect(requestedPin, loadState) {
+        val pin = requestedPin ?: return@LaunchedEffect
+        if (loadState is DiscoveryLoadState.Ready) {
+            if (records.any { it.id == pin && it.latitude != null && it.longitude != null }) {
+                mapPin = pin
+                goTab("map")
+            }
+            consumePin()
         }
     }
 
@@ -202,12 +217,22 @@ internal fun EcoEyeApp() {
         }
     }
 
+    val cameraLocationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        openCamera()
+    }
+
+    fun requestCamera() {
+        reviewedLocation = null
+        cameraLocationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+
     LaunchedEffect(validatingCapture) {
         val path = validatingCapture ?: return@LaunchedEffect
         val valid = withContext(Dispatchers.IO) {
             File(path).length() > 0 && decodePhoto(context, captureUri(path)) != null
         }
         if (valid) {
+            reviewedLocation = captureLocation(context)
             discardCapture(reviewedCapture)
             reviewedCapture = path
             if (nav.currentDestination?.route == "camera") go("photoReview")
@@ -230,6 +255,7 @@ internal fun EcoEyeApp() {
             discardCapture(acceptedImport)
             acceptedCapture = null
             acceptedImport = null
+            acceptedLocation = null
         }
     }
 
@@ -320,6 +346,11 @@ internal fun EcoEyeApp() {
                 )
             }
             composable("search") { SearchScreen(showSafetyAlerts = activeSettings?.alerts == true, onPlant = { openPlant(it) }) }
+            composable("map") {
+                MapScreen(loadState, records, discoveries.repository::ownedFile, mapPin, ::openDiscovery,
+                    discoveries::removePin, discoveries::setNearbyAlert, discoveries::placeManualPin,
+                    onHistory = { go("history") }, onRetry = discoveries::retryLoading)
+            }
             composable("history") {
                 ListScreen(
                     title = stringResource(R.string.nav_history),
@@ -370,7 +401,7 @@ internal fun EcoEyeApp() {
                 BackHandler { closeCamera() }
                 CameraScreen(
                     onClose = { closeCamera() },
-                    onShutter = { openCamera() },
+                    onShutter = { requestCamera() },
                     onGallery = { go("gallery") }
                 )
             }
@@ -387,10 +418,11 @@ internal fun EcoEyeApp() {
                     photoUri = reviewedCapture?.let { captureUri(it) },
                     busy = pendingCapture != null || validatingCapture != null,
                     onClose = { closeReview() },
-                    onRetake = { openCamera() },
+                    onRetake = { requestCamera() },
                     onContinue = {
                         discardCapture(acceptedCapture)
                         acceptedCapture = reviewedCapture
+                        acceptedLocation = reviewedLocation
                         reviewedCapture = null
                         discardCapture(acceptedImport)
                         acceptedImport = null
@@ -399,6 +431,7 @@ internal fun EcoEyeApp() {
                     onDemo = {
                         discardCapture(acceptedCapture)
                         acceptedCapture = reviewedCapture
+                        acceptedLocation = reviewedLocation
                         reviewedCapture = null
                         discardCapture(acceptedImport)
                         acceptedImport = null
@@ -436,6 +469,7 @@ internal fun EcoEyeApp() {
                     onContinue = {
                         discardCapture(acceptedCapture)
                         acceptedCapture = null
+                        acceptedLocation = null
                         discardCapture(acceptedImport)
                         acceptedImport = reviewedImport
                         reviewedImport = null
@@ -444,6 +478,7 @@ internal fun EcoEyeApp() {
                     onDemo = {
                         discardCapture(acceptedCapture)
                         acceptedCapture = null
+                        acceptedLocation = null
                         discardCapture(acceptedImport)
                         acceptedImport = reviewedImport
                         reviewedImport = null
@@ -478,7 +513,10 @@ internal fun EcoEyeApp() {
                             identifiedAt = System.currentTimeMillis(), origin = if (demo) "demo" else "live",
                             provider = if (demo) null else "Pl@ntNet", providerId = if (demo) null else candidate.id,
                             scientific = candidate.scientific, common = candidate.common, family = candidate.family,
-                            score = candidate.score, photo = null, inHistory = readySettings.settings.history, saved = false
+                            score = candidate.score, photo = null, inHistory = readySettings.settings.history, saved = false,
+                            latitude = acceptedLocation?.latitude, longitude = acceptedLocation?.longitude,
+                            locationAccuracy = acceptedLocation?.accuracyMeters, locationAt = acceptedLocation?.atMillis,
+                            locationSource = if (acceptedLocation != null) "CAMERA" else null
                         )
                         discoveries.confirm(item, acceptedCapture ?: acceptedImport)
                     }
