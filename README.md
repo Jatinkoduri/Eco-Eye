@@ -93,6 +93,10 @@ The [submission materials](submission-output/SUBMISSION_CHECKLIST.md) include a 
 
 The debug APK is not a standalone production deployment: live identification requires the local proxy, a configured key and network access. Without the backend, the live request reports an error and can be retried; demo results are explicitly selected and labeled. Saved records and bundled catalog content remain available offline. See [accessibility notes](ACCESSIBILITY.md) and the test report for outstanding device and assistive-technology checks. No usability sessions or recording are claimed by these materials.
 
+## Screen orientation
+
+Eco-Eye requests portrait orientation for its own activity. The system camera, photo picker, and browser control their own orientations, and captured-photo orientation is handled separately through EXIF. The operating system or device manufacturer may override orientation requests, especially on tablets, foldables, and large screens. Android 16 ignores orientation restrictions on displays at least 600 dp wide for apps targeting API 36 or higher, subject to its documented temporary opt-out; Android 17 removes that opt-out for apps targeting API 37. Eco-Eye currently targets API 35 and keeps responsive, scrollable layouts. See [Android orientation guidance](https://developer.android.com/develop/adaptive-apps/guides/app-orientation-aspect-ratio-resizability) and [Android 17 behavior changes](https://developer.android.com/about/versions/17/behavior-changes-17).
+
 ## Main source file
 
 `app/src/main/java/com/example/ecoeye/MainActivity.kt`
