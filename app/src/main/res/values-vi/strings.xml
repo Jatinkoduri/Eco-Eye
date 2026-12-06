@@ -281,4 +281,27 @@
     <string name="pet_ingestion_precaution">Giữ cây xa tầm tay và tránh ăn nó.</string>
     <string name="pet_contact_precaution">Tránh tiếp xúc với dầu của cây trên lông thú.</string>
     <string name="pet_help">Chọn vật nuôi trong Hồ sơ để cá nhân hóa các cảnh báo có sẵn. Hiển thị cảnh báo thú cưng kiểm soát khả năng hiển thị của chúng; thiếu thông tin không có nghĩa là an toàn.</string>
+    <string name="plant_nightshade_name">Cà leo</string>
+    <string name="plant_nightshade_habitat">Các vùng đất ngập nước và các khu vực bị xáo trộn, thường leo qua các thảm thực vật khác.</string>
+    <string name="plant_nightshade_description">Một loại cây leo lâu năm hoặc cây bụi có hoa màu tím và quả mọng màu đỏ.</string>
+    <string name="plant_nightshade_features">Hoa màu tím có năm cánh, nhị màu vàng; quả chín có màu đỏ.</string>
+    <string name="plant_nightshade_safety">Tất cả các bộ phận đều độc hại đối với con người; tiếp xúc có thể gây kích ứng da.</string>
+    <string name="plant_nightshade_pets">Thông tin an toàn cho vật nuôi cụ thể theo loài không có sẵn.</string>
+    <string name="plant_nightshade_people">Tất cả các bộ phận đều độc hại nếu ăn phải; tiếp xúc có thể gây kích ứng da.</string>
+    <string name="plant_nightshade_fun_fact">Hoa của nó thu hút ong vò vẽ.</string>
+    <string name="details_tab_info">Thông tin</string>
+    <string name="details_tab_safety">Sự an toàn</string>
+    <string name="details_tab_fact">Sự thật thú vị</string>
+    <string name="provider_loading">Đang tải thông tin nhà máy&#8230;</string>
+    <string name="provider_unavailable">Thông tin thực vật không có sẵn.</string>
+    <string name="provider_quota">Hạn ngạch thông tin thực vật đã cạn kiệt. Hãy thử lại sau.</string>
+    <string name="provider_english">Thông tin nhà máy từ Perenual bằng tiếng Anh.</string>
+    <string name="provider_source">Xem nguồn vĩnh viễn</string>
+    <string name="provider_type">Loại cây</string>
+    <string name="provider_cycle">Vòng đời</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>Không ăn bất kỳ bộ phận nào của cây</item>
+        <item>Tránh tiếp xúc và đeo găng tay bảo hộ</item>
+        <item>Giữ trẻ em tránh xa</item>
+    </string-array>
 </resources>

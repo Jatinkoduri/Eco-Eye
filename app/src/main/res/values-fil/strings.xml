@@ -284,4 +284,27 @@
     <string name="pet_ingestion_precaution">Panatilihin ang halaman na hindi maabot at iwasang kainin ito.</string>
     <string name="pet_contact_precaution">Iwasang madikit sa langis ng halaman sa balahibo.</string>
     <string name="pet_help">Pumili ng mga alaga sa Profile upang iangkop ang mga magagamit na paalala. Kinokontrol ng setting ang pagpapakita ng mga babala; ang kawalan ng impormasyon ay hindi nangangahulugang ligtas.</string>
+    <string name="plant_nightshade_name">Gumagapang na nightshade</string>
+    <string name="plant_nightshade_habitat">Mga basang lupa at mga nababagabag na lugar, kadalasang umaakyat sa iba pang mga halaman.</string>
+    <string name="plant_nightshade_description">Isang perennial vine o scrambling shrub na may mga lilang bulaklak at pulang berry.</string>
+    <string name="plant_nightshade_features">Ang mga lilang bulaklak ay may limang talulot at dilaw na mga stamen; ang mga hinog na berry ay pula.</string>
+    <string name="plant_nightshade_safety">Ang lahat ng bahagi ay nakakalason sa mga tao; ang contact ay maaaring makairita sa balat.</string>
+    <string name="plant_nightshade_pets">Hindi available ang impormasyon sa kaligtasan ng alagang hayop na partikular sa species.</string>
+    <string name="plant_nightshade_people">Lahat ng bahagi ay nakakalason kung kinakain; ang contact ay maaaring makairita sa balat.</string>
+    <string name="plant_nightshade_fun_fact">Ang mga bulaklak nito ay umaakit sa mga bumblebee.</string>
+    <string name="details_tab_info">Impormasyon</string>
+    <string name="details_tab_safety">Kaligtasan</string>
+    <string name="details_tab_fact">Nakakatuwang Katotohanan</string>
+    <string name="provider_loading">Nilo-load ang impormasyon ng halaman&#8230;</string>
+    <string name="provider_unavailable">Hindi available ang impormasyon ng halaman.</string>
+    <string name="provider_quota">Naubos na ang quota ng impormasyon ng halaman. Subukan ulit mamaya.</string>
+    <string name="provider_english">Ang impormasyon ng halaman mula sa Perenual ay nasa Ingles.</string>
+    <string name="provider_source">Tingnan ang Perenual source</string>
+    <string name="provider_type">Uri ng halaman</string>
+    <string name="provider_cycle">Ikot ng buhay</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>Huwag kumain ng anumang bahagi ng halaman</item>
+        <item>Iwasan ang pakikipag-ugnay at magsuot ng mga guwantes na proteksiyon</item>
+        <item>Ilayo ang mga bata</item>
+    </string-array>
 </resources>

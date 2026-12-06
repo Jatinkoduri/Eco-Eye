@@ -287,4 +287,27 @@
     <string name="pet_ingestion_precaution">Gardez la plante hors de portée et évitez de la manger.</string>
     <string name="pet_contact_precaution">Évitez tout contact avec l\'huile de la plante sur le pelage.</string>
     <string name="pet_help">Choisissez des animaux dans le profil pour personnaliser les mises en garde disponibles. Afficher les avertissements relatifs aux animaux contrôle leur visibilité ; des informations manquantes ne signifient pas sécurité.</string>
+    <string name="plant_nightshade_name">Morelle douce-amère</string>
+    <string name="plant_nightshade_habitat">Zones humides et zones perturbées, grimpant souvent sur d\'autres végétations.</string>
+    <string name="plant_nightshade_description">Plante grimpante vivace ou arbuste grimpant aux fleurs violettes et aux baies rouges.</string>
+    <string name="plant_nightshade_features">Les fleurs violettes ont cinq pétales et des étamines jaunes ; les baies mûres sont rouges.</string>
+    <string name="plant_nightshade_safety">Toutes les parties de la plante sont toxiques pour les humains ; le contact peut irriter la peau.</string>
+    <string name="plant_nightshade_pets">Les informations sur la sécurité des animaux de compagnie spécifiques à l’espèce ne sont pas disponibles.</string>
+    <string name="plant_nightshade_people">Toutes les parties sont toxiques si elles sont consommées ; le contact peut irriter la peau.</string>
+    <string name="plant_nightshade_fun_fact">Ses fleurs attirent les bourdons.</string>
+    <string name="details_tab_info">Informations</string>
+    <string name="details_tab_safety">Sécurité</string>
+    <string name="details_tab_fact">Fait amusant</string>
+    <string name="provider_loading">Chargement des informations sur l\'usine&#8230;</string>
+    <string name="provider_unavailable">Les informations sur la plante ne sont pas disponibles.</string>
+    <string name="provider_quota">Le quota d’informations sur l’usine est épuisé. Réessayez plus tard.</string>
+    <string name="provider_english">Les informations sur les plantes de Perenual sont en anglais.</string>
+    <string name="provider_source">Voir la source permanente</string>
+    <string name="provider_type">Type de plante</string>
+    <string name="provider_cycle">Cycle de vie</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>Ne mangez aucune partie de la plante</item>
+        <item>Évitez tout contact et portez des gants de protection</item>
+        <item>Éloignez les enfants</item>
+    </string-array>
 </resources>

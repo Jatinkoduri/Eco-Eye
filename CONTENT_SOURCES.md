@@ -4,6 +4,10 @@ Reviewed 2026-12-03. These sources support the app's concise summaries; they are
 
 ## Content
 
+- **Climbing nightshade — *Solanum dulcamara*:** [NC State Extension: bittersweet nightshade](https://plants.ces.ncsu.edu/plants/solanum-dulcamara/) describes its wetland and disturbed habitat, purple flowers, red berries, attraction to bumblebees, human toxicity and possible skin irritation. Reviewed 2026-12-06. General statements about pets are not mapped to dogs, cats, or rabbits; each remains unknown. [GBIF species match](https://api.gbif.org/v1/species/2932737) identifies the exact species key. The app includes no third-party photo for this entry.
+
+- **Perenual enrichment:** The [Perenual plant data API](https://perenual.com/docs/api) supplies optional English descriptions and botanical fields only after an exact species name is verified in both search and details responses. Common names, plant images, toxicity flags, and habitat are not inferred or used as safety guidance. The app links to the matching Perenual record. On 2026-12-06, the configured key returned one exact *Solanum dulcamara* search match, but the details endpoint returned HTTP 429; free-plan detail coverage could not be confirmed.
+
 ### Pet-specific coverage (reviewed 2026-12-06)
 
 The table records each animal independently. Unknown means no sufficiently specific evidence was incorporated, not that the plant is safe. The summaries are educational and identification is uncertain. The source titles and review dates are displayed with supported cautions. All translations are machine-assisted and have not been reviewed by fluent speakers or veterinary specialists.
@@ -28,7 +32,7 @@ The table records each animal independently. Unknown means no sufficiently speci
 
 ## Matching
 
-The app uses exact, normalized scientific names and the explicitly reviewed names *Rhus radicans* and *Negundo aceroides*. It accepts GBIF Backbone keys for the four species and the reviewed synonym keys (3039194, 3190628/6427274, 3189866/6359242, 7459480 respectively). The synonym keys resolve to subspecies within their respective species; see the [GBIF species API](https://api.gbif.org/v1/species/6427274) and [GBIF species API](https://api.gbif.org/v1/species/6359242). Numeric identifiers that are unknown or conflict with the provided name are not matched. No common-name-only or fuzzy matching is used. Pl@ntNet's GBIF identifier is not an independent verification of the plant pictured.
+The app uses exact, normalized scientific names and the explicitly reviewed names *Rhus radicans* and *Negundo aceroides*. It accepts GBIF Backbone keys for the five species and the reviewed synonym keys (3039194, 3190628/6427274, 3189866/6359242, 7459480, and 2932737 respectively). The synonym keys resolve to subspecies within their respective species; see the [GBIF species API](https://api.gbif.org/v1/species/6427274) and [GBIF species API](https://api.gbif.org/v1/species/6359242). Numeric identifiers that are unknown or conflict with the provided name are not matched. No common-name-only or fuzzy matching is used. Pl@ntNet's GBIF identifier is not an independent verification of the plant pictured.
 
 ## Bundled reference photographs
 

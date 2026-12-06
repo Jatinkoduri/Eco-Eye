@@ -3,6 +3,7 @@ package com.example.ecoeye.ui.screens
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.ecoeye.R
@@ -21,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +35,9 @@ import androidx.compose.ui.semantics.semantics
 
 import com.example.ecoeye.data.model.*
 import com.example.ecoeye.data.Discovery
+import com.example.ecoeye.data.curatedText
+import com.example.ecoeye.data.PlantInfoState
+import com.example.ecoeye.data.loadPlantInfo
 import com.example.ecoeye.ui.SettingsState
 import com.example.ecoeye.ui.theme.*
 import com.example.ecoeye.ui.components.*
@@ -39,59 +45,47 @@ import com.example.ecoeye.ui.components.*
 // ---------- Species details ----------
 @Composable
 internal fun DetailsScreen(
-    basePlant: Plant,
-    photoUri: Uri?,
-    discovery: Discovery?,
-    isSaved: Boolean,
-    settings: SettingsState,
-    onConfigurePets: () -> Unit,
-    onBack: () -> Unit,
-    onSafety: () -> Unit,
-    onSave: () -> Unit
+    basePlant: Plant, photoUri: Uri?, discovery: Discovery?, isSaved: Boolean,
+    settings: SettingsState, onConfigurePets: () -> Unit, onBack: () -> Unit,
+    onSafety: () -> Unit, onSave: () -> Unit
 ) {
     val plant = basePlant.localized()
     val shown = rememberPhoto(photoUri)
-    val compact = compactScreen()
-    val landscape = landscapeScreen()
-    val scrollWhole = compact && !landscape
-
-    Column(Modifier.fillMaxSize().then(if (scrollWhole) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
+    var selectedTab by rememberSaveable(basePlant.scientific) { mutableIntStateOf(0) }
+    val baseUrl = LocalContext.current.getString(R.string.backend_base_url)
+    var info by remember(basePlant.scientific, baseUrl) { mutableStateOf<PlantInfoState>(PlantInfoState.Unavailable) }
+    LaunchedEffect(basePlant.scientific, baseUrl) {
+        if (basePlant.scientific !in curatedText) {
+            info = PlantInfoState.Loading
+            info = loadPlantInfo(baseUrl, basePlant.scientific)
+        }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopBar("", onBack)
-        Column(
-            (if (scrollWhole) Modifier else Modifier.weight(1f).verticalScroll(rememberScrollState())).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (shown != null) {
                 Text(stringResource(R.string.ui_your_submitted_photo), fontWeight = FontWeight.Bold, color = UiInk)
-                Box(
-                    Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(24.dp)).background(UiMint),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        shown.asImageBitmap(), null,
-                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
-                    )
-                }
+                Image(shown.asImageBitmap(), null, modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
             } else if (photoUri != null) {
                 Text(stringResource(R.string.ui_submitted_photo_unavailable_or_loadi), color = UiMuted)
+            } else plant.referencePhoto?.let { photo ->
+                Text(stringResource(R.string.ui_reference_photo), fontWeight = FontWeight.Bold, color = UiInk)
+                Text(stringResource(R.string.ui_for_comparison_only_this_does_not_co), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                Image(painterResource(photo.drawableId), stringResource(R.string.reference_photo_description, isolate(plant.scientific)), modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Fit)
+                Text(stringResource(R.string.reference_photo_credit, isolate(photo.author), isolate(photo.license)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                val uriHandler = LocalUriHandler.current
+                TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) { Text(stringResource(R.string.ui_photo_source_and_attribution)) }
+                TextButton(onClick = { uriHandler.openUri(photo.licenseUrl) }) { Text(stringResource(R.string.ui_view_photo_license)) }
             }
-            Column {
-                if (plant.isDemo) Text(stringResource(R.string.ui_demo_result), color = UiMuted, fontWeight = FontWeight.Bold)
-                Text(plant.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiForest)
-                if (!plant.name.equals(plant.scientific, ignoreCase = true)) {
-                    Text(plant.scientific, color = UiMuted, fontStyle = FontStyle.Italic)
-                }
-                Text(if (discovery == null || discovery.origin == "curated") stringResource(R.string.ui_catalog_plant_not_an_identification) else stringResource(R.string.ui_identification_is_not_verified), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                discovery?.let {
-                    Text(stringResource(R.string.details_recorded, formatDateTime(it.identifiedAt)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                    it.score?.let { score -> Text(stringResource(R.string.details_provider_estimate, formatPercent(score, 0)), color = UiMuted, style = MaterialTheme.typography.bodySmall) }
-                }
+            if (plant.isDemo) Text(stringResource(R.string.ui_demo_result), color = UiMuted, fontWeight = FontWeight.Bold)
+            Text(plant.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiForest)
+            if (!plant.name.equals(plant.scientific, ignoreCase = true)) Text(plant.scientific, color = UiMuted, fontStyle = FontStyle.Italic)
+            Text(if (discovery == null || discovery.origin == "curated") stringResource(R.string.ui_catalog_plant_not_an_identification) else stringResource(R.string.ui_identification_is_not_verified), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+            discovery?.let {
+                Text(stringResource(R.string.details_recorded, formatDateTime(it.identifiedAt)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                it.score?.let { score -> Text(stringResource(R.string.details_provider_estimate, formatPercent(score, 0)), color = UiMuted, style = MaterialTheme.typography.bodySmall) }
             }
-            Card(
-                colors = CardDefaults.cardColors(containerColor = plant.risk.uiBg),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Card(colors = CardDefaults.cardColors(containerColor = plant.risk.uiBg), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable { selectedTab = 1 }) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(plant.risk.icon, fontSize = 22.sp)
                     Spacer(Modifier.width(10.dp))
@@ -101,46 +95,59 @@ internal fun DetailsScreen(
                     }
                 }
             }
-            Card(
-                colors = CardDefaults.cardColors(containerColor = UiSurface),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DetailRow(stringResource(R.string.ui_family), plant.family)
-                    DetailRow(stringResource(R.string.ui_habitat), plant.habitat)
+            ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 0.dp) {
+                listOf(R.string.details_tab_info, R.string.details_tab_safety, R.string.details_tab_fact).forEachIndexed { index, label ->
+                    Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(stringResource(label)) })
                 }
             }
-            Text(plant.description, color = UiInk)
-            PetCautions(basePlant, settings, details = false, onConfigure = onConfigurePets)
-            plant.identifyingFeatures?.let {
-                Text(stringResource(R.string.ui_identifying_features), Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
-                Text(it, color = UiInk)
+            when (selectedTab) {
+                0 -> {
+                    val provided = info as? PlantInfoState.Found
+                    DetailRow(stringResource(R.string.ui_family), if (plant.family == stringResource(R.string.plant_family_unavailable)) provided?.family ?: plant.family else plant.family)
+                    if (basePlant.scientific in curatedText) DetailRow(stringResource(R.string.ui_habitat), plant.habitat)
+                    Text(if (basePlant.scientific in curatedText) plant.description else provided?.description ?: plant.description, color = UiInk)
+                    if (basePlant.scientific !in curatedText) {
+                        when (info) {
+                            PlantInfoState.Loading -> Text(stringResource(R.string.provider_loading), color = UiMuted)
+                            PlantInfoState.Quota -> Text(stringResource(R.string.provider_quota), color = UiMuted)
+                            PlantInfoState.Unavailable -> Text(stringResource(R.string.provider_unavailable), color = UiMuted)
+                            is PlantInfoState.Found -> {
+                                Text(stringResource(R.string.provider_english), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                                provided?.type?.let { DetailRow(stringResource(R.string.provider_type), it) }
+                                provided?.cycle?.let { DetailRow(stringResource(R.string.provider_cycle), it) }
+                                val links = LocalUriHandler.current
+                                provided?.source?.let { url -> TextButton(onClick = { links.openUri(url) }) { Text(stringResource(R.string.provider_source)) } }
+                            }
+                        }
+                    }
+                    PetCautions(basePlant, settings, details = false, onConfigure = onConfigurePets)
+                    plant.identifyingFeatures?.let {
+                        Text(stringResource(R.string.ui_identifying_features), Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
+                        Text(it, color = UiInk)
+                    }
+                    SourceLinks(stringResource(R.string.ui_information_sources), plant.detailSources)
+                }
+                1 -> {
+                    Text(if (plant.risk == Risk.UNKNOWN) plant.risk.localizedLabel() else plant.safety, color = UiInk)
+                    if (plant.risk != Risk.UNKNOWN) {
+                        Text(stringResource(R.string.ui_people), fontWeight = FontWeight.Bold, color = UiInk)
+                        Text(plant.people, color = UiInk)
+                        plant.otherAnimals?.let { Text(it, color = UiInk) }
+                        Text(stringResource(R.string.ui_precautions), fontWeight = FontWeight.Bold, color = UiInk)
+                        plant.precautions.forEach { Text(it, color = UiInk) }
+                    }
+                    PetCautions(basePlant, settings, details = true, onConfigure = onConfigurePets)
+                    SourceLinks(stringResource(R.string.ui_safety_sources), plant.safetySources)
+                    InfoCard(stringResource(R.string.ui_if_you_think_you_ve_been_exposed), stringResource(R.string.ui_contact_a_poison_control_center_doct), "i", bg = UiInfoBg, titleColor = UiInfoInk)
+                    Text(stringResource(R.string.ui_this_educational_prototype_is_not_a), style = MaterialTheme.typography.bodySmall, color = UiMuted)
+                }
+                2 -> {
+                    Text(plant.funFact, color = UiInk)
+                    SourceLinks(stringResource(R.string.ui_information_sources), plant.detailSources)
+                }
             }
-            plant.referencePhoto?.let { photo ->
-                Text(stringResource(R.string.ui_reference_photo), fontWeight = FontWeight.Bold, color = UiInk)
-                Text(stringResource(R.string.ui_for_comparison_only_this_does_not_co), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                Image(
-                    painterResource(photo.drawableId), stringResource(R.string.reference_photo_description, isolate(plant.scientific)),
-                    modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp)),
-                    contentScale = ContentScale.Fit
-                )
-                Text(stringResource(R.string.reference_photo_credit, isolate(photo.author), isolate(photo.license)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                val uriHandler = LocalUriHandler.current
-                TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) { Text(stringResource(R.string.ui_photo_source_and_attribution)) }
-                TextButton(onClick = { uriHandler.openUri(photo.licenseUrl) }) { Text(stringResource(R.string.ui_view_photo_license)) }
-            }
-            SourceLinks(stringResource(R.string.ui_information_sources), plant.detailSources)
-            Spacer(Modifier.height(4.dp))
-        }
-        if (landscape && compact) {
-            Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f)) { PrimaryButton(if (isSaved) stringResource(R.string.ui_saved_tap_to_remove) else stringResource(R.string.ui_save_discovery), onClick = onSave) }
-                Box(Modifier.weight(1f)) { SecondaryButton(stringResource(R.string.ui_plant_safety), onClick = onSafety) }
-            }
-        } else Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton(if (isSaved) stringResource(R.string.ui_saved_tap_to_remove) else stringResource(R.string.ui_save_discovery), onClick = onSave)
-            SecondaryButton(stringResource(R.string.ui_plant_safety), onClick = onSafety)
+            Spacer(Modifier.height(20.dp))
         }
     }
 }

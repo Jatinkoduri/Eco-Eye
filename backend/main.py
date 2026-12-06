@@ -3,6 +3,7 @@
 import io
 import logging
 import os
+import re
 from email.parser import BytesParser
 from email.policy import default
 from pathlib import Path
@@ -20,6 +21,8 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 MAX_IMAGE = 10 * 1024 * 1024
 MAX_REQUEST = MAX_IMAGE + 64 * 1024
 UPSTREAM = "https://my-api.plantnet.org/v2/identify/all"
+PERENUAL_LIST = "https://perenual.com/api/v2/species-list"
+PERENUAL_DETAILS = "https://perenual.com/api/v2/species/details/"
 
 
 def problem(status: int, message: str) -> JSONResponse:
@@ -47,6 +50,56 @@ def candidates(data: dict) -> list[dict]:
             "score": score,
         })
     return mapped
+
+
+def exact_species(record: dict, scientific: str) -> bool:
+    names = record.get("scientific_name")
+    return (isinstance(names, list)
+            and any(isinstance(name, str) and name.strip().casefold() == scientific.casefold() for name in names)
+            and not any(record.get(field) for field in ("hybrid", "subspecies", "cultivar", "variety")))
+
+
+@app.get("/plant-info")
+async def plant_info(request: Request):
+    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
+        return problem(403, "This development service only accepts local connections.")
+    scientific = " ".join(request.query_params.get("scientific_name", "").split())
+    if not re.fullmatch(r"[A-Za-z][A-Za-z-]{0,59} [A-Za-z][A-Za-z-]{0,59}", scientific):
+        return problem(400, "A species-level scientific name is required.")
+    key = os.environ.get("PERENUAL_API_KEY", "").strip()
+    if not key:
+        return problem(503, "Plant information service is not configured.")
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=10.0), transport=getattr(app.state, "perenual_transport", None)) as client:
+            listing = await client.get(PERENUAL_LIST, params={"key": key, "q": scientific})
+            if listing.status_code == 429:
+                return problem(429, "Plant information quota exhausted.")
+            if not listing.is_success:
+                return problem(502, "Plant information service is unavailable.")
+            records = listing.json().get("data")
+            if not isinstance(records, list):
+                raise ValueError("Invalid plant information")
+            matches = [item for item in records if isinstance(item, dict) and exact_species(item, scientific)
+                       and type(item.get("id")) is int and item["id"] > 0]
+            if len(matches) != 1:
+                return {"plant": None}
+            plant_id = matches[0]["id"]
+            detail = await client.get(PERENUAL_DETAILS + str(plant_id), params={"key": key})
+            if detail.status_code == 429:
+                return problem(429, "Plant information quota exhausted.")
+            if not detail.is_success:
+                return problem(502, "Plant information service is unavailable.")
+            data = detail.json()
+            if not isinstance(data, dict) or not exact_species(data, scientific) or data.get("id") != plant_id:
+                return {"plant": None}
+            def text_field(name: str):
+                value = data.get(name)
+                return value.strip()[:4000] if isinstance(value, str) and value.strip() else None
+            return {"plant": {"scientific_name": scientific, "description": text_field("description"),
+                              "family": text_field("family"), "type": text_field("type"),
+                              "cycle": text_field("cycle"), "source_url": f"https://perenual.com/plant-species-database-search-finder/species/{plant_id}"}}
+    except (httpx.RequestError, ValueError, TypeError, AttributeError):
+        return problem(502, "Plant information service is unavailable.")
 
 
 @app.post("/identify")

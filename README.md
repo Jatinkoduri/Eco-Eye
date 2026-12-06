@@ -13,7 +13,7 @@ Its launcher icon is original vector artwork. See [accessibility notes](ACCESSIB
 - Plant details and fun facts
 - Plant safety information, including pet/child cautions
 - Save plants and view the saved list
-- Sample plant data for Virginia Creeper, Poison Ivy, Box Elder, and Lily of the Valley
+- Curated plant data for Virginia Creeper, Poison Ivy, Box Elder, Lily of the Valley, and Climbing Nightshade
 - App text and curated plant content in ten languages, with a per-app language setting
 
 ## Identification and safety
@@ -57,13 +57,15 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` if needed and set `PLANTNET_API_KEY`, or set that environment variable in the server process. The real `.env` is ignored by Git. Never put the key in the Android app or commit it. Start the server from the backend directory:
+Copy `.env.example` to `.env` if needed and set `PLANTNET_API_KEY` for identification and `PERENUAL_API_KEY` for optional plant information, or set those environment variables in the server process. The real `.env` is ignored by Git. Never put keys in the Android app or commit them. Start the server from the backend directory:
 
 ```powershell
 python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 For an emulator or USB-connected device, run `adb reverse tcp:8000 tcp:8000` on the development computer. The debug app connects through this tunnel to `http://127.0.0.1:8000`; debug-only network policy permits cleartext only for that loopback address. The release app has no configured backend URL and reports that the service is not configured. Do not expose this unauthenticated proxy to a network; deployment requires an authenticated HTTPS backend.
+
+Details has Info, Safety, and Fun Fact tabs. Bundled content remains available offline. For other species the development proxy queries Perenual using an exact scientific-name match, then retrieves details only for the same verified species. A missing record, connection failure, or quota response leaves Safety and saving usable. Perenual information is labeled as English and is not used to establish safety; provider photos are not displayed. Perenual plan coverage and quotas may limit results.
 
 Run backend tests with `python -m pytest backend -q` from the project root. These tests mock Pl@ntNet and do not consume API quota.
 

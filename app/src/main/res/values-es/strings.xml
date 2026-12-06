@@ -287,4 +287,27 @@
     <string name="pet_ingestion_precaution">Mantenga la planta fuera de su alcance y evite comerla.</string>
     <string name="pet_contact_precaution">Evite el contacto con el aceite de la planta en el pelaje.</string>
     <string name="pet_help">Elija mascotas en Perfil para personalizar las precauciones disponibles. Mostrar advertencias sobre mascotas controla su visibilidad; La falta de información no significa que sea seguro.</string>
+    <string name="plant_nightshade_name">Dulcamara</string>
+    <string name="plant_nightshade_habitat">Humedales y áreas perturbadas, a menudo trepando por encima de otra vegetación.</string>
+    <string name="plant_nightshade_description">Una enredadera perenne o un arbusto trepador con flores de color púrpura y frutos rojos.</string>
+    <string name="plant_nightshade_features">Las flores de color violeta tienen cinco pétalos y estambres amarillos; las bayas maduras son rojas.</string>
+    <string name="plant_nightshade_safety">Todas las partes son tóxicas para los humanos; el contacto puede irritar la piel.</string>
+    <string name="plant_nightshade_pets">La información sobre seguridad de mascotas específica de cada especie no está disponible.</string>
+    <string name="plant_nightshade_people">Todas las partes son tóxicas si se ingieren; el contacto puede irritar la piel.</string>
+    <string name="plant_nightshade_fun_fact">Sus flores atraen a los abejorros.</string>
+    <string name="details_tab_info">Información</string>
+    <string name="details_tab_safety">Seguridad</string>
+    <string name="details_tab_fact">Dato curioso</string>
+    <string name="provider_loading">Cargando información de la planta&#8230;</string>
+    <string name="provider_unavailable">La información de la planta no está disponible.</string>
+    <string name="provider_quota">La cuota de información de la planta está agotada. Vuelve a intentarlo más tarde.</string>
+    <string name="provider_english">La información de plantas de Perenual está en inglés.</string>
+    <string name="provider_source">Ver fuente permanente</string>
+    <string name="provider_type">tipo de planta</string>
+    <string name="provider_cycle">Ciclo vital</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>No comas ninguna parte de la planta.</item>
+        <item>Evite el contacto y use guantes protectores.</item>
+        <item>Mantenga a los niños alejados</item>
+    </string-array>
 </resources>

@@ -284,4 +284,27 @@
     <string name="pet_ingestion_precaution">पौधे को पहुंच से दूर रखें और इसे खाने से रोकें।</string>
     <string name="pet_contact_precaution">फर पर लगे पौधे के तेल के संपर्क से बचें।</string>
     <string name="pet_help">उपलब्ध सावधानियों को वैयक्तिकृत करने के लिए प्रोफ़ाइल में पालतू जानवर चुनें। पालतू चेतावनियाँ दिखाएँ उनकी दृश्यता को नियंत्रित करता है; जानकारी गुम होने का मतलब सुरक्षित नहीं है.</string>
+    <string name="plant_nightshade_name">चढ़ने वाला नाइटशेड</string>
+    <string name="plant_nightshade_habitat">आर्द्रभूमि और अशांत क्षेत्र, अक्सर अन्य वनस्पतियों पर चढ़ जाते हैं।</string>
+    <string name="plant_nightshade_description">बैंगनी फूलों और लाल जामुनों वाली एक बारहमासी बेल या रेंगने वाली झाड़ी।</string>
+    <string name="plant_nightshade_features">बैंगनी फूलों में पाँच पंखुड़ियाँ और पीले पुंकेसर होते हैं; पके हुए जामुन लाल होते हैं.</string>
+    <string name="plant_nightshade_safety">सभी भाग मनुष्यों के लिए विषैले हैं; संपर्क से त्वचा में जलन हो सकती है.</string>
+    <string name="plant_nightshade_pets">प्रजाति-विशिष्ट पालतू सुरक्षा जानकारी उपलब्ध नहीं है।</string>
+    <string name="plant_nightshade_people">खाने पर सभी भाग विषैले होते हैं; संपर्क से त्वचा में जलन हो सकती है.</string>
+    <string name="plant_nightshade_fun_fact">इसके फूल भौंरों को आकर्षित करते हैं।</string>
+    <string name="details_tab_info">जानकारी</string>
+    <string name="details_tab_safety">सुरक्षा</string>
+    <string name="details_tab_fact">मजेदार तथ्य</string>
+    <string name="provider_loading">संयंत्र की जानकारी लोड हो रही है&#8230;</string>
+    <string name="provider_unavailable">पौधे की जानकारी उपलब्ध नहीं है.</string>
+    <string name="provider_quota">संयंत्र सूचना कोटा समाप्त हो गया है. बाद में पुन: प्रयास।</string>
+    <string name="provider_english">बारहमासी से पौधों की जानकारी अंग्रेजी में है।</string>
+    <string name="provider_source">बारहमासी स्रोत देखें</string>
+    <string name="provider_type">पौधे का प्रकार</string>
+    <string name="provider_cycle">जीवन चक्र</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>पौधे का कोई भी भाग न खाएं</item>
+        <item>संपर्क से बचें और सुरक्षात्मक दस्ताने पहनें</item>
+        <item>बच्चों को दूर रखें</item>
+    </string-array>
 </resources>

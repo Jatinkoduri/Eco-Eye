@@ -281,4 +281,27 @@
     <string name="pet_ingestion_precaution">将植物放在够不到的地方并防止误食。</string>
     <string name="pet_contact_precaution">避免接触宠物毛上的植物油。</string>
     <string name="pet_help">在个人资料中选择宠物以个性化可用的注意事项。显示宠物警告控制其可见度；缺少信息并不意味着安全。</string>
+    <string name="plant_nightshade_name">欧白英</string>
+    <string name="plant_nightshade_habitat">湿地和受干扰的地区，经常攀爬在其他植被上。</string>
+    <string name="plant_nightshade_description">一种多年生藤本植物或攀缘灌木，开紫色花和红色浆果。</string>
+    <string name="plant_nightshade_features">紫色的花有五个花瓣和黄色的雄蕊；成熟的浆果是红色的。</string>
+    <string name="plant_nightshade_safety">所有部件均对人体有毒；接触可能会刺激皮肤。</string>
+    <string name="plant_nightshade_pets">无法获取特定物种的宠物安全信息。</string>
+    <string name="plant_nightshade_people">食用后所有部分均有毒；接触可能会刺激皮肤。</string>
+    <string name="plant_nightshade_fun_fact">它的花吸引了大黄蜂。</string>
+    <string name="details_tab_info">信息</string>
+    <string name="details_tab_safety">安全</string>
+    <string name="details_tab_fact">有趣的事实</string>
+    <string name="provider_loading">正在加载工厂信息&#8230;</string>
+    <string name="provider_unavailable">工厂信息不可用。</string>
+    <string name="provider_quota">植物信息配额已用完。稍后再试。</string>
+    <string name="provider_english">Perenual 的植物信息是英文的。</string>
+    <string name="provider_source">查看永久源码</string>
+    <string name="provider_type">厂型</string>
+    <string name="provider_cycle">生命周期</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>不要吃植物的任何部分</item>
+        <item>避免接触并戴防护手套</item>
+        <item>让孩子远离</item>
+    </string-array>
 </resources>

@@ -295,4 +295,27 @@
     <string name="pet_ingestion_precaution">Keep the plant out of reach and prevent eating it.</string>
     <string name="pet_contact_precaution">Avoid contact with plant oil on the coat.</string>
     <string name="pet_help">Choose pets in Profile to personalize available cautions. Show pet warnings controls their visibility; missing information does not mean safe.</string>
+    <string name="plant_nightshade_name">Climbing Nightshade</string>
+    <string name="plant_nightshade_habitat">Wetlands and disturbed areas, often climbing over other vegetation.</string>
+    <string name="plant_nightshade_description">A perennial vine or scrambling shrub with purple flowers and red berries.</string>
+    <string name="plant_nightshade_features">Purple flowers have five petals and yellow stamens; ripe berries are red.</string>
+    <string name="plant_nightshade_safety">All parts are toxic to humans; contact may irritate skin.</string>
+    <string name="plant_nightshade_pets">Species-specific pet safety information is unavailable.</string>
+    <string name="plant_nightshade_people">All parts are toxic if eaten; contact may irritate skin.</string>
+    <string name="plant_nightshade_fun_fact">Its flowers attract bumblebees.</string>
+    <string name="details_tab_info">Info</string>
+    <string name="details_tab_safety">Safety</string>
+    <string name="details_tab_fact">Fun Fact</string>
+    <string name="provider_loading">Loading plant information&#8230;</string>
+    <string name="provider_unavailable">Plant information is unavailable.</string>
+    <string name="provider_quota">Plant information quota is exhausted. Try again later.</string>
+    <string name="provider_english">Plant information from Perenual is in English.</string>
+    <string name="provider_source">View Perenual source</string>
+    <string name="provider_type">Plant type</string>
+    <string name="provider_cycle">Life cycle</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>Do not eat any part of the plant</item>
+        <item>Avoid contact and wear protective gloves</item>
+        <item>Keep children away</item>
+    </string-array>
 </resources>

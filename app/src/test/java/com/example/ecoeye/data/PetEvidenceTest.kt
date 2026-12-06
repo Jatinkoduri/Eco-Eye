@@ -32,6 +32,7 @@ class PetEvidenceTest {
         for (pet in PetType.entries) {
             assertEquals(PetEvidenceStatus.UNKNOWN, petEvidence(null, "Acer negundo", pet).status)
             assertEquals(PetEvidenceStatus.UNKNOWN, petEvidence(null, "Parthenocissus quinquefolia", pet).status)
+            assertEquals(PetEvidenceStatus.UNKNOWN, petEvidence(null, "Solanum dulcamara", pet).status)
             assertEquals(PetEvidenceStatus.UNKNOWN, petEvidence(null, "Convallaria pseudomajalis", pet).status)
             assertEquals(PetEvidenceStatus.UNKNOWN, petEvidence("3189866", "Convallaria majalis", pet).status)
         }
