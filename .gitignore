@@ -4,3 +4,23 @@
 /backend/.venv/
 /backend/__pycache__/
 /backend/.pytest_cache/
+
+# Local Android and Gradle state; generated outputs must not be committed.
+/.gradle/
+/.idea/
+/.kotlin/
+**/build/
+/local.properties
+/gradle/gradle-daemon-jvm.properties
+*.apk
+*.aab
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.jks
+*.keystore
+*.pem
+*.key
+.DS_Store
+Thumbs.db
