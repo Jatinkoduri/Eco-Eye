@@ -18,3 +18,19 @@ The following ratios were calculated from the sRGB color values in the app theme
 | White camera icon #FFFFFF | Lighter camera gradient #2878B4 | 4.73:1 |
 
 These measurements cover the pairs listed, not every color, state, image or device. Screenshots and automated checks cannot establish complete WCAG or TalkBack compliance; assistive-technology and physical-device testing remain necessary.
+
+## Dark theme representative pairs (TASK-013)
+
+The same relative-luminance calculation gives these ratios for shared colors. These are measurements of the listed pairs, not a full accessibility audit.
+
+| Foreground | Background | Contrast |
+| --- | --- | ---: |
+| Text #E0EFE1 | Background #101D15 | 14.56:1 |
+| Text #E0EFE1 | Surface #1C2C21 | 12.30:1 |
+| Muted text #BACCC0 | Surface #1C2C21 | 8.72:1 |
+| Green #A8DBAE | Surface #1C2C21 | 9.37:1 |
+| Warning #FFB4AB | Warning background #5B251F | 7.15:1 |
+| Caution #FFD78D | Caution background #523D18 | 7.53:1 |
+| Text #E0EFE1 | Selected background #2C4432 | 8.89:1 |
+
+Theme palettes follow the [Android Compose Material 3 guidance](https://developer.android.com/develop/ui/compose/designsystems/material3#color-schemes). Photographs retain their original colors. Physical-device and spoken TalkBack review remain outstanding.

@@ -18,6 +18,10 @@ class SettingsControllerTest {
             hangRead -> flow { awaitCancellation() }
             else -> data
         }
+        override suspend fun setAppearance(value: Appearance): AppSettings {
+            if (failWrite) throw IOException("write")
+            return data.value.copy(appearance = value).also { data.value = it }
+        }
         override suspend fun set(setting: Setting, value: Boolean): AppSettings {
             if (failWrite) throw IOException("write")
             val next = when (setting) {
@@ -28,6 +32,21 @@ class SettingsControllerTest {
             data.value = next
             return next
         }
+    }
+    @Test fun appearanceDefaultsToSystemAndRetainsValueOnFailedWrite() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val fake = FakeStorage()
+            val controller = SettingsController(fake, scope)
+            assertEquals(Appearance.SYSTEM, (controller.state.value as SettingsState.Ready).settings.appearance)
+            controller.setAppearance(Appearance.DARK)
+            assertEquals(Appearance.DARK, (controller.state.value as SettingsState.Ready).settings.appearance)
+            fake.failWrite = true
+            controller.setAppearance(Appearance.LIGHT)
+            val state = controller.state.value as SettingsState.Ready
+            assertEquals(Appearance.DARK, state.settings.appearance)
+            assertNotNull(state.error)
+        } finally { scope.cancel() }
     }
     @Test fun loadingDoesNotSupplyAHistoryDefaultAndReadFailureCanRetry() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

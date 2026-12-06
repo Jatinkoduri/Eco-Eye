@@ -39,10 +39,10 @@ internal fun landscapeScreen(): Boolean {
 
 @Composable
 internal fun RiskBadge(risk: Risk) {
-    Surface(color = risk.bg, shape = RoundedCornerShape(50)) {
+    Surface(color = risk.uiBg, shape = RoundedCornerShape(50)) {
         Text(
             risk.label,
-            color = risk.fg,
+            color = risk.uiFg,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -57,9 +57,9 @@ internal fun TopBar(title: String, onBack: (() -> Unit)? = null) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
-            IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back", tint = Ink) }
+            IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back", tint = UiInk) }
         } else Spacer(Modifier.width(12.dp))
-        if (title.isNotEmpty()) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink)
+        if (title.isNotEmpty()) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = UiInk)
     }
 }
 
@@ -80,36 +80,36 @@ internal fun SecondaryButton(text: String, enabled: Boolean = true, onClick: () 
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         shape = RoundedCornerShape(26.dp),
-        border = BorderStroke(1.5.dp, Forest)
-    ) { Text(text, color = if (enabled) Forest else Muted, fontWeight = FontWeight.SemiBold) }
+        border = BorderStroke(1.5.dp, UiForest)
+    ) { Text(text, color = if (enabled) UiForest else UiMuted, fontWeight = FontWeight.SemiBold) }
 }
 
 @Composable
 internal fun PlantRow(plant: Plant, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = UiSurface),
         shape = RoundedCornerShape(18.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(52.dp).background(Pale, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(52.dp).background(UiPale, CircleShape), contentAlignment = Alignment.Center) {
                 Text(plant.emoji, fontSize = 26.sp)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(plant.name, fontWeight = FontWeight.Bold, color = Ink)
-                Text(plant.scientific, color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text(plant.name, fontWeight = FontWeight.Bold, color = UiInk)
+                Text(plant.scientific, color = UiMuted, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(4.dp))
                 RiskBadge(plant.risk)
             }
-            Icon(Icons.Filled.ChevronRight, "View plant", tint = Muted)
+            Icon(Icons.Filled.ChevronRight, "View plant", tint = UiMuted)
         }
     }
 }
 
 @Composable
-internal fun InfoCard(title: String, body: String, emoji: String, bg: Color = Color.White, titleColor: Color = Forest) {
+internal fun InfoCard(title: String, body: String, emoji: String, bg: Color = UiSurface, titleColor: Color = UiForest) {
     Card(colors = CardDefaults.cardColors(containerColor = bg), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
             Text(emoji, fontSize = 22.sp)
@@ -117,7 +117,7 @@ internal fun InfoCard(title: String, body: String, emoji: String, bg: Color = Co
             Column {
                 Text(title, fontWeight = FontWeight.Bold, color = titleColor)
                 Spacer(Modifier.height(4.dp))
-                Text(body, color = Ink, style = MaterialTheme.typography.bodyMedium)
+                Text(body, color = UiInk, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

@@ -298,7 +298,7 @@ internal fun EcoEyeApp() {
         (current == "identifying" && identification.state is IdentificationState.Results))
 
     Scaffold(
-        containerColor = Pale,
+        containerColor = UiPale,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (showNav && !WindowInsets.isImeVisible) {
@@ -353,6 +353,7 @@ internal fun EcoEyeApp() {
                     savedCount = savedPlants.size,
                     historyRisks = history.count { it.plant().risk == Risk.HAZARDOUS || it.plant().risk == Risk.TOXIC },
                     settings = settingsState, onSetting = settingsViewModel.controller::set,
+                    onAppearance = settingsViewModel.controller::setAppearance,
                     onRetry = settingsViewModel.controller::retry, onHelp = { go("help") }
                 )
             }

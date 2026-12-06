@@ -49,7 +49,7 @@ internal fun HomeNavigation(selected: String, onTab: (String) -> Unit) {
             scrollState.animateScrollTo(with(density) { (index * 110).dp.roundToPx() })
         }
     }
-    Surface(color = Color(0xFFFCFDF9), shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
+    Surface(color = UiSurface, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().then(if (scrollTabs) Modifier.horizontalScroll(scrollState) else Modifier).heightIn(min = 64.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf(
                 Triple("home", "Home", Icons.Outlined.Home),
@@ -62,7 +62,7 @@ internal fun HomeNavigation(selected: String, onTab: (String) -> Unit) {
                 Column((if (scrollTabs) Modifier.width(110.dp) else Modifier.weight(1f)).heightIn(min = 64.dp).selectable(
                     selected = isSelected, role = Role.Tab, onClick = { onTab(route) }
                 ).padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    val tint = if (isSelected) Color(0xFF174C29) else Color(0xFF68776B)
+                    val tint = if (isSelected) UiForest else UiMuted
                     Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.height(3.dp))
                     Text(label, color = tint, fontSize = 12.sp, maxLines = 1, textAlign = TextAlign.Center, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium)
@@ -76,23 +76,23 @@ internal fun HomeNavigation(selected: String, onTab: (String) -> Unit) {
 internal fun HomeScreen(onCamera: () -> Unit, onGallery: () -> Unit, onSearch: () -> Unit, onSettings: () -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
     val compact = compactScreen()
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFFFCFDF9))) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(UiSurface)) {
         val screenHeight = maxHeight
         HomeLandscape(Modifier.fillMaxWidth().height(screenHeight * 0.43f).align(Alignment.BottomCenter))
 
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween) {
             Box {
-                IconButton(onClick = { menuOpen = true }, modifier = Modifier.background(Pale, CircleShape)) {
-                    Icon(Icons.Filled.Menu, "Open menu", tint = Forest)
+                IconButton(onClick = { menuOpen = true }, modifier = Modifier.background(UiPale, CircleShape)) {
+                    Icon(Icons.Filled.Menu, "Open menu", tint = UiForest)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(text = { Text("Search plants") }, onClick = { menuOpen = false; onSearch() })
                     DropdownMenuItem(text = { Text("Choose from gallery") }, onClick = { menuOpen = false; onGallery() })
                 }
             }
-            IconButton(onClick = onSettings, modifier = Modifier.background(Pale, CircleShape)) {
-                Icon(Icons.Outlined.Settings, "Settings", tint = Forest)
+            IconButton(onClick = onSettings, modifier = Modifier.background(UiPale, CircleShape)) {
+                Icon(Icons.Outlined.Settings, "Settings", tint = UiForest)
             }
         }
 
@@ -100,18 +100,18 @@ internal fun HomeScreen(onCamera: () -> Unit, onGallery: () -> Unit, onSearch: (
             Column(Modifier.fillMaxSize().padding(top = 64.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LeafLogo(Modifier.size(90.dp))
-                Text("Eco-Eye", color = Color(0xFF173E2A), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("Discover Nature Around You", color = Muted, textAlign = TextAlign.Center)
+                Text("Eco-Eye", color = UiInk, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("Discover Nature Around You", color = UiMuted, textAlign = TextAlign.Center)
                 Button(onClick = onCamera, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Open camera") }
-                OutlinedButton(onClick = onGallery, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Forest)) { Text("Choose from gallery") }
+                OutlinedButton(onClick = onGallery, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.outlinedButtonColors(containerColor = UiSurface, contentColor = UiForest)) { Text("Choose from gallery") }
             }
         } else {
         Column(Modifier.align(Alignment.TopCenter).padding(top = screenHeight * 0.12f),
             horizontalAlignment = Alignment.CenterHorizontally) {
             LeafLogo(Modifier.size((screenHeight * 0.21f).coerceIn(100.dp, 150.dp)))
-            Text("Eco-Eye", color = Color(0xFF173E2A), fontSize = 42.sp,
+            Text("Eco-Eye", color = UiInk, fontSize = 42.sp,
                 lineHeight = 46.sp, fontWeight = FontWeight.Bold)
-            Text("Discover Nature\nAround You", color = Color(0xFF61766B), fontSize = 15.sp,
+            Text("Discover Nature\nAround You", color = UiMuted, fontSize = 15.sp,
                 lineHeight = 21.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center)
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = screenHeight * 0.03f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -122,9 +122,9 @@ internal fun HomeScreen(onCamera: () -> Unit, onGallery: () -> Unit, onSearch: (
                         Icon(Icons.Outlined.CameraAlt, null, tint = Color.White, modifier = Modifier.size(48.dp))
                     }
                 }
-                Text("Open camera", color = Ink, fontWeight = FontWeight.SemiBold)
+                Text("Open camera", color = UiInk, fontWeight = FontWeight.SemiBold)
             }
-            TextButton(onClick = onGallery) { Text("Choose from gallery", color = Ink) }
+            TextButton(onClick = onGallery) { Text("Choose from gallery", color = UiInk) }
         }
         }
     }
@@ -152,6 +152,7 @@ private fun LeafLogo(modifier: Modifier = Modifier) {
 
 @Composable
 private fun HomeLandscape(modifier: Modifier = Modifier) {
+    val dark = LocalDark.current
     Canvas(modifier) {
         val w = size.width; val h = size.height
         fun hill(color: Color, start: Float, c1: Float, c2: Float, end: Float) {
@@ -180,5 +181,6 @@ private fun HomeLandscape(modifier: Modifier = Modifier) {
                 drawPath(leaf, Color(if (i % 2 == 0) 0xFF88B568 else 0xFFB0CF90).copy(alpha = .7f))
             }
         }
+        if (dark) drawRect(Color(0xFF07170D).copy(alpha = .72f))
     }
 }

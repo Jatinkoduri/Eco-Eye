@@ -1,4 +1,4 @@
-﻿package com.example.ecoeye.ui.screens
+package com.example.ecoeye.ui.screens
 
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -50,8 +50,8 @@ internal fun SearchScreen(showSafetyAlerts: Boolean, onPlant: (Plant) -> Unit) {
         contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Text("Search", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
-            Text("Search the bundled plant catalog", color = Muted, style = MaterialTheme.typography.bodySmall)
+            Text("Search", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiInk)
+            Text("Search the bundled plant catalog", color = UiMuted, style = MaterialTheme.typography.bodySmall)
         }
         item {
             OutlinedTextField(
@@ -59,23 +59,23 @@ internal fun SearchScreen(showSafetyAlerts: Boolean, onPlant: (Plant) -> Unit) {
                 placeholder = { Text("Search plants by name") }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
                 trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, "Clear query") } },
                 singleLine = true, shape = RoundedCornerShape(26.dp),
-                colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
+                colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = UiSurface, unfocusedContainerColor = UiSurface)
             )
         }
         item {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 filters.forEach { f ->
                     FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f) },
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Forest, selectedLabelColor = Color.White))
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = UiForest, selectedLabelColor = MaterialTheme.colorScheme.onPrimary))
                 }
                 TextButton(onClick = { query = ""; filter = "All" }) { Text("Reset search") }
             }
         }
-        if (showSafetyAlerts) item { InfoCard("Safety alert", "Hazardous plants like Poison Ivy are common on trails. Check safety before touching.", "⚠️", bg = Mint) }
-        item { Text("Bundled plants", fontWeight = FontWeight.Bold, color = Ink, style = MaterialTheme.typography.titleMedium) }
+        if (showSafetyAlerts) item { InfoCard("Safety alert", "Hazardous plants like Poison Ivy are common on trails. Check safety before touching.", "⚠️", bg = UiMint) }
+        item { Text("Bundled plants", fontWeight = FontWeight.Bold, color = UiInk, style = MaterialTheme.typography.titleMedium) }
         items(results, key = { it.scientific }) { PlantRow(it) { onPlant(it) } }
-        if (plants.isEmpty()) item { Text("The bundled plant catalog is empty.", color = Muted) }
-        else if (results.isEmpty()) item { Text("No catalog plants match your search and filters.", color = Muted) }
+        if (plants.isEmpty()) item { Text("The bundled plant catalog is empty.", color = UiMuted) }
+        else if (results.isEmpty()) item { Text("No catalog plants match your search and filters.", color = UiMuted) }
     }
 }
 
@@ -114,8 +114,8 @@ internal fun ListScreen(
     }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
-            Text(subtitle, color = Muted, style = MaterialTheme.typography.bodySmall)
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiInk)
+            Text(subtitle, color = UiMuted, style = MaterialTheme.typography.bodySmall)
             if (onClearHistory != null && items.isNotEmpty() && loadState is DiscoveryLoadState.Ready) {
                 TextButton(onClick = { showConfirmation = true }, enabled = !busy) { Text("Clear history") }
             }
@@ -124,16 +124,16 @@ internal fun ListScreen(
             DiscoveryLoadState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             DiscoveryLoadState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Could not load discoveries.", color = Muted)
+                    Text("Could not load discoveries.", color = UiMuted)
                     TextButton(onClick = onRetry) { Text("Retry") }
                 }
             }
             is DiscoveryLoadState.Ready -> if (items.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Outlined.BookmarkBorder, null, tint = Leaf, modifier = Modifier.size(48.dp))
+                        Icon(Icons.Outlined.BookmarkBorder, null, tint = UiLeaf, modifier = Modifier.size(48.dp))
                         Text(emptyText, fontWeight = FontWeight.Bold)
-                        Text("Identify a plant to get started.", color = Muted, textAlign = TextAlign.Center)
+                        Text("Identify a plant to get started.", color = UiMuted, textAlign = TextAlign.Center)
                         TextButton(onClick = onEmptyAction) { Text("Explore plants") }
                     }
                 }
@@ -151,21 +151,21 @@ private fun DiscoveryRow(discovery: Discovery, photoFile: (String) -> File?, onC
     val plant = discovery.plant()
     val uri = discovery.photo?.let(photoFile)?.let(Uri::fromFile)
     val bitmap = rememberPhoto(uri, maxDimension = 256)
-    Card(onClick = onClick, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onClick, colors = CardDefaults.cardColors(containerColor = UiSurface), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             if (bitmap != null) Image(bitmap.asImageBitmap(), "Submitted photo", Modifier.size(60.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
-            else Box(Modifier.size(60.dp).background(Pale, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.LocalFlorist, "Photo unavailable", tint = Leaf)
+            else Box(Modifier.size(60.dp).background(UiPale, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.LocalFlorist, "Photo unavailable", tint = UiLeaf)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(plant.name, fontWeight = FontWeight.Bold, color = Ink)
-                Text(plant.scientific, color = Muted, style = MaterialTheme.typography.bodySmall)
-                Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(discovery.identifiedAt)), color = Muted, style = MaterialTheme.typography.bodySmall)
-                Text(when (discovery.origin) { "demo" -> "Demo result"; "live" -> "Live result"; else -> "Catalog plant" } + if (discovery.saved) " · Saved" else " · Not saved", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text(plant.name, fontWeight = FontWeight.Bold, color = UiInk)
+                Text(plant.scientific, color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(discovery.identifiedAt)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                Text(when (discovery.origin) { "demo" -> "Demo result"; "live" -> "Live result"; else -> "Catalog plant" } + if (discovery.saved) " · Saved" else " · Not saved", color = UiMuted, style = MaterialTheme.typography.bodySmall)
                 RiskBadge(plant.risk)
             }
-            Icon(Icons.Filled.ChevronRight, "View plant", tint = Muted)
+            Icon(Icons.Filled.ChevronRight, "View plant", tint = UiMuted)
         }
     }
 }

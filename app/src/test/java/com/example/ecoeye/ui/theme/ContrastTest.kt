@@ -18,6 +18,13 @@ class ContrastTest {
             assertTrue("Contrast below 4.5 for $foreground on $background", ratio(foreground, background) >= 4.5f)
         }
     }
+    @Test fun darkPaletteTextMeetsNormalTextContrast() {
+        listOf(DarkInk to DarkBackground, DarkInk to DarkSurface, DarkMuted to DarkSurface,
+            DarkForest to DarkSurface, DarkWarning to DarkWarningBg, DarkAmber to DarkAmberBg,
+            DarkInk to DarkMint).forEach { (foreground, background) ->
+            assertTrue("Contrast below 4.5 for $foreground on $background", ratio(foreground, background) >= 4.5f)
+        }
+    }
     @Test fun cameraGlyphHasNonTextContrast() {
         assertTrue(ratio(Color.White, Color(0xFF2878B4)) >= 3f)
     }

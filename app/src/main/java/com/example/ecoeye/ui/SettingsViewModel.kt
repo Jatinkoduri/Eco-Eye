@@ -33,14 +33,18 @@ internal class SettingsController(private val storage: SettingsStorage, private 
             catch (_: Exception) { mutableState.value = SettingsState.Error }
         }
     }
-    fun set(setting: Setting, value: Boolean) {
+    fun set(setting: Setting, value: Boolean) = update { storage.set(setting, value) }
+
+    fun setAppearance(value: Appearance) = update { storage.setAppearance(value) }
+
+    private fun update(save: suspend () -> AppSettings) {
         val previous = mutableState.value as? SettingsState.Ready ?: return
         if (writing) return
         writing = true
         mutableState.value = previous.copy(writing = true, error = null)
         scope.launch {
             try {
-                val saved = storage.set(setting, value)
+                val saved = save()
                 if (mutableState.value !is SettingsState.Error) mutableState.value = SettingsState.Ready(saved)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {

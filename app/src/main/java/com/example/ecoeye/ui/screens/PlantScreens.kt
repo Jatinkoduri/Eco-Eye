@@ -56,9 +56,9 @@ internal fun DetailsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (shown != null) {
-                Text("Your submitted photo", fontWeight = FontWeight.Bold, color = Ink)
+                Text("Your submitted photo", fontWeight = FontWeight.Bold, color = UiInk)
                 Box(
-                    Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(24.dp)).background(Mint),
+                    Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(24.dp)).background(UiMint),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -67,22 +67,22 @@ internal fun DetailsScreen(
                     )
                 }
             } else if (photoUri != null) {
-                Text("Submitted photo unavailable or loading.", color = Muted)
+                Text("Submitted photo unavailable or loading.", color = UiMuted)
             }
             Column {
-                if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
-                Text(plant.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Forest)
+                if (plant.isDemo) Text("DEMO RESULT", color = UiMuted, fontWeight = FontWeight.Bold)
+                Text(plant.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiForest)
                 if (!plant.name.equals(plant.scientific, ignoreCase = true)) {
-                    Text(plant.scientific, color = Muted, fontStyle = FontStyle.Italic)
+                    Text(plant.scientific, color = UiMuted, fontStyle = FontStyle.Italic)
                 }
-                Text(if (discovery == null || discovery.origin == "curated") "Catalog plant; not an identification." else "Identification is not verified.", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text(if (discovery == null || discovery.origin == "curated") "Catalog plant; not an identification." else "Identification is not verified.", color = UiMuted, style = MaterialTheme.typography.bodySmall)
                 discovery?.let {
-                    Text("Recorded ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.identifiedAt))}", color = Muted, style = MaterialTheme.typography.bodySmall)
-                    it.score?.let { score -> Text("Provider estimate: ${kotlin.math.round(score * 100).toInt()}%", color = Muted, style = MaterialTheme.typography.bodySmall) }
+                    Text("Recorded ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it.identifiedAt))}", color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                    it.score?.let { score -> Text("Provider estimate: ${kotlin.math.round(score * 100).toInt()}%", color = UiMuted, style = MaterialTheme.typography.bodySmall) }
                 }
             }
             Card(
-                colors = CardDefaults.cardColors(containerColor = plant.risk.bg),
+                colors = CardDefaults.cardColors(containerColor = plant.risk.uiBg),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -90,13 +90,13 @@ internal fun DetailsScreen(
                     Text(plant.risk.icon, fontSize = 22.sp)
                     Spacer(Modifier.width(10.dp))
                     Column {
-                        Text(plant.risk.label, fontWeight = FontWeight.Bold, color = plant.risk.fg)
-                        Text("Tap “Plant safety” for details", color = Ink, style = MaterialTheme.typography.bodySmall)
+                        Text(plant.risk.label, fontWeight = FontWeight.Bold, color = plant.risk.uiFg)
+                        Text("Tap “Plant safety” for details", color = UiInk, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = UiSurface),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -105,20 +105,20 @@ internal fun DetailsScreen(
                     DetailRow("Habitat", plant.habitat)
                 }
             }
-            Text(plant.description, color = Ink)
+            Text(plant.description, color = UiInk)
             plant.identifyingFeatures?.let {
-                Text("Identifying features", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Ink)
-                Text(it, color = Ink)
+                Text("Identifying features", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
+                Text(it, color = UiInk)
             }
             plant.referencePhoto?.let { photo ->
-                Text("Reference photo", fontWeight = FontWeight.Bold, color = Ink)
-                Text("For comparison only; this does not confirm an identification.", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text("Reference photo", fontWeight = FontWeight.Bold, color = UiInk)
+                Text("For comparison only; this does not confirm an identification.", color = UiMuted, style = MaterialTheme.typography.bodySmall)
                 Image(
                     painterResource(photo.drawableId), "Reference photo of ${plant.scientific}",
                     modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp)),
                     contentScale = ContentScale.Fit
                 )
-                Text("Photo: ${photo.author} · ${photo.license} · resized", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text("Photo: ${photo.author} · ${photo.license} · resized", color = UiMuted, style = MaterialTheme.typography.bodySmall)
                 val uriHandler = LocalUriHandler.current
                 TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) { Text("Photo source and attribution") }
                 TextButton(onClick = { uriHandler.openUri(photo.licenseUrl) }) { Text("View photo license") }
@@ -142,7 +142,7 @@ internal fun DetailsScreen(
 private fun SourceLinks(title: String, sources: List<ContentSource>) {
     if (sources.isEmpty()) return
     val uriHandler = LocalUriHandler.current
-    Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Ink)
+    Text(title, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
     sources.forEach { source ->
         TextButton(onClick = { uriHandler.openUri(source.url) }, contentPadding = PaddingValues(0.dp)) {
             Text("${source.title} (reviewed ${source.reviewedOn})")
@@ -153,11 +153,11 @@ private fun SourceLinks(title: String, sources: List<ContentSource>) {
 @Composable
 private fun DetailRow(label: String, value: String) {
     if (compactScreen()) Column(Modifier.fillMaxWidth()) {
-        Text(label, color = Muted)
-        Text(value, color = Ink, fontWeight = FontWeight.Medium)
+        Text(label, color = UiMuted)
+        Text(value, color = UiInk, fontWeight = FontWeight.Medium)
     } else Row(Modifier.fillMaxWidth()) {
-        Text(label, color = Muted, modifier = Modifier.width(90.dp))
-        Text(value, color = Ink, fontWeight = FontWeight.Medium)
+        Text(label, color = UiMuted, modifier = Modifier.width(90.dp))
+        Text(value, color = UiInk, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -172,39 +172,39 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
             (if (scrollWhole) Modifier else Modifier.weight(1f).verticalScroll(rememberScrollState())).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
-            Text("Identification is not verified.", color = Muted, style = MaterialTheme.typography.bodySmall)
+            if (plant.isDemo) Text("DEMO RESULT", color = UiMuted, fontWeight = FontWeight.Bold)
+            Text("Identification is not verified.", color = UiMuted, style = MaterialTheme.typography.bodySmall)
             Card(
-                colors = CardDefaults.cardColors(containerColor = plant.risk.bg),
+                colors = CardDefaults.cardColors(containerColor = plant.risk.uiBg),
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(plant.risk.icon, fontSize = 36.sp)
-                    Text(plant.risk.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = plant.risk.fg)
+                    Text(plant.risk.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = plant.risk.uiFg)
                     Text(plant.name, fontWeight = FontWeight.SemiBold)
-                    Text(plant.safety, color = Ink)
+                    Text(plant.safety, color = UiInk)
                 }
             }
             if (plant.risk != Risk.UNKNOWN) {
-                Text("Who is at risk", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Ink)
+                Text("Who is at risk", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     RiskWho("🧑", "People", plant.people, Modifier.fillMaxWidth())
                     if (petWarnings) RiskWho("🐾", "Pets", plant.pets, Modifier.fillMaxWidth())
                     plant.otherAnimals?.let { RiskWho("🐎", "Other animals", it, Modifier.fillMaxWidth()) }
                 }
-                Text("Precautions", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = Ink)
+                Text("Precautions", Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = UiSurface),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         plant.precautions.forEach {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Filled.CheckCircle, null, tint = Forest, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Filled.CheckCircle, null, tint = UiForest, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(10.dp))
-                                Text(it, color = Ink)
+                                Text(it, color = UiInk)
                             }
                         }
                     }
@@ -212,16 +212,16 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
             }
             SourceLinks("Safety sources", plant.safetySources)
             if (plant.risk == Risk.UNKNOWN) {
-                Text("No curated safety source or fun fact is available for this candidate.", color = Muted)
+                Text("No curated safety source or fun fact is available for this candidate.", color = UiMuted)
             }
             InfoCard(
                 "If you think you've been exposed",
                 "Contact a poison control center, doctor, or veterinarian right away.",
-                "ℹ️", bg = InfoBg, titleColor = InfoInk
+                "ℹ️", bg = UiInfoBg, titleColor = UiInfoInk
             )
             Text(
                 "This educational prototype is not a substitute for professional identification or medical/veterinary advice.",
-                style = MaterialTheme.typography.bodySmall, color = Muted
+                style = MaterialTheme.typography.bodySmall, color = UiMuted
             )
         }
         Column(Modifier.padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 20.dp)) {
@@ -233,11 +233,11 @@ internal fun SafetyScreen(plant: Plant, petWarnings: Boolean, onBack: () -> Unit
 
 @Composable
 private fun RiskWho(emoji: String, who: String, text: String, modifier: Modifier) {
-    Card(modifier, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = UiSurface), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
             Text(emoji, fontSize = 22.sp)
-            Text(who, fontWeight = FontWeight.Bold, color = Forest)
-            Text(text, color = Ink, style = MaterialTheme.typography.bodySmall)
+            Text(who, fontWeight = FontWeight.Bold, color = UiForest)
+            Text(text, color = UiInk, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -261,14 +261,14 @@ internal fun FunFactScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (plant.isDemo) Text("DEMO RESULT", color = Muted, fontWeight = FontWeight.Bold)
-            Box(Modifier.size(72.dp).background(InfoBg, CircleShape), contentAlignment = Alignment.Center) {
+            if (plant.isDemo) Text("DEMO RESULT", color = UiMuted, fontWeight = FontWeight.Bold)
+            Box(Modifier.size(72.dp).background(UiInfoBg, CircleShape), contentAlignment = Alignment.Center) {
                 Text("💡", fontSize = 34.sp)
             }
             Spacer(Modifier.height(16.dp))
-            Text("Did you know?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+            Text("Did you know?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiInk)
             Spacer(Modifier.height(10.dp))
-            Text(plant.funFact, color = Ink, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+            Text(plant.funFact, color = UiInk, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
         }
         if (landscape && compact) {
             Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -290,14 +290,14 @@ internal fun SavedConfirmScreen(plant: Plant, isCatalog: Boolean, onViewSaved: (
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(Icons.Filled.CheckCircle, null, tint = Forest, modifier = Modifier.size(64.dp))
+        Icon(Icons.Filled.CheckCircle, null, tint = UiForest, modifier = Modifier.size(64.dp))
         Spacer(Modifier.height(12.dp))
-        Text(if (isCatalog) "Catalog plant saved!" else "Discovery saved!", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Ink)
+        Text(if (isCatalog) "Catalog plant saved!" else "Discovery saved!", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiInk)
         Spacer(Modifier.height(20.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = UiSurface), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(plant.emoji, fontSize = 64.sp)
-                Text(plant.name, fontWeight = FontWeight.Bold, color = Forest, style = MaterialTheme.typography.titleLarge)
+                Text(plant.name, fontWeight = FontWeight.Bold, color = UiForest, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(6.dp))
                 RiskBadge(plant.risk)
             }

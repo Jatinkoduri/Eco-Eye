@@ -37,24 +37,24 @@ import com.example.ecoeye.ui.components.*
 // ---------- Camera ----------
 @Composable
 internal fun CameraScreen(onClose: () -> Unit, onShutter: () -> Unit, onGallery: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Color(0xFF111A14))) {
+    Column(Modifier.fillMaxSize().background(UiPale)) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
-            Text("Camera", Modifier.semantics { heading() }, color = Color.White, fontWeight = FontWeight.SemiBold)
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close", tint = UiInk) }
+            Text("Camera", Modifier.semantics { heading() }, color = UiInk, fontWeight = FontWeight.SemiBold)
         }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
         ) {
-            Icon(Icons.Outlined.CameraAlt, null, tint = Leaf, modifier = Modifier.size(80.dp))
+            Icon(Icons.Outlined.CameraAlt, null, tint = UiLeaf, modifier = Modifier.size(80.dp))
             Spacer(Modifier.height(20.dp))
-            Text("Open your device camera to photograph a plant.", color = Color.White,
+            Text("Open your device camera to photograph a plant.", color = UiInk,
                 textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
-            Text("You'll be able to review your photo before continuing.", color = Color.White, textAlign = TextAlign.Center)
+            Text("You'll be able to review your photo before continuing.", color = UiInk, textAlign = TextAlign.Center)
             Spacer(Modifier.height(28.dp))
             Button(onClick = onShutter) { Text("Open device camera") }
-            TextButton(onClick = onGallery) { Text("Choose from gallery", color = Color.White) }
+            TextButton(onClick = onGallery) { Text("Choose from gallery", color = UiInk) }
         }
     }
 }
@@ -97,10 +97,10 @@ internal fun GalleryScreen(onClose: () -> Unit, onBrowse: () -> Unit, busy: Bool
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Outlined.PhotoLibrary, null, tint = Forest, modifier = Modifier.size(72.dp))
+            Icon(Icons.Outlined.PhotoLibrary, null, tint = UiForest, modifier = Modifier.size(72.dp))
             Spacer(Modifier.height(16.dp))
             Text("Choose a photo from your device to review before continuing.",
-                color = Ink, textAlign = TextAlign.Center)
+                color = UiInk, textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
             PrimaryButton(if (busy) "Importing photo..." else "Choose device photo", enabled = !busy, onClick = onBrowse)
         }
@@ -125,41 +125,41 @@ internal fun IdentificationScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (state) {
                 is com.example.ecoeye.ui.IdentificationState.Loading -> {
-                    CircularProgressIndicator(color = Forest)
-                    Text("Identifying your photo with Pl@ntNet...", color = Ink)
+                    CircularProgressIndicator(color = UiForest)
+                    Text("Identifying your photo with Pl@ntNet...", color = UiInk)
                 }
                 is com.example.ecoeye.ui.IdentificationState.Idle -> {
-                    Text("The previous request was interrupted. Retry to continue.", color = Ink)
+                    Text("The previous request was interrupted. Retry to continue.", color = UiInk)
                     PrimaryButton("Retry", onClick = onRetry)
                 }
                 is com.example.ecoeye.ui.IdentificationState.Error -> {
-                    Text(state.message, color = Ink)
+                    Text(state.message, color = UiInk)
                     PrimaryButton("Retry", onClick = onRetry)
                 }
                 is com.example.ecoeye.ui.IdentificationState.Results -> {
-                    Text(if (state.demo) "DEMO: sample results, not based on your photo" else "Pl@ntNet estimates, not proof of identity or safety.", color = Muted)
+                    Text(if (state.demo) "DEMO: sample results, not based on your photo" else "Pl@ntNet estimates, not proof of identity or safety.", color = UiMuted)
                     if (state.candidates.isEmpty()) {
-                        Text("No plant matches found. Try another photo.", color = Ink)
+                        Text("No plant matches found. Try another photo.", color = UiInk)
                         PrimaryButton("Retry", onClick = onRetry)
                     }
                     state.candidates.forEachIndexed { index, candidate ->
                         val selected = chosen == index
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = if (selected) Mint else Color.White),
-                            border = if (selected) BorderStroke(2.dp, Forest) else null,
+                            colors = CardDefaults.cardColors(containerColor = if (selected) UiMint else UiSurface),
+                            border = if (selected) BorderStroke(2.dp, UiForest) else null,
                             shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = { chosen = index })) {
                             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(candidate.common ?: candidate.scientific, fontWeight = FontWeight.Bold, color = Ink)
-                                    Text(candidate.scientific, color = Muted, style = MaterialTheme.typography.bodySmall)
-                                    candidate.family?.let { Text(it, color = Muted, style = MaterialTheme.typography.bodySmall) }
+                                    Text(candidate.common ?: candidate.scientific, fontWeight = FontWeight.Bold, color = UiInk)
+                                    Text(candidate.scientific, color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                                    candidate.family?.let { Text(it, color = UiMuted, style = MaterialTheme.typography.bodySmall) }
                                 }
-                                candidate.score?.let { Text("%.1f%%".format(java.util.Locale.US, it * 100), color = Forest) }
+                                candidate.score?.let { Text("%.1f%%".format(java.util.Locale.US, it * 100), color = UiForest) }
                                 RadioButton(selected = selected, onClick = null)
                             }
                         }
                     }
-                    if (!state.demo) Text("Identification powered by Pl@ntNet", style = MaterialTheme.typography.bodySmall, color = Muted)
+                    if (!state.demo) Text("Identification powered by Pl@ntNet", style = MaterialTheme.typography.bodySmall, color = UiMuted)
                 }
             }
             if (state !is com.example.ecoeye.ui.IdentificationState.Loading) {
@@ -169,10 +169,10 @@ internal fun IdentificationScreen(
         if (results != null && results.candidates.isNotEmpty()) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 20.dp)) {
                 if (settings is com.example.ecoeye.ui.SettingsState.Error) {
-                    Text("Settings are unavailable. Retry before confirming.", color = Muted)
+                    Text("Settings are unavailable. Retry before confirming.", color = UiMuted)
                     TextButton(onClick = onRetrySettings) { Text("Retry settings") }
                 } else if (settings !is com.example.ecoeye.ui.SettingsState.Ready || settings.writing) {
-                    Text("Loading settings…", color = Muted)
+                    Text("Loading settings…", color = UiMuted)
                 }
                 PrimaryButton("Confirm match", enabled = settings is com.example.ecoeye.ui.SettingsState.Ready && !settings.writing) { onConfirm(results.candidates[chosen], results.demo) }
             }
