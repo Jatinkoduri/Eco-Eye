@@ -3,6 +3,7 @@ package com.example.ecoeye.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -31,12 +32,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ecoeye.data.Setting
 import com.example.ecoeye.data.Appearance
+import com.example.ecoeye.data.PetType
 import com.example.ecoeye.ui.SettingsState
 import com.example.ecoeye.ui.theme.*
 
 @Composable
 internal fun ProfileScreen(historyCount: Int, savedCount: Int, historyRisks: Int,
-    settings: SettingsState, onSetting: (Setting, Boolean) -> Unit, onAppearance: (Appearance) -> Unit, onRetry: () -> Unit, onHelp: () -> Unit) {
+    settings: SettingsState, onSetting: (Setting, Boolean) -> Unit, onAppearance: (Appearance) -> Unit, onPet: (PetType, Boolean) -> Unit, onClearPets: () -> Unit, onRetry: () -> Unit, onHelp: () -> Unit) {
     var languageDialog by remember { mutableStateOf(false) }
     if (languageDialog) LanguageDialog(onDismiss = { languageDialog = false })
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -74,6 +76,16 @@ internal fun ProfileScreen(historyCount: Int, savedCount: Int, historyRisks: Int
                         SettingRow(stringResource(R.string.ui_safety_alerts), stringResource(R.string.ui_show_optional_safety_reminders_in_se), settings.settings.alerts, !settings.writing) { onSetting(Setting.ALERTS, it) }
                         SettingRow(stringResource(R.string.ui_save_to_history), stringResource(R.string.ui_keep_future_confirmed_discoveries_in), settings.settings.history, !settings.writing) { onSetting(Setting.HISTORY, it) }
                         SettingRow(stringResource(R.string.ui_show_pet_warnings), stringResource(R.string.ui_show_the_optional_pet_specific_secti), settings.settings.pets, !settings.writing) { onSetting(Setting.PETS, it) }
+                        Text(stringResource(R.string.pet_my_pets), Modifier.padding(horizontal = 16.dp, vertical = 8.dp).semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
+                        Text(stringResource(R.string.pet_explanation), Modifier.padding(horizontal = 16.dp), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                        PetType.entries.forEach { pet ->
+                            val checked = pet in settings.settings.selectedPets
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = checked, enabled = !settings.writing, role = Role.Checkbox) { onPet(pet, it) }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = checked, onCheckedChange = null, enabled = !settings.writing)
+                                Text(pet.label(), color = UiInk)
+                            }
+                        }
+                        TextButton(onClick = onClearPets, enabled = !settings.writing && settings.settings.selectedPets.isNotEmpty(), modifier = Modifier.padding(horizontal = 16.dp)) { Text(stringResource(R.string.pet_clear)) }
                         settings.error?.let { Text(stringResource(it), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
                     }
                 }

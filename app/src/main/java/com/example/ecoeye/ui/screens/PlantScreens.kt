@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 
 import com.example.ecoeye.data.model.*
 import com.example.ecoeye.data.Discovery
+import com.example.ecoeye.ui.SettingsState
 import com.example.ecoeye.ui.theme.*
 import com.example.ecoeye.ui.components.*
 
@@ -42,6 +43,8 @@ internal fun DetailsScreen(
     photoUri: Uri?,
     discovery: Discovery?,
     isSaved: Boolean,
+    settings: SettingsState,
+    onConfigurePets: () -> Unit,
     onBack: () -> Unit,
     onSafety: () -> Unit,
     onSave: () -> Unit
@@ -109,6 +112,7 @@ internal fun DetailsScreen(
                 }
             }
             Text(plant.description, color = UiInk)
+            PetCautions(basePlant, settings, details = false, onConfigure = onConfigurePets)
             plant.identifyingFeatures?.let {
                 Text(stringResource(R.string.ui_identifying_features), Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
                 Text(it, color = UiInk)
@@ -169,7 +173,7 @@ private fun DetailRow(label: String, value: String) {
 
 // ---------- Safety ----------
 @Composable
-internal fun SafetyScreen(basePlant: Plant, petWarnings: Boolean, onBack: () -> Unit, onNext: () -> Unit) {
+internal fun SafetyScreen(basePlant: Plant, settings: SettingsState, onConfigurePets: () -> Unit, onBack: () -> Unit, onNext: () -> Unit) {
     val plant = basePlant.localized()
     val compact = compactScreen()
     val scrollWhole = compact && !landscapeScreen()
@@ -197,7 +201,6 @@ internal fun SafetyScreen(basePlant: Plant, petWarnings: Boolean, onBack: () -> 
                 Text(stringResource(R.string.ui_who_is_at_risk), Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     RiskWho("🧑", stringResource(R.string.ui_people), plant.people, Modifier.fillMaxWidth())
-                    if (petWarnings) RiskWho("🐾", stringResource(R.string.ui_pets), plant.pets, Modifier.fillMaxWidth())
                     plant.otherAnimals?.let { RiskWho("🐎", stringResource(R.string.ui_other_animals), it, Modifier.fillMaxWidth()) }
                 }
                 Text(stringResource(R.string.ui_precautions), Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
@@ -217,6 +220,7 @@ internal fun SafetyScreen(basePlant: Plant, petWarnings: Boolean, onBack: () -> 
                     }
                 }
             }
+            PetCautions(basePlant, settings, details = true, onConfigure = onConfigurePets)
             SourceLinks(stringResource(R.string.ui_safety_sources), plant.safetySources)
             if (plant.risk == Risk.UNKNOWN) {
                 Text(stringResource(R.string.ui_no_curated_safety_source_or_fun_fact), color = UiMuted)

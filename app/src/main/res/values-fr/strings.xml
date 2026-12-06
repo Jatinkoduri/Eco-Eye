@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">Enregistrer dans l’historique</string>
     <string name="ui_keep_future_confirmed_discoveries_in">Conserver les futures découvertes confirmées dans l’Historique. Le désactiver n’efface pas l’historique existant.</string>
     <string name="ui_show_pet_warnings">Afficher les avertissements pour les animaux</string>
-    <string name="ui_show_the_optional_pet_specific_secti">Afficher la section facultative sur les animaux de compagnie dans les écrans de sécurité.</string>
+    <string name="ui_show_the_optional_pet_specific_secti">Afficher les mises en garde facultatives concernant les animaux de compagnie dans les détails et la sécurité.</string>
     <string name="ui_light">Clair</string>
     <string name="ui_dark">Sombre</string>
     <string name="ui_history_risks">Risques de l’historique</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">Sources d’information</string>
     <string name="ui_safety_sources">Sources de sécurité</string>
     <string name="ui_people">Personnes</string>
-    <string name="ui_pets">Animaux de compagnie</string>
     <string name="ui_other_animals">Autres animaux</string>
     <string name="ui_contact_a_poison_control_center_doct">Contactez immédiatement un centre antipoison, un médecin ou un vétérinaire.</string>
     <string name="ui_catalog_plant_saved">Plante du catalogue enregistrée !</string>
@@ -271,4 +270,21 @@
         <item>Tenez les enfants et les animaux à l’écart</item>
         <item>Contactez un centre antipoison ou un vétérinaire en cas d’ingestion présumée</item>
     </string-array>
+    <string name="pet_my_pets">Mes animaux de compagnie</string>
+    <string name="pet_explanation">Sélectionnez les animaux dont vous disposez pour personnaliser les mises en garde disponibles.</string>
+    <string name="pet_dog">Chien</string>
+    <string name="pet_cat">Chat</string>
+    <string name="pet_rabbit">Lapin</string>
+    <string name="pet_clear">Effacer la sélection</string>
+    <string name="pet_cautions">Précautions pour vos animaux</string>
+    <string name="pet_warnings_off">Les avertissements relatifs aux animaux sont désactivés. Activez Afficher les avertissements relatifs aux animaux dans le profil.</string>
+    <string name="pet_open_profile">Ouvrir le profil</string>
+    <string name="pet_none">Aucun animal sélectionné.</string>
+    <string name="pet_configure">Configurer Mes animaux</string>
+    <string name="pet_unavailable">Informations de sécurité non disponibles pour %1$s.</string>
+    <string name="pet_ingestion">%1$s : toxique en cas de consommation.</string>
+    <string name="pet_contact">%1$s : l\'huile de la plante sur le pelage peut entrer en contact avec les personnes.</string>
+    <string name="pet_ingestion_precaution">Gardez la plante hors de portée et évitez de la manger.</string>
+    <string name="pet_contact_precaution">Évitez tout contact avec l\'huile de la plante sur le pelage.</string>
+    <string name="pet_help">Choisissez des animaux dans le profil pour personnaliser les mises en garde disponibles. Afficher les avertissements relatifs aux animaux contrôle leur visibilité ; des informations manquantes ne signifient pas sécurité.</string>
 </resources>

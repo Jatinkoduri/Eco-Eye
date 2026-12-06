@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">Guardar en el historial</string>
     <string name="ui_keep_future_confirmed_discoveries_in">Conserva los futuros descubrimientos confirmados en Historial. Desactivarlo no borra el historial existente.</string>
     <string name="ui_show_pet_warnings">Mostrar advertencias sobre mascotas</string>
-    <string name="ui_show_the_optional_pet_specific_secti">Muestra la sección opcional sobre mascotas en las pantallas de seguridad.</string>
+    <string name="ui_show_the_optional_pet_specific_secti">Muestre precauciones opcionales sobre mascotas en Detalles y Seguridad.</string>
     <string name="ui_light">Claro</string>
     <string name="ui_dark">Oscuro</string>
     <string name="ui_history_risks">Riesgos del historial</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">Fuentes de información</string>
     <string name="ui_safety_sources">Fuentes de seguridad</string>
     <string name="ui_people">Personas</string>
-    <string name="ui_pets">Mascotas</string>
     <string name="ui_other_animals">Otros animales</string>
     <string name="ui_contact_a_poison_control_center_doct">Comunícate de inmediato con un centro de toxicología, un médico o un veterinario.</string>
     <string name="ui_catalog_plant_saved">¡Planta del catálogo guardada!</string>
@@ -271,4 +270,21 @@
         <item>Mantén alejados a los niños y los animales</item>
         <item>Comunícate con un centro de toxicología o un veterinario si sospechas una ingestión</item>
     </string-array>
+    <string name="pet_my_pets">mis mascotas</string>
+    <string name="pet_explanation">Selecciona las mascotas que tienes para personalizar las precauciones disponibles.</string>
+    <string name="pet_dog">Perro</string>
+    <string name="pet_cat">Gato</string>
+    <string name="pet_rabbit">Conejo</string>
+    <string name="pet_clear">Borrar selección</string>
+    <string name="pet_cautions">Precauciones para tus mascotas</string>
+    <string name="pet_warnings_off">Las advertencias sobre mascotas están desactivadas. Habilite Mostrar advertencias de mascotas en el perfil.</string>
+    <string name="pet_open_profile">Abrir perfil</string>
+    <string name="pet_none">No se seleccionaron mascotas.</string>
+    <string name="pet_configure">Configurar Mis mascotas</string>
+    <string name="pet_unavailable">Información de seguridad no disponible para %1$s.</string>
+    <string name="pet_ingestion">%1$s: tóxico si se ingiere.</string>
+    <string name="pet_contact">%1$s: el aceite de la planta en el pelaje puede entrar en contacto con las personas.</string>
+    <string name="pet_ingestion_precaution">Mantenga la planta fuera de su alcance y evite comerla.</string>
+    <string name="pet_contact_precaution">Evite el contacto con el aceite de la planta en el pelaje.</string>
+    <string name="pet_help">Elija mascotas en Perfil para personalizar las precauciones disponibles. Mostrar advertencias sobre mascotas controla su visibilidad; La falta de información no significa que sea seguro.</string>
 </resources>

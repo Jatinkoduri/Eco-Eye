@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">الحفظ في السجل</string>
     <string name="ui_keep_future_confirmed_discoveries_in">الاحتفاظ بالاكتشافات المؤكدة لاحقًا في السجل. إيقاف هذا الخيار لا يمسح السجل الحالي.</string>
     <string name="ui_show_pet_warnings">عرض تحذيرات الحيوانات الأليفة</string>
-    <string name="ui_show_the_optional_pet_specific_secti">عرض القسم الاختياري الخاص بالحيوانات الأليفة في شاشات السلامة.</string>
+    <string name="ui_show_the_optional_pet_specific_secti">أظهر تحذيرات الحيوانات الأليفة الاختيارية في التفاصيل والسلامة.</string>
     <string name="ui_light">فاتح</string>
     <string name="ui_dark">داكن</string>
     <string name="ui_history_risks">مخاطر السجل</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">مصادر المعلومات</string>
     <string name="ui_safety_sources">مصادر السلامة</string>
     <string name="ui_people">الأشخاص</string>
-    <string name="ui_pets">الحيوانات الأليفة</string>
     <string name="ui_other_animals">حيوانات أخرى</string>
     <string name="ui_contact_a_poison_control_center_doct">اتصل فورًا بمركز مكافحة السموم أو بطبيب أو بطبيب بيطري.</string>
     <string name="ui_catalog_plant_saved">تم حفظ نبات الكتالوج!</string>
@@ -280,4 +279,21 @@
         <item>أبعِد الأطفال والحيوانات</item>
         <item>اتصل بمركز مكافحة السموم أو بطبيب بيطري عند الاشتباه في تناوله</item>
     </string-array>
+    <string name="pet_my_pets">حيواناتي الأليفة</string>
+    <string name="pet_explanation">حدد الحيوانات الأليفة لديك لتخصيص التحذيرات المتاحة.</string>
+    <string name="pet_dog">كلب</string>
+    <string name="pet_cat">قطة</string>
+    <string name="pet_rabbit">أرنب</string>
+    <string name="pet_clear">مسح التحديد</string>
+    <string name="pet_cautions">يحذر لحيواناتك الأليفة</string>
+    <string name="pet_warnings_off">تم إيقاف تحذيرات الحيوانات الأليفة. تمكين إظهار تحذيرات الحيوانات الأليفة في الملف الشخصي.</string>
+    <string name="pet_open_profile">افتح الملف الشخصي</string>
+    <string name="pet_none">لم يتم تحديد أي حيوانات أليفة.</string>
+    <string name="pet_configure">تكوين حيواناتي الأليفة</string>
+    <string name="pet_unavailable">معلومات السلامة غير متوفرة لـ %1$s.</string>
+    <string name="pet_ingestion">%1$s: سام إذا تم تناوله.</string>
+    <string name="pet_contact">%1$s: قد يتعرض الأشخاص لزيت النبات الموجود على فراء الحيوان.</string>
+    <string name="pet_ingestion_precaution">إبقاء النبات بعيدًا عن متناول اليد ومنع تناوله.</string>
+    <string name="pet_contact_precaution">تجنب ملامسة زيت النبات الموجود على فراء الحيوان.</string>
+    <string name="pet_help">اختر الحيوانات الأليفة في الملف الشخصي لتخصيص التحذيرات المتاحة. إظهار تحذيرات الحيوانات الأليفة يتحكم في رؤيتها؛ المعلومات المفقودة لا تعني الأمان.</string>
 </resources>

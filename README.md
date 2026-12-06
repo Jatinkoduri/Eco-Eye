@@ -118,3 +118,7 @@ The prototype uses a single activity and Compose Navigation. The UI is intention
 - Member 4: Saved plants, testing, README, and integration
 
 Each team member should make their own meaningful code change and commit it under their own GitHub account. Do not create commits on behalf of teammates.
+
+## Pet-specific cautions
+
+Profile > My pets lets you select or clear dogs, cats and rabbits. Selections persist independently of Show pet warnings. Details summarizes available cautions and Safety shows a card and source for each selected pet; unsupported pairings remain explicitly unknown. Changing selections also updates existing discoveries without altering their records or overall risk. See [CONTENT_SOURCES.md](CONTENT_SOURCES.md) for evidence, limitations and review dates. Translations are machine-assisted and have not been reviewed by fluent speakers or veterinary experts.

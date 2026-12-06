@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">इतिहास में सहेजें</string>
     <string name="ui_keep_future_confirmed_discoveries_in">आगे पुष्टि की गई खोजों को इतिहास में रखें। इसे बंद करने से मौजूदा इतिहास नहीं मिटता।</string>
     <string name="ui_show_pet_warnings">पालतू जानवरों से जुड़ी चेतावनियाँ दिखाएँ</string>
-    <string name="ui_show_the_optional_pet_specific_secti">सुरक्षा स्क्रीन पर पालतू जानवरों से जुड़ा वैकल्पिक सेक्शन दिखाएँ।</string>
+    <string name="ui_show_the_optional_pet_specific_secti">विवरण और सुरक्षा पर वैकल्पिक पालतू सावधानियाँ दिखाएँ।</string>
     <string name="ui_light">हल्का</string>
     <string name="ui_dark">गहरा</string>
     <string name="ui_history_risks">इतिहास के जोखिम</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">जानकारी के स्रोत</string>
     <string name="ui_safety_sources">सुरक्षा के स्रोत</string>
     <string name="ui_people">लोग</string>
-    <string name="ui_pets">पालतू जानवर</string>
     <string name="ui_other_animals">अन्य जानवर</string>
     <string name="ui_contact_a_poison_control_center_doct">तुरंत किसी विष नियंत्रण केंद्र, डॉक्टर या पशु चिकित्सक से संपर्क करें।</string>
     <string name="ui_catalog_plant_saved">सूची का पौधा सहेजा गया!</string>
@@ -268,4 +267,21 @@
         <item>बच्चों और जानवरों को दूर रखें</item>
         <item>खाने का संदेह होने पर विष नियंत्रण केंद्र या पशु चिकित्सक से संपर्क करें</item>
     </string-array>
+    <string name="pet_my_pets">मेरा पालतू जानवर</string>
+    <string name="pet_explanation">उपलब्ध सावधानियों को वैयक्तिकृत करने के लिए आपके पास मौजूद पालतू जानवरों का चयन करें।</string>
+    <string name="pet_dog">कुत्ता</string>
+    <string name="pet_cat">बिल्ली</string>
+    <string name="pet_rabbit">खरगोश</string>
+    <string name="pet_clear">स्पष्ट चयन</string>
+    <string name="pet_cautions">आपके पालतू जानवरों के लिए सावधानियां</string>
+    <string name="pet_warnings_off">पालतू चेतावनियाँ बंद हैं. प्रोफ़ाइल में पालतू चेतावनियाँ दिखाएँ सक्षम करें।</string>
+    <string name="pet_open_profile">प्रोफ़ाइल खोलें</string>
+    <string name="pet_none">कोई पालतू जानवर नहीं चुना गया.</string>
+    <string name="pet_configure">मेरे पालतू जानवर कॉन्फ़िगर करें</string>
+    <string name="pet_unavailable">%1$s के लिए सुरक्षा जानकारी उपलब्ध नहीं है।</string>
+    <string name="pet_ingestion">%1$s: खाने पर विषैला।</string>
+    <string name="pet_contact">%1$s: फर पर लगा पौधे का तेल लोगों के संपर्क में आ सकता है।</string>
+    <string name="pet_ingestion_precaution">पौधे को पहुंच से दूर रखें और इसे खाने से रोकें।</string>
+    <string name="pet_contact_precaution">फर पर लगे पौधे के तेल के संपर्क से बचें।</string>
+    <string name="pet_help">उपलब्ध सावधानियों को वैयक्तिकृत करने के लिए प्रोफ़ाइल में पालतू जानवर चुनें। पालतू चेतावनियाँ दिखाएँ उनकी दृश्यता को नियंत्रित करता है; जानकारी गुम होने का मतलब सुरक्षित नहीं है.</string>
 </resources>

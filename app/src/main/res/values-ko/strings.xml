@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">기록에 저장</string>
     <string name="ui_keep_future_confirmed_discoveries_in">앞으로 확인한 발견을 기록에 보관합니다. 이 설정을 꺼도 기존 기록은 지워지지 않습니다.</string>
     <string name="ui_show_pet_warnings">반려동물 경고 표시</string>
-    <string name="ui_show_the_optional_pet_specific_secti">안전 화면에 선택적 반려동물 섹션을 표시합니다.</string>
+    <string name="ui_show_the_optional_pet_specific_secti">세부정보 및 안전에 선택적 애완동물 주의사항을 표시합니다.</string>
     <string name="ui_light">밝게</string>
     <string name="ui_dark">어둡게</string>
     <string name="ui_history_risks">기록 위험</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">정보 출처</string>
     <string name="ui_safety_sources">안전 정보 출처</string>
     <string name="ui_people">사람</string>
-    <string name="ui_pets">반려동물</string>
     <string name="ui_other_animals">기타 동물</string>
     <string name="ui_contact_a_poison_control_center_doct">즉시 중독 관리 센터, 의사 또는 수의사에게 연락하세요.</string>
     <string name="ui_catalog_plant_saved">카탈로그 식물을 저장했습니다!</string>
@@ -265,4 +264,21 @@
         <item>어린이와 동물이 가까이 가지 않게 하세요</item>
         <item>섭취가 의심되면 중독 관리 센터나 수의사에게 연락하세요</item>
     </string-array>
+    <string name="pet_my_pets">내 애완동물</string>
+    <string name="pet_explanation">이용 가능한 주의 사항을 맞춤 설정해야 하는 애완동물을 선택하세요.</string>
+    <string name="pet_dog">개</string>
+    <string name="pet_cat">고양이</string>
+    <string name="pet_rabbit">토끼</string>
+    <string name="pet_clear">선택 취소</string>
+    <string name="pet_cautions">애완동물을 위한 주의사항</string>
+    <string name="pet_warnings_off">애완동물 경고가 꺼져 있습니다. 프로필에 애완동물 경고 표시를 활성화합니다.</string>
+    <string name="pet_open_profile">프로필 열기</string>
+    <string name="pet_none">선택한 애완동물이 없습니다.</string>
+    <string name="pet_configure">내 애완동물 구성</string>
+    <string name="pet_unavailable">%1$s에 대한 안전 정보가 없습니다.</string>
+    <string name="pet_ingestion">%1$s: 먹으면 독성이 있습니다.</string>
+    <string name="pet_contact">%1$s: 털에 묻은 식물의 기름이 사람에게 묻을 수 있습니다.</string>
+    <string name="pet_ingestion_precaution">식물을 손이 닿지 않는 곳에 보관하고 먹지 마십시오.</string>
+    <string name="pet_contact_precaution">털에 묻은 식물의 기름에 접촉하지 마세요.</string>
+    <string name="pet_help">프로필에서 반려동물을 선택하여 제공되는 주의 사항을 맞춤 표시하세요. 반려동물 경고 설정은 주의 사항의 표시 여부를 제어합니다. 정보가 없다는 것은 안전하다는 뜻이 아닙니다.</string>
 </resources>

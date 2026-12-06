@@ -63,3 +63,7 @@ Not covered: physical devices, TalkBack or other screen readers, a live app-to-p
 
 All translations were produced with machine assistance by the developer tooling and have **not** been reviewed by fluent speakers, translators, or domain (medical/veterinary/botanical) experts. Before any real-world use, each language—especially safety, precautions, the emergency guidance and the uncertainty statements—needs review by a fluent speaker, ideally with subject knowledge. The app states this in Profile > Language. The inclusion of a locale must not be represented as professional validation.
 
+
+## TASK-017 additions
+
+Pet-selection labels, unavailable-information messages, caution and precaution text, and Help are provided in the same ten languages. These additions are machine-assisted and have not been reviewed by fluent speakers or veterinary specialists. Source publication titles remain in their original language. Automated parity and placeholder checks cover the new resources.

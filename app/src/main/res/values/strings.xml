@@ -120,7 +120,7 @@
     <string name="ui_save_to_history">Save to history</string>
     <string name="ui_keep_future_confirmed_discoveries_in">Keep future confirmed discoveries in History. Turning this off does not clear existing History.</string>
     <string name="ui_show_pet_warnings">Show pet warnings</string>
-    <string name="ui_show_the_optional_pet_specific_secti">Show the optional pet-specific section on Safety screens.</string>
+    <string name="ui_show_the_optional_pet_specific_secti">Show optional pet cautions on Details and Safety.</string>
     <string name="ui_light">Light</string>
     <string name="ui_dark">Dark</string>
     <string name="ui_history_risks">History risks</string>
@@ -146,7 +146,6 @@
     <string name="ui_information_sources">Information sources</string>
     <string name="ui_safety_sources">Safety sources</string>
     <string name="ui_people">People</string>
-    <string name="ui_pets">Pets</string>
     <string name="ui_other_animals">Other animals</string>
     <string name="ui_contact_a_poison_control_center_doct">Contact a poison control center, doctor, or veterinarian right away.</string>
     <string name="ui_catalog_plant_saved">Catalog plant saved!</string>
@@ -279,4 +278,21 @@
         <item>Keep children and animals away</item>
         <item>Contact poison control or a veterinarian after suspected ingestion</item>
     </string-array>
+    <string name="pet_my_pets">My pets</string>
+    <string name="pet_explanation">Select the pets you have to personalize available cautions.</string>
+    <string name="pet_dog">Dog</string>
+    <string name="pet_cat">Cat</string>
+    <string name="pet_rabbit">Rabbit</string>
+    <string name="pet_clear">Clear selection</string>
+    <string name="pet_cautions">Cautions for your pets</string>
+    <string name="pet_warnings_off">Pet warnings are off. Enable Show pet warnings in Profile.</string>
+    <string name="pet_open_profile">Open Profile</string>
+    <string name="pet_none">No pets selected.</string>
+    <string name="pet_configure">Configure My pets</string>
+    <string name="pet_unavailable">Safety information unavailable for %1$s.</string>
+    <string name="pet_ingestion">%1$s: toxic if eaten.</string>
+    <string name="pet_contact">%1$s: plant oil on the coat can expose people.</string>
+    <string name="pet_ingestion_precaution">Keep the plant out of reach and prevent eating it.</string>
+    <string name="pet_contact_precaution">Avoid contact with plant oil on the coat.</string>
+    <string name="pet_help">Choose pets in Profile to personalize available cautions. Show pet warnings controls their visibility; missing information does not mean safe.</string>
 </resources>

@@ -38,6 +38,8 @@ internal class SettingsController(private val storage: SettingsStorage, private 
     fun set(setting: Setting, value: Boolean) = update { storage.set(setting, value) }
 
     fun setAppearance(value: Appearance) = update { storage.setAppearance(value) }
+    fun setPet(value: PetType, selected: Boolean) = update { storage.setPet(value, selected) }
+    fun clearPets() = update { storage.clearPets() }
 
     fun completeIntroduction() = update { storage.completeIntroduction() }
 

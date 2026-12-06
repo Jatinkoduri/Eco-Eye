@@ -26,6 +26,7 @@ internal fun HelpScreen(onBack: () -> Unit, onIntroduction: () -> Unit) {
             HelpSection(stringResource(R.string.ui_photograph_or_choose_a_plant), stringResource(R.string.ui_open_the_device_camera_or_choose_a_p))
             HelpSection(stringResource(R.string.ui_live_results_and_demo), stringResource(R.string.ui_live_identification_sends_your_photo))
             HelpSection(stringResource(R.string.ui_safety_and_sources), stringResource(R.string.ui_only_a_few_plants_have_curated_safet))
+            HelpSection(stringResource(R.string.pet_my_pets), stringResource(R.string.pet_help))
             HelpSection(stringResource(R.string.ui_saved_and_history), stringResource(R.string.ui_save_a_discovery_to_keep_it_and_its))
             HelpSection(stringResource(R.string.ui_search_and_settings), stringResource(R.string.ui_search_covers_the_bundled_plant_cata))
             HelpSection(stringResource(R.string.ui_offline_and_connection), stringResource(R.string.ui_retained_discoveries_and_their_local))

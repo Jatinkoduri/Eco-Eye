@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">Lưu vào lịch sử</string>
     <string name="ui_keep_future_confirmed_discoveries_in">Giữ các khám phá được xác nhận sau này trong Lịch sử. Tắt tùy chọn này không xóa lịch sử hiện có.</string>
     <string name="ui_show_pet_warnings">Hiển thị cảnh báo cho thú cưng</string>
-    <string name="ui_show_the_optional_pet_specific_secti">Hiển thị phần tùy chọn dành riêng cho thú cưng trên các màn hình An toàn.</string>
+    <string name="ui_show_the_optional_pet_specific_secti">Hiển thị các cảnh báo tùy chọn về thú cưng trên Chi tiết và An toàn.</string>
     <string name="ui_light">Sáng</string>
     <string name="ui_dark">Tối</string>
     <string name="ui_history_risks">Rủi ro lịch sử</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">Nguồn thông tin</string>
     <string name="ui_safety_sources">Nguồn thông tin an toàn</string>
     <string name="ui_people">Con người</string>
-    <string name="ui_pets">Thú cưng</string>
     <string name="ui_other_animals">Động vật khác</string>
     <string name="ui_contact_a_poison_control_center_doct">Hãy liên hệ ngay với trung tâm chống độc, bác sĩ hoặc bác sĩ thú y.</string>
     <string name="ui_catalog_plant_saved">Đã lưu thực vật trong danh mục!</string>
@@ -265,4 +264,21 @@
         <item>Để trẻ em và động vật tránh xa</item>
         <item>Liên hệ trung tâm chống độc hoặc bác sĩ thú y khi nghi ngờ đã ăn phải</item>
     </string-array>
+    <string name="pet_my_pets">Thú cưng của tôi</string>
+    <string name="pet_explanation">Chọn vật nuôi mà bạn có để cá nhân hóa các cảnh báo có sẵn.</string>
+    <string name="pet_dog">Chó</string>
+    <string name="pet_cat">Con mèo</string>
+    <string name="pet_rabbit">Con thỏ</string>
+    <string name="pet_clear">Xóa lựa chọn</string>
+    <string name="pet_cautions">Những lưu ý dành cho thú cưng của bạn</string>
+    <string name="pet_warnings_off">Cảnh báo thú cưng đã tắt. Bật Hiển thị cảnh báo thú cưng trong Hồ sơ.</string>
+    <string name="pet_open_profile">Mở hồ sơ</string>
+    <string name="pet_none">Không có vật nuôi nào được chọn.</string>
+    <string name="pet_configure">Định cấu hình Thú cưng của tôi</string>
+    <string name="pet_unavailable">Thông tin an toàn không có sẵn cho %1$s.</string>
+    <string name="pet_ingestion">%1$s: độc nếu ăn phải.</string>
+    <string name="pet_contact">%1$s: dầu của cây trên lông thú có thể tiếp xúc với người.</string>
+    <string name="pet_ingestion_precaution">Giữ cây xa tầm tay và tránh ăn nó.</string>
+    <string name="pet_contact_precaution">Tránh tiếp xúc với dầu của cây trên lông thú.</string>
+    <string name="pet_help">Chọn vật nuôi trong Hồ sơ để cá nhân hóa các cảnh báo có sẵn. Hiển thị cảnh báo thú cưng kiểm soát khả năng hiển thị của chúng; thiếu thông tin không có nghĩa là an toàn.</string>
 </resources>

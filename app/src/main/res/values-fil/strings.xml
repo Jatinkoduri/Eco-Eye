@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">I-save sa kasaysayan</string>
     <string name="ui_keep_future_confirmed_discoveries_in">Itabi sa Kasaysayan ang mga susunod na kinumpirmang natuklasan. Hindi nabubura ang kasalukuyang kasaysayan kapag in-off ito.</string>
     <string name="ui_show_pet_warnings">Ipakita ang mga babala para sa alagang hayop</string>
-    <string name="ui_show_the_optional_pet_specific_secti">Ipakita ang opsyonal na seksyon para sa alagang hayop sa mga screen ng Kaligtasan.</string>
+    <string name="ui_show_the_optional_pet_specific_secti">Ipakita ang mga opsyonal na pag-iingat ng alagang hayop sa Mga Detalye at Kaligtasan.</string>
     <string name="ui_light">Maliwanag</string>
     <string name="ui_dark">Madilim</string>
     <string name="ui_history_risks">Mga panganib sa kasaysayan</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">Mga sanggunian ng impormasyon</string>
     <string name="ui_safety_sources">Mga sanggunian sa kaligtasan</string>
     <string name="ui_people">Mga tao</string>
-    <string name="ui_pets">Mga alagang hayop</string>
     <string name="ui_other_animals">Ibang hayop</string>
     <string name="ui_contact_a_poison_control_center_doct">Makipag-ugnayan agad sa poison control center, doktor, o beterinaryo.</string>
     <string name="ui_catalog_plant_saved">Na-save ang halaman sa katalogo!</string>
@@ -268,4 +267,21 @@
         <item>Ilayo ang mga bata at hayop</item>
         <item>Makipag-ugnayan sa poison control o sa beterinaryo kapag pinaghihinalaang may nakakain nito</item>
     </string-array>
+    <string name="pet_my_pets">Aking mga alagang hayop</string>
+    <string name="pet_explanation">Piliin ang mga alagang hayop na mayroon ka upang i-personalize ang mga magagamit na pag-iingat.</string>
+    <string name="pet_dog">aso</string>
+    <string name="pet_cat">Pusa</string>
+    <string name="pet_rabbit">Kuneho</string>
+    <string name="pet_clear">I-clear ang pagpili</string>
+    <string name="pet_cautions">Mga pag-iingat para sa iyong mga alagang hayop</string>
+    <string name="pet_warnings_off">Naka-off ang mga babala ng alagang hayop. Paganahin ang Ipakita ang mga babala ng alagang hayop sa Profile.</string>
+    <string name="pet_open_profile">Buksan ang Profile</string>
+    <string name="pet_none">Walang napiling alagang hayop.</string>
+    <string name="pet_configure">I-configure ang Aking mga alagang hayop</string>
+    <string name="pet_unavailable">Hindi available ang impormasyon sa kaligtasan para sa %1$s.</string>
+    <string name="pet_ingestion">%1$s: nakakalason kung kinakain.</string>
+    <string name="pet_contact">%1$s: maaaring madikit sa tao ang langis ng halaman sa balahibo.</string>
+    <string name="pet_ingestion_precaution">Panatilihin ang halaman na hindi maabot at iwasang kainin ito.</string>
+    <string name="pet_contact_precaution">Iwasang madikit sa langis ng halaman sa balahibo.</string>
+    <string name="pet_help">Pumili ng mga alaga sa Profile upang iangkop ang mga magagamit na paalala. Kinokontrol ng setting ang pagpapakita ng mga babala; ang kawalan ng impormasyon ay hindi nangangahulugang ligtas.</string>
 </resources>

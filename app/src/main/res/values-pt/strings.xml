@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">Salvar no histórico</string>
     <string name="ui_keep_future_confirmed_discoveries_in">Mantém as futuras descobertas confirmadas em Histórico. Desativar esta opção não apaga o histórico existente.</string>
     <string name="ui_show_pet_warnings">Mostrar avisos para animais</string>
-    <string name="ui_show_the_optional_pet_specific_secti">Mostra a seção opcional sobre animais de estimação nas telas de segurança.</string>
+    <string name="ui_show_the_optional_pet_specific_secti">Mostre cuidados opcionais com animais de estimação em Detalhes e Segurança.</string>
     <string name="ui_light">Claro</string>
     <string name="ui_dark">Escuro</string>
     <string name="ui_history_risks">Riscos do histórico</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">Fontes de informação</string>
     <string name="ui_safety_sources">Fontes de segurança</string>
     <string name="ui_people">Pessoas</string>
-    <string name="ui_pets">Animais de estimação</string>
     <string name="ui_other_animals">Outros animais</string>
     <string name="ui_contact_a_poison_control_center_doct">Entre em contato imediatamente com um centro de controle de intoxicações, um médico ou um veterinário.</string>
     <string name="ui_catalog_plant_saved">Planta do catálogo salva!</string>
@@ -271,4 +270,21 @@
         <item>Mantenha crianças e animais afastados</item>
         <item>Entre em contato com um centro de controle de intoxicações ou um veterinário após suspeita de ingestão</item>
     </string-array>
+    <string name="pet_my_pets">Meus animais de estimação</string>
+    <string name="pet_explanation">Selecione os animais de estimação que você possui para personalizar os cuidados disponíveis.</string>
+    <string name="pet_dog">Cachorro</string>
+    <string name="pet_cat">Gato</string>
+    <string name="pet_rabbit">Coelho</string>
+    <string name="pet_clear">Limpar seleção</string>
+    <string name="pet_cautions">Cuidados com seus animais de estimação</string>
+    <string name="pet_warnings_off">Os avisos para animais de estimação estão desativados. Ative Mostrar avisos sobre animais de estimação no perfil.</string>
+    <string name="pet_open_profile">Abrir perfil</string>
+    <string name="pet_none">Nenhum animal de estimação selecionado.</string>
+    <string name="pet_configure">Configurar meus animais de estimação</string>
+    <string name="pet_unavailable">Informações de segurança indisponíveis para %1$s.</string>
+    <string name="pet_ingestion">%1$s: tóxico se ingerido.</string>
+    <string name="pet_contact">%1$s: o óleo da planta na pelagem pode entrar em contato com pessoas.</string>
+    <string name="pet_ingestion_precaution">Mantenha a planta fora do alcance e evite comê-la.</string>
+    <string name="pet_contact_precaution">Evite o contato com o óleo da planta na pelagem.</string>
+    <string name="pet_help">Escolha animais de estimação no Perfil para personalizar os cuidados disponíveis. Mostrar avisos sobre animais de estimação controla sua visibilidade; informações faltantes não significam segurança.</string>
 </resources>

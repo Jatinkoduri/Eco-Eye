@@ -26,6 +26,15 @@ class SettingsControllerTest {
             if (failWrite) throw IOException("write")
             return data.value.copy(appearance = value).also { data.value = it }
         }
+        override suspend fun setPet(value: PetType, selected: Boolean): AppSettings {
+            if (failWrite) throw IOException("write")
+            val pets = data.value.selectedPets
+            return data.value.copy(selectedPets = if (selected) pets + value else pets - value).also { data.value = it }
+        }
+        override suspend fun clearPets(): AppSettings {
+            if (failWrite) throw IOException("write")
+            return data.value.copy(selectedPets = emptySet()).also { data.value = it }
+        }
         override suspend fun set(setting: Setting, value: Boolean): AppSettings {
             if (failWrite) throw IOException("write")
             val next = when (setting) {
@@ -36,6 +45,20 @@ class SettingsControllerTest {
             data.value = next
             return next
         }
+    }
+    @Test fun petSelectionsAreIndependentOfWarningVisibility() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val controller = SettingsController(FakeStorage(), scope)
+            controller.setPet(PetType.DOG, true)
+            controller.setPet(PetType.RABBIT, true)
+            controller.set(Setting.PETS, false)
+            assertEquals(setOf(PetType.DOG, PetType.RABBIT), (controller.state.value as SettingsState.Ready).settings.selectedPets)
+            controller.setPet(PetType.DOG, false)
+            assertEquals(setOf(PetType.RABBIT), (controller.state.value as SettingsState.Ready).settings.selectedPets)
+            controller.clearPets()
+            assertTrue((controller.state.value as SettingsState.Ready).settings.selectedPets.isEmpty())
+        } finally { scope.cancel() }
     }
     @Test fun appearanceDefaultsToSystemAndRetainsValueOnFailedWrite() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

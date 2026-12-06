@@ -355,6 +355,7 @@ internal fun EcoEyeApp() {
                     historyRisks = history.count { it.plant().risk == Risk.HAZARDOUS || it.plant().risk == Risk.TOXIC },
                     settings = settingsState, onSetting = settingsViewModel.controller::set,
                     onAppearance = settingsViewModel.controller::setAppearance,
+                    onPet = settingsViewModel.controller::setPet, onClearPets = settingsViewModel.controller::clearPets,
                     onRetry = settingsViewModel.controller::retry, onHelp = { go("help") }
                 )
             }
@@ -494,6 +495,7 @@ internal fun EcoEyeApp() {
                     photoUri = photo?.let { Uri.fromFile(it) },
                     discovery = stored ?: item,
                     isSaved = records.firstOrNull { it.id == selectedDiscovery?.id }?.saved ?: (selectedDiscovery?.saved == true),
+                    settings = settingsState, onConfigurePets = { go("profile") },
                     onBack = { nav.popBackStack() },
                     onSafety = { go("safety") },
                     onSave = { toggleSave(selectedPlant) }
@@ -502,7 +504,7 @@ internal fun EcoEyeApp() {
             composable("safety") {
                 SafetyScreen(
                     basePlant = selectedPlant,
-                    petWarnings = activeSettings?.pets ?: true,
+                    settings = settingsState, onConfigurePets = { go("profile") },
                     onBack = { nav.popBackStack() },
                     onNext = { go("funfact") }
                 )

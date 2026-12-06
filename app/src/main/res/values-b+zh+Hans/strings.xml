@@ -117,7 +117,7 @@
     <string name="ui_save_to_history">保存到历史记录</string>
     <string name="ui_keep_future_confirmed_discoveries_in">将今后确认的发现保留在“历史”中。关闭此设置不会清除现有历史记录。</string>
     <string name="ui_show_pet_warnings">显示宠物警告</string>
-    <string name="ui_show_the_optional_pet_specific_secti">在安全页面上显示可选的宠物专项部分。</string>
+    <string name="ui_show_the_optional_pet_specific_secti">在细节和安全方面显示可选的宠物注意事项。</string>
     <string name="ui_light">浅色</string>
     <string name="ui_dark">深色</string>
     <string name="ui_history_risks">历史风险</string>
@@ -143,7 +143,6 @@
     <string name="ui_information_sources">信息来源</string>
     <string name="ui_safety_sources">安全资料来源</string>
     <string name="ui_people">人</string>
-    <string name="ui_pets">宠物</string>
     <string name="ui_other_animals">其他动物</string>
     <string name="ui_contact_a_poison_control_center_doct">请立即联系中毒控制中心、医生或兽医。</string>
     <string name="ui_catalog_plant_saved">目录植物已保存！</string>
@@ -265,4 +264,21 @@
         <item>让儿童和动物远离</item>
         <item>如怀疑误食，请联系中毒控制中心或兽医</item>
     </string-array>
+    <string name="pet_my_pets">我的宠物</string>
+    <string name="pet_explanation">选择您拥有的宠物来个性化可用的注意事项。</string>
+    <string name="pet_dog">狗</string>
+    <string name="pet_cat">猫</string>
+    <string name="pet_rabbit">兔子</string>
+    <string name="pet_clear">清除选择</string>
+    <string name="pet_cautions">宠物注意事项</string>
+    <string name="pet_warnings_off">宠物警告已关闭。启用在个人资料中显示宠物警告。</string>
+    <string name="pet_open_profile">公开资料</string>
+    <string name="pet_none">没有选择宠物。</string>
+    <string name="pet_configure">配置我的宠物</string>
+    <string name="pet_unavailable">%1$s 的安全信息不可用。</string>
+    <string name="pet_ingestion">%1$s：食用有毒。</string>
+    <string name="pet_contact">%1$s：宠物毛上的植物油可能使人接触到这种油。</string>
+    <string name="pet_ingestion_precaution">将植物放在够不到的地方并防止误食。</string>
+    <string name="pet_contact_precaution">避免接触宠物毛上的植物油。</string>
+    <string name="pet_help">在个人资料中选择宠物以个性化可用的注意事项。显示宠物警告控制其可见度；缺少信息并不意味着安全。</string>
 </resources>
