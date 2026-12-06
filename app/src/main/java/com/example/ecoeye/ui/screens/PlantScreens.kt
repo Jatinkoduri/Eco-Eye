@@ -2,6 +2,10 @@ package com.example.ecoeye.ui.screens
 
 import android.net.Uri
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,6 +18,10 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.lerp
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.ecoeye.R
@@ -51,7 +59,9 @@ internal fun DetailsScreen(
 ) {
     val plant = basePlant.localized()
     val shown = rememberPhoto(photoUri)
-    var selectedTab by rememberSaveable(basePlant.scientific) { mutableIntStateOf(0) }
+    val pagerState = rememberPagerState(pageCount = { 3 })
+    val scope = rememberCoroutineScope()
+    val compact = compactScreen()
     val baseUrl = LocalContext.current.getString(R.string.backend_base_url)
     var info by remember(basePlant.scientific, baseUrl) { mutableStateOf<PlantInfoState>(PlantInfoState.Unavailable) }
     LaunchedEffect(basePlant.scientific, baseUrl) {
@@ -60,23 +70,11 @@ internal fun DetailsScreen(
             info = loadPlantInfo(baseUrl, basePlant.scientific)
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+      val headerMaxHeight = maxHeight * if (compact) 0.10f else 0.34f
+      Column(Modifier.fillMaxSize()) {
         TopBar("", onBack)
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (shown != null) {
-                Text(stringResource(R.string.ui_your_submitted_photo), fontWeight = FontWeight.Bold, color = UiInk)
-                Image(shown.asImageBitmap(), null, modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
-            } else if (photoUri != null) {
-                Text(stringResource(R.string.ui_submitted_photo_unavailable_or_loadi), color = UiMuted)
-            } else plant.referencePhoto?.let { photo ->
-                Text(stringResource(R.string.ui_reference_photo), fontWeight = FontWeight.Bold, color = UiInk)
-                Text(stringResource(R.string.ui_for_comparison_only_this_does_not_co), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                Image(painterResource(photo.drawableId), stringResource(R.string.reference_photo_description, isolate(plant.scientific)), modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Fit)
-                Text(stringResource(R.string.reference_photo_credit, isolate(photo.author), isolate(photo.license)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                val uriHandler = LocalUriHandler.current
-                TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) { Text(stringResource(R.string.ui_photo_source_and_attribution)) }
-                TextButton(onClick = { uriHandler.openUri(photo.licenseUrl) }) { Text(stringResource(R.string.ui_view_photo_license)) }
-            }
+        Column(Modifier.fillMaxWidth().heightIn(max = headerMaxHeight).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (plant.isDemo) Text(stringResource(R.string.ui_demo_result), color = UiMuted, fontWeight = FontWeight.Bold)
             Text(plant.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiForest)
             if (!plant.name.equals(plant.scientific, ignoreCase = true)) Text(plant.scientific, color = UiMuted, fontStyle = FontStyle.Italic)
@@ -85,8 +83,26 @@ internal fun DetailsScreen(
                 Text(stringResource(R.string.details_recorded, formatDateTime(it.identifiedAt)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
                 it.score?.let { score -> Text(stringResource(R.string.details_provider_estimate, formatPercent(score, 0)), color = UiMuted, style = MaterialTheme.typography.bodySmall) }
             }
-            Card(colors = CardDefaults.cardColors(containerColor = plant.risk.uiBg), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable { selectedTab = 1 }) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (shown != null) {
+                Text(stringResource(R.string.ui_your_submitted_photo), fontWeight = FontWeight.Bold, color = UiInk)
+                Image(shown.asImageBitmap(), null, modifier = Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
+            } else if (photoUri != null) {
+                Text(stringResource(R.string.ui_submitted_photo_unavailable_or_loadi), color = UiMuted)
+            } else plant.referencePhoto?.let { photo ->
+                Text(stringResource(R.string.ui_reference_photo), fontWeight = FontWeight.Bold, color = UiInk)
+                Text(stringResource(R.string.ui_for_comparison_only_this_does_not_co), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                Image(painterResource(photo.drawableId), stringResource(R.string.reference_photo_description, isolate(plant.scientific)), modifier = Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Fit)
+            }
+            if (shown == null && photoUri == null) plant.referencePhoto?.let { photo ->
+                Text(stringResource(R.string.reference_photo_credit, isolate(photo.author), isolate(photo.license)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                val uriHandler = LocalUriHandler.current
+                TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) { Text(stringResource(R.string.ui_photo_source_and_attribution)) }
+                TextButton(onClick = { uriHandler.openUri(photo.licenseUrl) }) { Text(stringResource(R.string.ui_view_photo_license)) }
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = plant.risk.uiBg), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable { scope.launch { pagerState.animateScrollToPage(1) } }) {
+                Row(Modifier.padding(if (compact) 8.dp else 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(plant.risk.icon, fontSize = 22.sp)
                     Spacer(Modifier.width(10.dp))
                     Column {
@@ -95,12 +111,12 @@ internal fun DetailsScreen(
                     }
                 }
             }
-            ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 0.dp) {
-                listOf(R.string.details_tab_info, R.string.details_tab_safety, R.string.details_tab_fact).forEachIndexed { index, label ->
-                    Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(stringResource(label)) })
-                }
-            }
-            when (selectedTab) {
+            DetailsTabs(pagerState)
+        }
+        HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
+            val scroll = rememberSaveable(page, saver = ScrollState.Saver) { ScrollState(0) }
+            Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+              when (page) {
                 0 -> {
                     val provided = info as? PlantInfoState.Found
                     DetailRow(stringResource(R.string.ui_family), if (plant.family == stringResource(R.string.plant_family_unavailable)) provided?.family ?: plant.family else plant.family)
@@ -145,10 +161,43 @@ internal fun DetailsScreen(
                     Text(plant.funFact, color = UiInk)
                     SourceLinks(stringResource(R.string.ui_information_sources), plant.detailSources)
                 }
+              }
             }
-            PrimaryButton(if (isSaved) stringResource(R.string.ui_saved_tap_to_remove) else stringResource(R.string.ui_save_discovery), onClick = onSave)
-            Spacer(Modifier.height(20.dp))
         }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+            PrimaryButton(if (isSaved) stringResource(R.string.ui_saved_tap_to_remove) else stringResource(R.string.ui_save_discovery), onClick = onSave)
+        }
+      }
+    }
+}
+
+@Composable
+private fun DetailsTabs(pager: PagerState) {
+    val labels = listOf(stringResource(R.string.details_tab_info), stringResource(R.string.details_tab_safety), stringResource(R.string.details_tab_fact))
+    val scope = rememberCoroutineScope()
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.labelLarge
+    val widest = labels.maxOf { measurer.measure(it, style = style).size.width }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val minWidth = with(density) { widest.toDp() } + 32.dp
+        val scrollable = maxOf(minWidth, 90.dp) * labels.size > maxWidth
+        val tabs: @Composable () -> Unit = {
+            labels.forEachIndexed { index, label ->
+                Tab(selected = pager.currentPage == index, onClick = { scope.launch { pager.animateScrollToPage(index) } }, text = { Text(label, maxLines = 1, softWrap = false) })
+            }
+        }
+        val indicator: @Composable (List<TabPosition>) -> Unit = { positions ->
+            val current = pager.currentPage.coerceIn(positions.indices)
+            val offset = pager.currentPageOffsetFraction
+            val adjacent = (current + if (offset >= 0) 1 else -1).coerceIn(positions.indices)
+            val fraction = kotlin.math.abs(offset).coerceIn(0f, 1f)
+            val left = lerp(positions[current].left, positions[adjacent].left, fraction)
+            val width = lerp(positions[current].width, positions[adjacent].width, fraction)
+            Box(Modifier.fillMaxWidth().wrapContentSize(Alignment.BottomStart).offset(x = left).width(width).height(3.dp).background(UiForest))
+        }
+        if (scrollable) ScrollableTabRow(selectedTabIndex = pager.currentPage, edgePadding = 0.dp, indicator = indicator, tabs = tabs)
+        else TabRow(selectedTabIndex = pager.currentPage, indicator = indicator, tabs = tabs)
     }
 }
 
