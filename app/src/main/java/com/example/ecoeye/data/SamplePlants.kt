@@ -87,5 +87,18 @@ internal val plants = listOf(
         ),
         referencePhoto = ReferencePhoto(R.drawable.lily_valley, "Tobias Schönberg",
             "https://commons.wikimedia.org/wiki/File:Convallaria_majalis_195895356.jpg", "CC0 1.0", CC0)
+    ),
+    Plant(
+        name = "Climbing Nightshade", scientific = "Solanum dulcamara", family = "Solanaceae",
+        habitat = "Wetlands and disturbed areas, often climbing over other vegetation.",
+        description = "A perennial vine or scrambling shrub with purple flowers and red berries.",
+        identifyingFeatures = "Purple flowers have five petals and yellow stamens; ripe berries are red.",
+        safety = "All parts are toxic to humans; contact may irritate skin.", risk = Risk.TOXIC,
+        pets = "Species-specific pet safety information is unavailable.",
+        people = "All parts are toxic if eaten; contact may irritate skin.",
+        precautions = listOf("Do not eat any part of the plant", "Avoid contact and wear protective gloves", "Keep children away"),
+        funFact = "Its flowers attract bumblebees.", emoji = "🌿",
+        detailSources = listOf(ContentSource("NC State Extension: bittersweet nightshade", "https://plants.ces.ncsu.edu/plants/solanum-dulcamara/", "2026-12-06")),
+        safetySources = listOf(ContentSource("NC State Extension: bittersweet nightshade", "https://plants.ces.ncsu.edu/plants/solanum-dulcamara/", "2026-12-06"))
     )
 )

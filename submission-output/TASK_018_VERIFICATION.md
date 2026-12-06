@@ -1,0 +1,9 @@
+# TASK-018 verification
+
+2026-12-06. Verification used JDK 17 and an isolated `com.example.ecoeye.task018` app and test package. The existing Eco-Eye installation and its data were not overwritten, cleared, or uninstalled.
+
+- Android `assembleDebug`, `lintDebug`, `testDebugUnitTest`, and `assembleDebugAndroidTest` passed. Lint: 0 errors, 13 warnings, matching TASK-017. The JVM suite ran 27 tests. Seven instrumented tests ran via direct `adb -s emulator-5554 shell am instrument`, including matching, missing and quota responses from a local HTTP fixture.
+- Backend: 16 pytest tests passed, including exact-species data, wrong species, subspecies rejection, missing results, details revalidation, and quota. The live Perenual query returned one exact *Solanum dulcamara* list result, but its details request returned HTTP 429, so the key/plan did not yield usable details in this test. No upstream response or key was logged.
+- Emulator: checked Virginia Creeper Info, banner to Safety, direct Fun Fact, save and reopening from Saved; checked climbing nightshade Info, Safety and Fun Fact. Checked nightshade in Arabic RTL dark theme at 200% text and restored emulator settings. Tests used bundled data and fixtures; no live identification was used.
+- Not checked: pixel-level match against the referenced screenshots (not supplied in the available attachments), all locales visually, TalkBack, actual Perenual success on device, or submitted-photo save/reopen in this task. Provider miss and wrong-species behavior were exercised with backend and Android fixtures, not through the full identification UI. Translations and safety content require fluent-speaker and veterinary review.
+- An initial untargeted adb install placed the isolated app and test package on the connected physical device before the emulator appeared; no physical-device test ran. The packages remain installed; no existing app was overwritten or removed.

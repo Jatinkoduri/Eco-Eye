@@ -7,7 +7,8 @@ private val identities = listOf(
     SpeciesIdentity("Parthenocissus quinquefolia", setOf("3039194"), setOf("parthenocissus quinquefolia")),
     SpeciesIdentity("Toxicodendron radicans", setOf("3190628", "6427274"), setOf("toxicodendron radicans", "rhus radicans")),
     SpeciesIdentity("Acer negundo", setOf("3189866", "6359242"), setOf("acer negundo", "negundo aceroides")),
-    SpeciesIdentity("Convallaria majalis", setOf("7459480"), setOf("convallaria majalis"))
+    SpeciesIdentity("Convallaria majalis", setOf("7459480"), setOf("convallaria majalis")),
+    SpeciesIdentity("Solanum dulcamara", setOf("2932737"), setOf("solanum dulcamara"))
 )
 
 private data class SpeciesIdentity(val canonical: String, val gbifIds: Set<String>, val names: Set<String>)

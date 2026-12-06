@@ -67,3 +67,7 @@ All translations were produced with machine assistance by the developer tooling 
 ## TASK-017 additions
 
 Pet-selection labels, unavailable-information messages, caution and precaution text, and Help are provided in the same ten languages. These additions are machine-assisted and have not been reviewed by fluent speakers or veterinary specialists. Source publication titles remain in their original language. Automated parity and placeholder checks cover the new resources.
+
+## TASK-018 additions
+
+Plant Details tabs, enrichment status messages, and curated climbing-nightshade text are available in all ten locales. New translations are machine-assisted and have not been reviewed by fluent speakers or veterinary experts. Perenual data is displayed in English and labeled; scientific names remain untranslated.

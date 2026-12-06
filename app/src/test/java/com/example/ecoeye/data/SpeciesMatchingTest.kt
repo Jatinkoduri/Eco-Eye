@@ -10,6 +10,7 @@ class SpeciesMatchingTest {
         assertEquals("Toxicodendron radicans", matchCuratedSpecies("3190628", "  TOXICODENDRON  RADICANS "))
         assertEquals("Acer negundo", matchCuratedSpecies("3189866", "Acer negundo"))
         assertEquals("Convallaria majalis", matchCuratedSpecies("7459480", "Convallaria majalis"))
+        assertEquals("Solanum dulcamara", matchCuratedSpecies("2932737", "Solanum dulcamara"))
     }
 
     @Test fun explicitSynonymsMatchOnlyTheirSpecies() {
@@ -29,6 +30,8 @@ class SpeciesMatchingTest {
     @Test fun unrelatedAmbiguousAndConflictingSpeciesNeverMatch() {
         assertNull(matchCuratedSpecies(null, "Virginia Creeper"))
         assertNull(matchCuratedSpecies(null, "Convallaria pseudomajalis"))
+        assertNull(matchCuratedSpecies(null, "Solanum nigrum"))
+        assertNull(matchCuratedSpecies("2932737", "Solanum nigrum"))
         assertNull(matchCuratedSpecies(null, "Toxicodendron pubescens"))
         assertNull(matchCuratedSpecies("99999999", "Acer negundo"))
         assertNull(matchCuratedSpecies("3189866", "Toxicodendron radicans"))

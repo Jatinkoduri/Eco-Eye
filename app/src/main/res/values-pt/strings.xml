@@ -287,4 +287,27 @@
     <string name="pet_ingestion_precaution">Mantenha a planta fora do alcance e evite comê-la.</string>
     <string name="pet_contact_precaution">Evite o contato com o óleo da planta na pelagem.</string>
     <string name="pet_help">Escolha animais de estimação no Perfil para personalizar os cuidados disponíveis. Mostrar avisos sobre animais de estimação controla sua visibilidade; informações faltantes não significam segurança.</string>
+    <string name="plant_nightshade_name">Dulcamara</string>
+    <string name="plant_nightshade_habitat">Zonas húmidas e áreas perturbadas, muitas vezes trepando por cima de outra vegetação.</string>
+    <string name="plant_nightshade_description">Uma videira perene ou arbusto trepador com flores roxas e frutos vermelhos.</string>
+    <string name="plant_nightshade_features">As flores roxas têm cinco pétalas e estames amarelos; os frutos maduros são vermelhos.</string>
+    <string name="plant_nightshade_safety">Todas as partes são tóxicas para os humanos; o contato pode irritar a pele.</string>
+    <string name="plant_nightshade_pets">Informações específicas sobre segurança para animais de estimação não estão disponíveis.</string>
+    <string name="plant_nightshade_people">Todas as partes são tóxicas se ingeridas; o contato pode irritar a pele.</string>
+    <string name="plant_nightshade_fun_fact">Suas flores atraem abelhas.</string>
+    <string name="details_tab_info">Informações</string>
+    <string name="details_tab_safety">Segurança</string>
+    <string name="details_tab_fact">Curiosidade</string>
+    <string name="provider_loading">Carregando informações da planta&#8230;</string>
+    <string name="provider_unavailable">As informações da planta não estão disponíveis.</string>
+    <string name="provider_quota">A cota de informações da planta está esgotada. Tente novamente mais tarde.</string>
+    <string name="provider_english">As informações sobre plantas da Perenual estão em inglês.</string>
+    <string name="provider_source">Ver fonte perene</string>
+    <string name="provider_type">Tipo de planta</string>
+    <string name="provider_cycle">Vida útil</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>Não coma nenhuma parte da planta</item>
+        <item>Evite contato e use luvas de proteção</item>
+        <item>Mantenha as crianças afastadas</item>
+    </string-array>
 </resources>

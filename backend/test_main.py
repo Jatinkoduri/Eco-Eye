@@ -88,3 +88,60 @@ def test_unconfigured_service(monkeypatch):
             return await client.post("/identify", files={"image": ("test.jpg", picture(), "image/jpeg")})
     response = asyncio.run(run())
     assert response.status_code == 503 and "not configured" in response.json()["error"]
+
+
+def info_request(monkeypatch, handler, scientific="Solanum dulcamara"):
+    import asyncio
+    monkeypatch.setenv("PERENUAL_API_KEY", "fixture-secret")
+    monkeypatch.setattr(main.app.state, "perenual_transport", httpx.MockTransport(handler), raising=False)
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app, client=("127.0.0.1", 1234)), base_url="http://test") as client:
+            return await client.get("/plant-info", params={"scientific_name": scientific})
+    return asyncio.run(run())
+
+
+def test_plant_info_exact_species_and_safe_fields(monkeypatch):
+    def upstream(req):
+        assert req.url.params["key"] == "fixture-secret"
+        plant = {"id": 123, "scientific_name": ["Solanum dulcamara"]}
+        return httpx.Response(200, json={"data": [plant]} if req.url.path.endswith("species-list") else {
+            **plant, "description": "A vine", "family": "Solanaceae", "poisonous_to_humans": 0,
+            "default_image": {"original_url": "https://example.com/image.jpg"}})
+    response = info_request(monkeypatch, upstream)
+    assert response.status_code == 200
+    plant = response.json()["plant"]
+    assert plant["description"] == "A vine" and plant["family"] == "Solanaceae"
+    assert "poisonous_to_humans" not in plant and "default_image" not in plant
+    assert "fixture-secret" not in response.text
+
+
+def test_plant_info_rejects_wrong_species_and_subspecies(monkeypatch):
+    for record in ({"id": 1, "scientific_name": ["Solanum nigrum"]},
+                   {"id": 1, "scientific_name": ["Solanum dulcamara"], "subspecies": "other"}):
+        response = info_request(monkeypatch, lambda _: httpx.Response(200, json={"data": [record]}))
+        assert response.json() == {"plant": None}
+
+
+def test_plant_info_revalidates_details_and_handles_quota(monkeypatch):
+    def mismatch(req):
+        if req.url.path.endswith("species-list"):
+            return httpx.Response(200, json={"data": [{"id": 1, "scientific_name": ["Solanum dulcamara"]}]})
+        return httpx.Response(200, json={"id": 1, "scientific_name": ["Solanum nigrum"]})
+    assert info_request(monkeypatch, mismatch).json() == {"plant": None}
+    response = info_request(monkeypatch, lambda _: httpx.Response(429, text="fixture-secret"))
+    assert response.status_code == 429 and "fixture-secret" not in response.text
+
+
+def test_plant_info_missing_record_and_detail_quota(monkeypatch):
+    assert info_request(monkeypatch, lambda _: httpx.Response(200, json={"data": []})).json() == {"plant": None}
+    def details_quota(req):
+        if req.url.path.endswith("species-list"):
+            return httpx.Response(200, json={"data": [{"id": 1, "scientific_name": ["Solanum dulcamara"]}]})
+        return httpx.Response(429, text="fixture-secret")
+    response = info_request(monkeypatch, details_quota)
+    assert response.status_code == 429 and "fixture-secret" not in response.text
+
+
+def test_plant_info_rejects_non_species_query(monkeypatch):
+    response = info_request(monkeypatch, lambda _: pytest.fail("upstream called"), "Solanum dulcamara subsp. test")
+    assert response.status_code == 400

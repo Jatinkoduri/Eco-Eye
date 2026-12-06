@@ -296,4 +296,27 @@
     <string name="pet_ingestion_precaution">إبقاء النبات بعيدًا عن متناول اليد ومنع تناوله.</string>
     <string name="pet_contact_precaution">تجنب ملامسة زيت النبات الموجود على فراء الحيوان.</string>
     <string name="pet_help">اختر الحيوانات الأليفة في الملف الشخصي لتخصيص التحذيرات المتاحة. إظهار تحذيرات الحيوانات الأليفة يتحكم في رؤيتها؛ المعلومات المفقودة لا تعني الأمان.</string>
+    <string name="plant_nightshade_name">نايتشيد المتسلق</string>
+    <string name="plant_nightshade_habitat">الأراضي الرطبة والمناطق المضطربة، وغالبًا ما تتسلق فوق النباتات الأخرى.</string>
+    <string name="plant_nightshade_description">كرمة معمرة أو شجيرة متسلقة ذات أزهار أرجوانية وتوت أحمر.</string>
+    <string name="plant_nightshade_features">الزهور الأرجوانية لها خمس بتلات وأسدية صفراء. التوت الناضج أحمر.</string>
+    <string name="plant_nightshade_safety">جميع الأجزاء سامة للإنسان. الاتصال قد يهيج الجلد.</string>
+    <string name="plant_nightshade_pets">معلومات سلامة الحيوانات الأليفة الخاصة بالأنواع غير متوفرة.</string>
+    <string name="plant_nightshade_people">جميع الأجزاء سامة إذا تم تناولها. الاتصال قد يهيج الجلد.</string>
+    <string name="plant_nightshade_fun_fact">أزهارها تجذب النحل الطنان.</string>
+    <string name="details_tab_info">معلومات</string>
+    <string name="details_tab_safety">أمان</string>
+    <string name="details_tab_fact">حقيقة ممتعة</string>
+    <string name="provider_loading">جارٍ تحميل معلومات المصنع&#8230;</string>
+    <string name="provider_unavailable">معلومات النبات غير متوفرة.</string>
+    <string name="provider_quota">تم استنفاد حصة المعلومات النباتية. حاول مرة أخرى لاحقًا.</string>
+    <string name="provider_english">معلومات النبات من Perenual باللغة الإنجليزية.</string>
+    <string name="provider_source">عرض المصدر الدائم</string>
+    <string name="provider_type">نوع النبات</string>
+    <string name="provider_cycle">دورة الحياة</string>
+    <string-array name="plant_nightshade_precautions">
+        <item>لا تأكل أي جزء من النبات</item>
+        <item>تجنب الاتصال وارتداء القفازات الواقية</item>
+        <item>إبقاء الأطفال بعيدا</item>
+    </string-array>
 </resources>

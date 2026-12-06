@@ -41,6 +41,13 @@ internal val curatedText: Map<String, CuratedText> = mapOf(
         R.string.plant_box_elder_people, R.string.plant_box_elder_other_animals,
         R.array.plant_box_elder_precautions, R.string.plant_box_elder_fun_fact
     ),
+    "Solanum dulcamara" to CuratedText(
+        R.string.plant_nightshade_name, R.string.plant_nightshade_habitat,
+        R.string.plant_nightshade_description, R.string.plant_nightshade_features,
+        R.string.plant_nightshade_safety, R.string.plant_nightshade_pets,
+        R.string.plant_nightshade_people, null,
+        R.array.plant_nightshade_precautions, R.string.plant_nightshade_fun_fact
+    ),
     "Convallaria majalis" to CuratedText(
         R.string.plant_lily_of_the_valley_name, R.string.plant_lily_of_the_valley_habitat,
         R.string.plant_lily_of_the_valley_description, R.string.plant_lily_of_the_valley_features,
