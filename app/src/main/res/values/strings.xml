@@ -1,0 +1,298 @@
+<resources>
+    <string name="language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="appearance_system">System default</string>
+    <string name="language_incomplete">Translations are machine-assisted and awaiting fluent review. Plant names from the identification service and linked sources may appear in English.</string>
+    <string name="close">Close</string>
+    <string name="intro_progress">Introduction %1$d of %2$d</string>
+    <string name="intro_photo_title">Choose a photo</string>
+    <string name="intro_photo_body">Capture a photo or choose one from your gallery, then review it before continuing.</string>
+    <string name="intro_safety_title">Review matches and safety</string>
+    <string name="intro_safety_body">Review possible matches and check the available safety information. Identification is unverified, and safety information may be unavailable.</string>
+    <string name="intro_save_title">Save your discoveries</string>
+    <string name="intro_save_body">Save a discovery and revisit it and its photo later.</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="skip">Skip</string>
+    <string name="get_started">Get started</string>
+    <string name="view_intro">View introduction</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_history">History</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_profile">Profile</string>
+    <string name="risk_unknown">Safety information unavailable.</string>
+    <string name="risk_caution">Caution</string>
+    <string name="risk_hazardous">Hazardous</string>
+    <string name="risk_toxic">Toxic</string>
+    <string name="filter_all">All</string>
+    <string name="filter_caution">Caution</string>
+    <string name="filter_hazardous">Hazardous</string>
+    <string name="ui_search_the_bundled_plant_catalog">Search the bundled plant catalog</string>
+    <string name="ui_search_plants_by_name">Search plants by name</string>
+    <string name="ui_reset_search">Reset search</string>
+    <string name="ui_safety_alert">Safety alert</string>
+    <string name="ui_bundled_plants">Bundled plants</string>
+    <string name="ui_the_bundled_plant_catalog_is_empty">The bundled plant catalog is empty.</string>
+    <string name="ui_no_catalog_plants_match_your_search">No catalog plants match your search and filters.</string>
+    <string name="ui_clear_history">Clear history?</string>
+    <string name="ui_cancel">Cancel</string>
+    <string name="ui_clear_history_496121">Clear history</string>
+    <string name="ui_could_not_load_discoveries">Could not load discoveries.</string>
+    <string name="ui_retry">Retry</string>
+    <string name="ui_identify_a_plant_to_get_started">Identify a plant to get started.</string>
+    <string name="ui_explore_plants">Explore plants</string>
+    <string name="ui_camera">Camera</string>
+    <string name="ui_open_your_device_camera_to_photograp">Open your device camera to photograph a plant.</string>
+    <string name="ui_you_ll_be_able_to_review_your_photo">You\'ll be able to review your photo before continuing.</string>
+    <string name="ui_open_device_camera">Open device camera</string>
+    <string name="ui_choose_from_gallery">Choose from gallery</string>
+    <string name="ui_review_photo">Review photo</string>
+    <string name="ui_loading_photo_if_it_cannot_be_displa">Loading photo. If it cannot be displayed, choose another.</string>
+    <string name="ui_identify_with_pl_ntnet">Identify with Pl@ntNet</string>
+    <string name="ui_try_demo_results">Try demo results</string>
+    <string name="ui_choose_a_photo_from_your_device_to_r">Choose a photo from your device to review before continuing.</string>
+    <string name="ui_identifying_your_photo_with_pl_ntnet">Identifying your photo with Pl@ntNet…</string>
+    <string name="ui_the_previous_request_was_interrupted">The previous request was interrupted. Retry to continue.</string>
+    <string name="ui_no_plant_matches_found_try_another_p">No plant matches found. Try another photo.</string>
+    <string name="ui_identification_powered_by_pl_ntnet">Identification powered by Pl@ntNet</string>
+    <string name="ui_choose_another_photo">Choose another photo</string>
+    <string name="ui_settings_are_unavailable_retry_befor">Settings are unavailable. Retry before confirming.</string>
+    <string name="ui_retry_settings">Retry settings</string>
+    <string name="ui_loading_settings">Loading settings…</string>
+    <string name="ui_confirm_match">Confirm match</string>
+    <string name="ui_help_support">Help &amp; support</string>
+    <string name="ui_photograph_or_choose_a_plant">Photograph or choose a plant</string>
+    <string name="ui_live_results_and_demo">Live results and demo</string>
+    <string name="ui_safety_and_sources">Safety and sources</string>
+    <string name="ui_saved_and_history">Saved and History</string>
+    <string name="ui_search_and_settings">Search and settings</string>
+    <string name="ui_offline_and_connection">Offline and connection</string>
+    <string name="ui_storage_and_backup">Storage and backup</string>
+    <string name="ui_sources_and_photo_credits">Sources and photo credits</string>
+    <string name="ui_curated_details_and_safety_screens_l">Curated Details and Safety screens link their sources. Reference photos are labeled and include author, source, and license links.</string>
+    <string name="ui_nc_state_extension_plant_resources">NC State Extension plant resources</string>
+    <string name="ui_aspca_animal_poison_control">ASPCA Animal Poison Control</string>
+    <string name="ui_search_plants">Search plants</string>
+    <string name="ui_eco_eye" translatable="false">Eco-Eye</string>
+    <string name="ui_discover_nature_around_you">Discover Nature Around You</string>
+    <string name="ui_open_camera">Open camera</string>
+    <string name="ui_discover_nature_around_you_d1b29d">Discover Nature\nAround You</string>
+    <string name="ui_your_submitted_photo">Your submitted photo</string>
+    <string name="ui_submitted_photo_unavailable_or_loadi">Submitted photo unavailable or loading.</string>
+    <string name="ui_demo_result">DEMO RESULT</string>
+    <string name="ui_tap_plant_safety_for_details">Tap “Plant safety” for details</string>
+    <string name="ui_identifying_features">Identifying features</string>
+    <string name="ui_reference_photo">Reference photo</string>
+    <string name="ui_for_comparison_only_this_does_not_co">For comparison only; this does not confirm an identification.</string>
+    <string name="ui_photo_source_and_attribution">Photo source and attribution</string>
+    <string name="ui_view_photo_license">View photo license</string>
+    <string name="ui_plant_safety">Plant safety</string>
+    <string name="ui_identification_is_not_verified">Identification is not verified.</string>
+    <string name="ui_who_is_at_risk">Who is at risk</string>
+    <string name="ui_precautions">Precautions</string>
+    <string name="ui_no_curated_safety_source_or_fun_fact">No curated safety source or fun fact is available for this candidate.</string>
+    <string name="ui_if_you_think_you_ve_been_exposed">If you think you\'ve been exposed</string>
+    <string name="ui_this_educational_prototype_is_not_a">This educational prototype is not a substitute for professional identification or medical/veterinary advice.</string>
+    <string name="ui_back_to_details">Back to details</string>
+    <string name="ui_continue">Continue</string>
+    <string name="ui_fun_fact">Fun fact</string>
+    <string name="ui_message" translatable="false">💡</string>
+    <string name="ui_did_you_know">Did you know?</string>
+    <string name="ui_explore_another">Explore another</string>
+    <string name="ui_view_saved">View saved</string>
+    <string name="ui_keep_exploring">Keep exploring</string>
+    <string name="ui_message_f58ad5" translatable="false">🧑‍🌾</string>
+    <string name="ui_nature_explorer">Nature Explorer</string>
+    <string name="ui_keep_discovering">Keep discovering!</string>
+    <string name="ui_counts_show_current_history_and_save">Counts show current History and Saved entries; Saved includes catalog plants. History risks counts hazardous or toxic entries.</string>
+    <string name="ui_could_not_load_settings_try_again_to">Could not load settings. Try again to change them or confirm a match.</string>
+    <string name="ui_appearance">Appearance</string>
+    <string name="ui_open_the_device_camera_or_choose_a_p">Open the device camera or choose a photo from your gallery. Review the image and retake or choose another before continuing.</string>
+    <string name="ui_live_identification_sends_your_photo">Live identification sends your photo to the identification service. Demo results are labeled examples and are not based on your photo. Scores are estimates; no candidate is a verified identification.</string>
+    <string name="ui_only_a_few_plants_have_curated_safet">Only a few plants have curated safety information. Other results say Safety information unavailable; missing information does not mean safe. Open Plant safety for details and precautions. Do not rely on a photo result for medical or veterinary decisions.</string>
+    <string name="ui_save_a_discovery_to_keep_it_and_its">Save a discovery to keep it and its photo. When Save to history is on, future confirmed discoveries appear in History. Turning it off does not erase existing entries. Clear history asks for confirmation; saved discoveries and photos stay in Saved.</string>
+    <string name="ui_search_covers_the_bundled_plant_cata">Search covers the bundled plant catalog only. Safety alerts control optional reminders; the pet setting controls the optional pet section. Safety details and general precautions remain available.</string>
+    <string name="ui_retained_discoveries_and_their_local">Retained discoveries and their local photos can be reopened offline. Live identification needs a working connection to the identification service; if it fails, check your connection and retry or use demo results explicitly.</string>
+    <string name="ui_discoveries_photos_and_settings_are">Discoveries, photos, and settings are stored on this device. Uninstalling or clearing app data removes them from the device. Android system backup may restore app data depending on device settings; Eco-Eye does not provide separate cloud sync or photo export.</string>
+    <string name="ui_safety_alerts">Safety alerts</string>
+    <string name="ui_show_optional_safety_reminders_in_se">Show optional safety reminders in Search; safety details remain available.</string>
+    <string name="ui_save_to_history">Save to history</string>
+    <string name="ui_keep_future_confirmed_discoveries_in">Keep future confirmed discoveries in History. Turning this off does not clear existing History.</string>
+    <string name="ui_show_pet_warnings">Show pet warnings</string>
+    <string name="ui_show_the_optional_pet_specific_secti">Show optional pet cautions on Details and Safety.</string>
+    <string name="ui_light">Light</string>
+    <string name="ui_dark">Dark</string>
+    <string name="ui_history_risks">History risks</string>
+    <string name="ui_history_entries_will_be_removed_save">History entries will be removed. Saved discoveries and their photos will remain in Saved. Unsaved discoveries and photos no longer referenced will be deleted.</string>
+    <string name="ui_could_not_load_settings">Could not load settings.</string>
+    <string name="ui_open_menu">Open menu</string>
+    <string name="ui_settings">Settings</string>
+    <string name="ui_clear_query">Clear query</string>
+    <string name="ui_submitted_photo">Submitted photo</string>
+    <string name="ui_photo_unavailable">Photo unavailable</string>
+    <string name="ui_view_plant">View plant</string>
+    <string name="ui_retake">Retake</string>
+    <string name="ui_captured_photo">Captured photo</string>
+    <string name="ui_importing_photo">Importing photo…</string>
+    <string name="ui_choose_device_photo">Choose device photo</string>
+    <string name="ui_possible_matches">Possible matches</string>
+    <string name="ui_plant_identification">Plant identification</string>
+    <string name="ui_demo_sample_results_not_based_on_you">DEMO: sample results, not based on your photo</string>
+    <string name="ui_pl_ntnet_estimates_not_proof_of_iden">Pl@ntNet estimates, not proof of identity or safety.</string>
+    <string name="ui_catalog_plant_not_an_identification">Catalog plant; not an identification.</string>
+    <string name="ui_family">Family</string>
+    <string name="ui_habitat">Habitat</string>
+    <string name="ui_information_sources">Information sources</string>
+    <string name="ui_safety_sources">Safety sources</string>
+    <string name="ui_people">People</string>
+    <string name="ui_other_animals">Other animals</string>
+    <string name="ui_contact_a_poison_control_center_doct">Contact a poison control center, doctor, or veterinarian right away.</string>
+    <string name="ui_catalog_plant_saved">Catalog plant saved!</string>
+    <string name="ui_discovery_saved">Discovery saved!</string>
+    <string name="ui_save_discovery">Save discovery</string>
+    <string name="ui_removed_but_photo_cleanup_failed_the">Removed, but photo cleanup failed. The app will retry later.</string>
+    <string name="ui_discovery_saved_1bca53">Discovery saved</string>
+    <string name="ui_removed_from_saved">Removed from saved</string>
+    <string name="ui_history_cleared_but_some_photos_coul">History cleared, but some photos could not be deleted. Cleanup will be retried.</string>
+    <string name="ui_history_cleared">History cleared</string>
+    <string name="ui_unable_to_open_the_device_camera_ple">Unable to open the device camera. Please try again.</string>
+    <string name="ui_could_not_read_the_captured_photo_pl">Could not read the captured photo. Please try again.</string>
+    <string name="ui_unable_to_open_the_photo_picker_plea">Unable to open the photo picker. Please try again.</string>
+    <string name="ui_could_not_import_this_photo_choose_a">Could not import this photo. Choose a readable, supported image and try again.</string>
+    <string name="ui_plants_you_ve_identified">Plants you\'ve identified</string>
+    <string name="ui_nothing_identified_yet">Nothing identified yet</string>
+    <string name="ui_your_saved_discoveries">Your saved discoveries</string>
+    <string name="ui_no_saved_plants_yet">No saved plants yet</string>
+    <string name="ui_selected_photo">Selected photo</string>
+
+    <!-- Formatted and dynamic text. Placeholders: keep %1$s/%2$s/%1$d order-tagged; values are pre-localized. -->
+    <string name="ui_saved_tap_to_remove">Saved ✓ (tap to remove)</string>
+    <string name="details_recorded">Recorded %1$s</string>
+    <string name="details_provider_estimate">Provider estimate: %1$s</string>
+    <string name="reference_photo_description">Reference photo of %1$s</string>
+    <string name="reference_photo_credit">Photo: %1$s · %2$s · resized</string>
+    <string name="source_reviewed">%1$s (reviewed %2$s)</string>
+    <string name="sources_in_english">Linked sources are in English.</string>
+    <string name="search_safety_alert_body">Hazardous plants like Poison Ivy are common on trails. Check safety before touching.</string>
+    <string name="origin_demo">Demo result</string>
+    <string name="origin_live">Live result</string>
+    <string name="origin_catalog">Catalog plant</string>
+    <string name="status_saved">Saved</string>
+    <string name="status_not_saved">Not saved</string>
+    <string name="discovery_origin_status">%1$s · %2$s</string>
+    <plurals name="stat_history_description">
+        <item quantity="one">%1$d History entry</item>
+        <item quantity="other">%1$d History entries</item>
+    </plurals>
+    <plurals name="stat_saved_description">
+        <item quantity="one">%1$d saved item</item>
+        <item quantity="other">%1$d saved items</item>
+    </plurals>
+    <plurals name="stat_risk_description">
+        <item quantity="one">%1$d hazardous or toxic History entry</item>
+        <item quantity="other">%1$d hazardous or toxic History entries</item>
+    </plurals>
+
+    <!-- Non-curated plants: shown instead of curated content. Missing information must not imply safety. -->
+    <string name="plant_family_unavailable">Family unavailable</string>
+    <string name="plant_habitat_unavailable">Habitat information unavailable</string>
+    <string name="plant_description_unavailable">Description unavailable for this species.</string>
+    <string name="plant_information_unavailable">Unavailable</string>
+    <string name="plant_fun_fact_unavailable">No fun fact is available for this species.</string>
+
+    <!-- Errors -->
+    <string name="error_save_setting">Could not save setting. Please try again.</string>
+    <string name="error_photo_storage_check">Could not check discovery photo storage.</string>
+    <string name="error_clear_history">Could not clear history. Please try again.</string>
+    <string name="error_retain_discovery">Could not retain this discovery and photo. Please try again.</string>
+    <string name="error_update_saved">Could not update the saved discovery. Please try again.</string>
+    <string name="error_reviewed_photo_missing">The reviewed photo is no longer available. Choose another photo.</string>
+    <string name="error_service_not_configured">Identification service is not configured.</string>
+    <string name="error_service_local_only">This development service only accepts local connections.</string>
+    <string name="error_photo_unreadable">The photo cannot be read. Choose another photo.</string>
+    <string name="error_choose_jpeg_png">Choose a JPEG or PNG image for identification.</string>
+    <string name="error_image_invalid">The image is invalid or cannot be read. Choose another photo.</string>
+    <string name="error_photo_too_large">The photo exceeds the 10 MB limit.</string>
+    <string name="error_service_auth">Identification service authentication failed.</string>
+    <string name="error_quota">Identification quota exhausted. Try again later.</string>
+    <string name="error_service_unavailable">Identification service is unavailable. Try again.</string>
+    <string name="error_timeout">Identification timed out. Try again.</string>
+    <string name="error_identification_failed">Identification failed. Try again.</string>
+    <string name="error_connection">Could not reach the identification service. Check the connection and try again.</string>
+    <string name="error_results_unreadable">Could not read identification results. Try again.</string>
+
+    <!-- Curated plant content. English must match data/SamplePlants.kt exactly (CuratedTextTest). Safety meaning must be preserved in translation. -->
+    <string name="plant_virginia_creeper_name">Virginia Creeper</string>
+    <string name="plant_virginia_creeper_habitat">Woodlands and forest edges; climbs trees and structures or trails along the ground.</string>
+    <string name="plant_virginia_creeper_description">A woody, deciduous vine native to eastern and central North America.</string>
+    <string name="plant_virginia_creeper_features">Usually five saw-toothed leaflets radiate from one point. Tendrils have adhesive disks; berries ripen blue-black.</string>
+    <string name="plant_virginia_creeper_safety">Leaves and berries can irritate the mouth if chewed. The berries can cause serious harm if eaten.</string>
+    <string name="plant_virginia_creeper_pets">Pet-specific effects are not established here; contact a veterinarian after ingestion.</string>
+    <string name="plant_virginia_creeper_people">Chewing leaves or berries may cause mouth irritation; swallowing may cause vomiting or diarrhea.</string>
+    <string name="plant_virginia_creeper_fun_fact">Its tendrils end in adhesive disks that help it cling to surfaces.</string>
+    <string-array name="plant_virginia_creeper_precautions">
+        <item>Do not eat the plant or its berries</item>
+        <item>Keep children and pets away</item>
+        <item>Wear gloves when handling</item>
+    </string-array>
+    <string name="plant_poison_ivy_name">Poison Ivy</string>
+    <string name="plant_poison_ivy_habitat">Woodlands, thickets, clearings, roadsides and fence rows.</string>
+    <string name="plant_poison_ivy_description">An eastern North American woody vine or shrub; climbing stems may develop aerial rootlets.</string>
+    <string name="plant_poison_ivy_features">Leaves usually have three leaflets, but their shape varies. Do not rely on leaf count alone.</string>
+    <string name="plant_poison_ivy_safety">Urushiol oil can cause allergic skin reactions. Oil on objects, animal coats or smoke can also expose people.</string>
+    <string name="plant_poison_ivy_pets">Pets can carry the oil on their coats and expose people; contact a veterinarian about an exposed pet.</string>
+    <string name="plant_poison_ivy_people">Contact may cause an itchy, blistering rash. Smoke from burning plants can harm the lungs.</string>
+    <string name="plant_poison_ivy_other_animals">Livestock can carry urushiol on their coats or skin and transfer it to people.</string>
+    <string name="plant_poison_ivy_fun_fact">Poison ivy can grow as a climbing vine, a trailing plant or a shrub.</string>
+    <string-array name="plant_poison_ivy_precautions">
+        <item>Avoid touching or burning the plant</item>
+        <item>Rinse exposed skin promptly with soap and plenty of water</item>
+        <item>Wash contaminated clothing and tools</item>
+    </string-array>
+    <string name="plant_box_elder_name">Box Elder</string>
+    <string name="plant_box_elder_habitat">Moist woodlands, floodplains, and areas along lakes, streams and rivers.</string>
+    <string name="plant_box_elder_description">A fast-growing deciduous maple tree native to much of North America.</string>
+    <string name="plant_box_elder_features">Opposite, compound leaves commonly have three to five leaflets; winged fruits grow in pairs.</string>
+    <string name="plant_box_elder_safety">Boxelder seeds contain hypoglycin A and can cause a serious, sometimes fatal muscle disease in horses.</string>
+    <string name="plant_box_elder_pets">Dog and cat toxicity information is unavailable here; ask a veterinarian about exposure.</string>
+    <string name="plant_box_elder_people">Human toxicity information is unavailable here; do not eat unfamiliar plants.</string>
+    <string name="plant_box_elder_other_animals">Horses that eat boxelder seeds can develop seasonal pasture myopathy; contact a veterinarian promptly after suspected exposure.</string>
+    <string name="plant_box_elder_fun_fact">Unlike many maples, boxelder has compound leaves rather than single, lobed leaves.</string>
+    <string-array name="plant_box_elder_precautions">
+        <item>Keep horses away from boxelder seeds</item>
+        <item>Ask a veterinarian about pasture risks</item>
+        <item>Do not eat unfamiliar plant material</item>
+    </string-array>
+    <string name="plant_lily_of_the_valley_name">Lily of the Valley</string>
+    <string name="plant_lily_of_the_valley_habitat">Shaded woodlands and gardens, especially moist soils rich in organic matter.</string>
+    <string name="plant_lily_of_the_valley_description">A Eurasian perennial groundcover that spreads by underground rhizomes.</string>
+    <string name="plant_lily_of_the_valley_features">Paired broad basal leaves surround a one-sided cluster of small, fragrant white bells; red berries may form.</string>
+    <string name="plant_lily_of_the_valley_safety">All parts contain cardiac glycosides. Ingestion can cause serious poisoning; seek prompt professional advice.</string>
+    <string name="plant_lily_of_the_valley_pets">Toxic to dogs and cats; ingestion can affect the heart. Contact a veterinarian promptly.</string>
+    <string name="plant_lily_of_the_valley_people">Ingestion can cause stomach symptoms and an irregular or slow heartbeat.</string>
+    <string name="plant_lily_of_the_valley_other_animals">Toxic to horses if eaten; contact a veterinarian after suspected ingestion.</string>
+    <string name="plant_lily_of_the_valley_fun_fact">This plant can spread underground through rhizomes.</string>
+    <string-array name="plant_lily_of_the_valley_precautions">
+        <item>Do not eat any part of the plant</item>
+        <item>Keep children and animals away</item>
+        <item>Contact poison control or a veterinarian after suspected ingestion</item>
+    </string-array>
+    <string name="pet_my_pets">My pets</string>
+    <string name="pet_explanation">Select the pets you have to personalize available cautions.</string>
+    <string name="pet_dog">Dog</string>
+    <string name="pet_cat">Cat</string>
+    <string name="pet_rabbit">Rabbit</string>
+    <string name="pet_clear">Clear selection</string>
+    <string name="pet_cautions">Cautions for your pets</string>
+    <string name="pet_warnings_off">Pet warnings are off. Enable Show pet warnings in Profile.</string>
+    <string name="pet_open_profile">Open Profile</string>
+    <string name="pet_none">No pets selected.</string>
+    <string name="pet_configure">Configure My pets</string>
+    <string name="pet_unavailable">Safety information unavailable for %1$s.</string>
+    <string name="pet_ingestion">%1$s: toxic if eaten.</string>
+    <string name="pet_contact">%1$s: plant oil on the coat can expose people.</string>
+    <string name="pet_ingestion_precaution">Keep the plant out of reach and prevent eating it.</string>
+    <string name="pet_contact_precaution">Avoid contact with plant oil on the coat.</string>
+    <string name="pet_help">Choose pets in Profile to personalize available cautions. Show pet warnings controls their visibility; missing information does not mean safe.</string>
+</resources>
