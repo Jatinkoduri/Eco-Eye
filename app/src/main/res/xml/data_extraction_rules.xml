@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="discoveries.db" />
+        <exclude domain="database" path="discoveries.db-wal" />
+        <exclude domain="database" path="discoveries.db-shm" />
+        <exclude domain="file" path="discovery_photos/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="discoveries.db" />
+        <exclude domain="database" path="discoveries.db-wal" />
+        <exclude domain="database" path="discoveries.db-shm" />
+        <exclude domain="file" path="discovery_photos/" />
+    </device-transfer>
+</data-extraction-rules>

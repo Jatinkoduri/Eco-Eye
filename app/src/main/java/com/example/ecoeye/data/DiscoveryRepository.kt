@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.ecoeye.data.model.Plant
 import com.example.ecoeye.data.model.Risk
 import com.example.ecoeye.ui.components.decodePhoto
@@ -28,7 +30,13 @@ internal data class Discovery(
     val score: Double?,
     val photo: String?,
     val inHistory: Boolean,
-    val saved: Boolean
+    val saved: Boolean,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val locationAccuracy: Float? = null,
+    val locationAt: Long? = null,
+    val locationSource: String? = null,
+    @ColumnInfo(defaultValue = "0") val notifyNearby: Boolean = false
 ) : Serializable
 
 @Dao
@@ -47,15 +55,32 @@ internal interface DiscoveryDao {
     suspend fun deleteUnsavedHistory()
     @Query("UPDATE discoveries SET inHistory = 0 WHERE inHistory = 1 AND saved = 1")
     suspend fun detachSavedHistory()
+    @Query("UPDATE discoveries SET latitude = NULL, longitude = NULL, locationAccuracy = NULL, locationAt = NULL, locationSource = NULL, notifyNearby = 0 WHERE id = :id")
+    suspend fun clearPin(id: String)
+    @Query("UPDATE discoveries SET latitude = :latitude, longitude = :longitude, locationAccuracy = NULL, locationAt = :atMillis, locationSource = 'MANUAL', notifyNearby = 0 WHERE id = :id")
+    suspend fun setManualPin(id: String, latitude: Double, longitude: Double, atMillis: Long)
+    @Query("UPDATE discoveries SET notifyNearby = :enabled WHERE id = :id")
+    suspend fun setNearbyAlert(id: String, enabled: Boolean)
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(item: Discovery): Long
     @Update suspend fun update(item: Discovery)
     @Delete suspend fun delete(item: Discovery)
 }
 
-@Database(entities = [Discovery::class], version = 1, exportSchema = false)
+@Database(entities = [Discovery::class], version = 2, exportSchema = false)
 internal abstract class DiscoveryDatabase : RoomDatabase() {
     abstract fun discoveries(): DiscoveryDao
+}
+
+internal val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN latitude REAL")
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN longitude REAL")
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN locationAccuracy REAL")
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN locationAt INTEGER")
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN locationSource TEXT")
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN notifyNearby INTEGER NOT NULL DEFAULT 0")
+    }
 }
 
 // English placeholder stored on non-curated plants; the UI substitutes a localized label (see Plant.localized).
@@ -77,7 +102,7 @@ internal class PhotoCleanupException : Exception()
 
 internal class DiscoveryRepository(
     context: Context,
-    private val database: DiscoveryDatabase = Room.databaseBuilder(context.applicationContext, DiscoveryDatabase::class.java, "discoveries.db").build(),
+    private val database: DiscoveryDatabase = Room.databaseBuilder(context.applicationContext, DiscoveryDatabase::class.java, "discoveries.db").addMigrations(MIGRATION_1_2).build(),
     private val directory: File = File(context.applicationContext.filesDir, "discovery_photos")
 ) {
     companion object {
@@ -92,6 +117,25 @@ internal class DiscoveryRepository(
     private val dao = database.discoveries()
     private val mutex = Mutex()
     val records = dao.observe()
+
+    suspend fun removePin(id: String) = mutex.withLock {
+        withContext(Dispatchers.IO) { dao.clearPin(id) }
+    }
+
+    suspend fun placeManualPin(id: String, latitude: Double, longitude: Double) = mutex.withLock {
+        require(latitude.isFinite() && latitude in -90.0..90.0 && longitude.isFinite() && longitude in -180.0..180.0)
+        withContext(Dispatchers.IO) { dao.setManualPin(id, latitude, longitude, System.currentTimeMillis()) }
+    }
+
+    suspend fun setNearbyAlert(id: String, enabled: Boolean) = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            database.withTransaction {
+                val item = dao.get(id) ?: return@withTransaction
+                require(!enabled || item.alertPin()?.eligible() == true)
+                dao.setNearbyAlert(id, enabled)
+            }
+        }
+    }
 
     suspend fun clearHistory(): Boolean = mutex.withLock {
         withContext(Dispatchers.IO) {

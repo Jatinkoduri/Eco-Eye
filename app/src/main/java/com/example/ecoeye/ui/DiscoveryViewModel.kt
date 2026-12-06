@@ -68,6 +68,16 @@ internal class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun consume() { event = null }
+    fun removePin(id: String) = mutatePin { repository.removePin(id) }
+    fun placeManualPin(id: String, latitude: Double, longitude: Double) = mutatePin { repository.placeManualPin(id, latitude, longitude) }
+    fun setNearbyAlert(id: String, enabled: Boolean) = mutatePin { repository.setNearbyAlert(id, enabled) }
+    private fun mutatePin(action: suspend () -> Unit) {
+        viewModelScope.launch {
+            try { action() }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { event = DiscoveryEvent.Failed(R.string.error_update_saved) }
+        }
+    }
     fun confirm(item: Discovery, source: String?) {
         if (busy) return
         busy = true

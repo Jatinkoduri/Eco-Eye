@@ -46,7 +46,7 @@ internal fun HomeNavigation(selected: String, onTab: (String) -> Unit) {
     val scrollTabs = configuration.fontScale >= 1.5f && configuration.screenWidthDp < 600
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
-    val routes = listOf("home", "search", "history", "saved", "profile")
+    val routes = listOf("home", "search", "map", "saved", "profile")
     // Scrolling tabs grow to fit translated labels, so scroll by measured widths (start-relative, so RTL works too).
     val tabWidths = remember { mutableStateMapOf<String, Int>() }
     LaunchedEffect(selected, scrollTabs, tabWidths.size) {
@@ -61,7 +61,7 @@ internal fun HomeNavigation(selected: String, onTab: (String) -> Unit) {
             listOf(
                 Triple("home", stringResource(R.string.nav_home), Icons.Outlined.Home),
                 Triple("search", stringResource(R.string.nav_search), Icons.Outlined.Search),
-                Triple("history", stringResource(R.string.nav_history), Icons.Outlined.MenuBook),
+                Triple("map", stringResource(R.string.nav_map), Icons.Outlined.Map),
                 Triple("saved", stringResource(R.string.nav_saved), Icons.Outlined.BookmarkBorder),
                 Triple("profile", stringResource(R.string.nav_profile), Icons.Outlined.Person)
             ).forEach { (route, label, icon) ->

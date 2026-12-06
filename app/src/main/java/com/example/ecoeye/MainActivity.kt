@@ -1,6 +1,7 @@
 package com.example.ecoeye
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.example.ecoeye.data.Appearance
+import com.example.ecoeye.data.WalkService
 import com.example.ecoeye.ui.SettingsViewModel
 import com.example.ecoeye.ui.SettingsState
 import com.example.ecoeye.ui.screens.IntroductionScreen
@@ -28,8 +30,10 @@ import com.example.ecoeye.ui.EcoEyeApp
 import com.example.ecoeye.ui.theme.EcoEyeTheme
 
 class MainActivity : AppCompatActivity() {
+    private var requestedPin by mutableStateOf<String?>(null)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedPin = intent?.getStringExtra(WalkService.PIN_ID)
         setContent {
             val settings: SettingsViewModel = viewModel()
             val state by settings.controller.state.collectAsState()
@@ -39,7 +43,7 @@ class MainActivity : AppCompatActivity() {
                 if ((state as? SettingsState.Ready)?.settings?.introductionSeen == true) entered = true
             }
             EcoEyeTheme(appearance) {
-                if (entered) EcoEyeApp() else when (val current = state) {
+                if (entered) EcoEyeApp(requestedPin) { requestedPin = null } else when (val current = state) {
                     SettingsState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     is SettingsState.Ready -> IntroductionScreen(onDone = settings.controller::completeIntroduction, busy = current.writing, error = current.error)
                     SettingsState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -51,5 +55,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        requestedPin = intent.getStringExtra(WalkService.PIN_ID)
     }
 }

@@ -310,4 +310,27 @@
         <item>Evite contato e use luvas de proteção</item>
         <item>Mantenha as crianças afastadas</item>
     </string-array>
+    <string name="nav_map">Mapa</string>
+    <string name="map_explanation">Os locais permanecem neste dispositivo. Os alertas são aproximados e aplicam-se apenas aos pinos habilitados enquanto o modo Walk está ativo.</string>
+    <string name="map_unavailable">Mapa indisponível: configure uma chave do Google Maps. Suas descobertas fixadas estão listadas abaixo.</string>
+    <string name="map_pins">Descobertas fixadas</string>
+    <string name="map_empty">Nenhuma descoberta fixada ainda.</string>
+    <string name="map_photo">Foto de descoberta</string>
+    <string name="map_open_details">Detalhes da planta aberta</string>
+    <string name="map_remove_pin">Remover pino</string>
+    <string name="map_notify">Avise-me nas proximidades</string>
+    <string name="map_ineligible">Os alertas exigem uma localização precisa da câmera e uma revisão da toxicidade para esta espécie exata. Os pinos manuais não podem alertar.</string>
+    <string name="map_place_heading">Coloque uma descoberta no mapa</string>
+    <string name="map_place">Coloque o alfinete para %1$s</string>
+    <string name="map_long_press">Pressione e segure o mapa para colocar este alfinete. Pins colocados manualmente não podem enviar alertas próximos.</string>
+    <string name="walk_start">Iniciar o modo Caminhada</string>
+    <string name="walk_stop">Parar modo de caminhada</string>
+    <string name="walk_running">O modo de caminhada está ativo</string>
+    <string name="walk_description">Procurando por pinos habilitados. As distâncias são aproximadas.</string>
+    <string name="walk_permission_error">Ative a localização e as notificações para iniciar o modo Walk.</string>
+    <string name="walk_channel">Modo caminhada</string>
+    <string name="nearby_channel">Alertas de plantas próximas</string>
+    <string name="nearby_title">Possível planta tóxica próxima</string>
+    <string name="nearby_open">Abra a descoberta fixada</string>
+    <string name="camera_location_explanation">A localização é opcional. Se permitido, um novo local pode ser salvo com uma descoberta confirmada para o seu mapa privado. Você ainda pode tirar e identificar uma foto sem ela.</string>
 </resources>

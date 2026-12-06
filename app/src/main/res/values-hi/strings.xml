@@ -307,4 +307,27 @@
         <item>संपर्क से बचें और सुरक्षात्मक दस्ताने पहनें</item>
         <item>बच्चों को दूर रखें</item>
     </string-array>
+    <string name="nav_map">मानचित्र</string>
+    <string name="map_explanation">स्थान इस डिवाइस पर रहते हैं. अलर्ट अनुमानित हैं और वॉक मोड सक्रिय होने पर केवल सक्षम पिन पर लागू होते हैं।</string>
+    <string name="map_unavailable">मानचित्र अनुपलब्ध: Google मानचित्र कुंजी कॉन्फ़िगर करें। आपकी पिन की गई खोजें नीचे सूचीबद्ध हैं।</string>
+    <string name="map_pins">पिन की गई खोजें</string>
+    <string name="map_empty">अभी तक कोई पिन की गई खोज नहीं.</string>
+    <string name="map_photo">खोज फोटो</string>
+    <string name="map_open_details">पौधे का विवरण खोलें</string>
+    <string name="map_remove_pin">पिन हटाओ</string>
+    <string name="map_notify">मुझे आस-पास सूचित करें</string>
+    <string name="map_ineligible">अलर्ट के लिए सटीक कैमरा स्थान और इस सटीक प्रजाति के लिए समीक्षा की गई विषाक्तता की आवश्यकता होती है। मैन्युअल पिन सचेत नहीं कर सकते.</string>
+    <string name="map_place_heading">मानचित्र पर एक खोज रखें</string>
+    <string name="map_place">%1$s के ​​लिए पिन लगाएं</string>
+    <string name="map_long_press">इस पिन को लगाने के लिए मानचित्र को दबाकर रखें। मैन्युअल रूप से लगाए गए पिन आस-पास अलर्ट नहीं भेज सकते।</string>
+    <string name="walk_start">वॉक मोड प्रारंभ करें</string>
+    <string name="walk_stop">वॉक मोड बंद करो</string>
+    <string name="walk_running">वॉक मोड सक्रिय है</string>
+    <string name="walk_description">सक्षम पिन के लिए देख रहे हैं. दूरियाँ अनुमानित हैं.</string>
+    <string name="walk_permission_error">वॉक मोड शुरू करने के लिए स्थान और सूचनाएं सक्षम करें।</string>
+    <string name="walk_channel">वॉक मोड</string>
+    <string name="nearby_channel">आस-पास के प्लांट अलर्ट</string>
+    <string name="nearby_title">आस-पास संभावित जहरीला पौधा</string>
+    <string name="nearby_open">पिन की गई खोज को खोलें</string>
+    <string name="camera_location_explanation">स्थान वैकल्पिक है. यदि अनुमति हो, तो आपके निजी मानचित्र के लिए पुष्टि की गई खोज के साथ एक नया स्थान सहेजा जा सकता है। आप इसके बिना भी फोटो ले सकते हैं और उसकी पहचान कर सकते हैं।</string>
 </resources>

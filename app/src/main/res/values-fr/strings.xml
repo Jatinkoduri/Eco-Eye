@@ -310,4 +310,27 @@
         <item>Évitez tout contact et portez des gants de protection</item>
         <item>Éloignez les enfants</item>
     </string-array>
+    <string name="nav_map">Carte</string>
+    <string name="map_explanation">Les emplacements restent sur cet appareil. Les alertes sont approximatives et s\'appliquent uniquement aux broches activées lorsque le mode Marche est actif.</string>
+    <string name="map_unavailable">Carte indisponible : configurez une clé Google Maps. Vos découvertes épinglées sont répertoriées ci-dessous.</string>
+    <string name="map_pins">Découvertes épinglées</string>
+    <string name="map_empty">Aucune découverte épinglée pour l’instant.</string>
+    <string name="map_photo">Photo découverte</string>
+    <string name="map_open_details">Ouvrir les détails de l\'installation</string>
+    <string name="map_remove_pin">Supprimer la broche</string>
+    <string name="map_notify">Prévenez-moi à proximité</string>
+    <string name="map_ineligible">Les alertes nécessitent un emplacement précis de la caméra et une toxicité examinée pour cette espèce précise. Les broches manuelles ne peuvent pas alerter.</string>
+    <string name="map_place_heading">Placer une découverte sur la carte</string>
+    <string name="map_place">Placer l\'épingle pour %1$s</string>
+    <string name="map_long_press">Appuyez et maintenez la carte pour placer cette épingle. Les épingles placées manuellement ne peuvent pas envoyer d\'alertes à proximité.</string>
+    <string name="walk_start">Démarrer le mode Marche</string>
+    <string name="walk_stop">Arrêter le mode Marche</string>
+    <string name="walk_running">Le mode marche est actif</string>
+    <string name="walk_description">Surveiller les broches activées. Les distances sont approximatives.</string>
+    <string name="walk_permission_error">Activez la localisation et les notifications pour démarrer le mode Marche.</string>
+    <string name="walk_channel">Mode marche</string>
+    <string name="nearby_channel">Alertes sur les plantes à proximité</string>
+    <string name="nearby_title">Plante toxique possible à proximité</string>
+    <string name="nearby_open">Ouvrir la découverte épinglée</string>
+    <string name="camera_location_explanation">L\'emplacement est facultatif. Si cela est autorisé, un nouvel emplacement peut être enregistré avec une découverte confirmée pour votre carte privée. Vous pouvez toujours prendre et identifier une photo sans celle-ci.</string>
 </resources>

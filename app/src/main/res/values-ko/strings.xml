@@ -304,4 +304,27 @@
         <item>접촉을 피하고 보호 장갑을 착용하십시오</item>
         <item>아이들을 멀리 두십시오</item>
     </string-array>
+    <string name="nav_map">지도</string>
+    <string name="map_explanation">위치는 이 기기에 유지됩니다. 경고는 대략적인 것이며 걷기 모드가 활성화된 동안 활성화된 핀에만 적용됩니다.</string>
+    <string name="map_unavailable">지도를 사용할 수 없습니다. Google 지도 키를 구성하세요. 고정된 발견 항목은 아래에 나열되어 있습니다.</string>
+    <string name="map_pins">고정된 발견</string>
+    <string name="map_empty">아직 고정된 발견 항목이 없습니다.</string>
+    <string name="map_photo">발견 사진</string>
+    <string name="map_open_details">식물 세부정보 열기</string>
+    <string name="map_remove_pin">핀 제거</string>
+    <string name="map_notify">근처에 알림</string>
+    <string name="map_ineligible">경고에는 정확한 카메라 위치가 필요하며 정확한 종에 대한 독성을 검토해야 합니다. 수동 핀은 경고할 수 없습니다.</string>
+    <string name="map_place_heading">발견한 것을 지도에 올려보세요</string>
+    <string name="map_place">%1$s에 핀 배치</string>
+    <string name="map_long_press">이 핀을 배치하려면 지도를 길게 누르세요. 수동으로 배치한 핀은 근처에 알림을 보낼 수 없습니다.</string>
+    <string name="walk_start">걷기 모드 시작</string>
+    <string name="walk_stop">걷기 모드 중지</string>
+    <string name="walk_running">걷기 모드가 활성화되었습니다.</string>
+    <string name="walk_description">활성화된 핀을 관찰 중입니다. 거리는 대략적인 것입니다.</string>
+    <string name="walk_permission_error">걷기 모드를 시작하려면 위치 및 알림을 활성화하세요.</string>
+    <string name="walk_channel">걷기 모드</string>
+    <string name="nearby_channel">근처 식물 알림</string>
+    <string name="nearby_title">근처에 독성 식물이 있을 수 있음</string>
+    <string name="nearby_open">고정된 검색 열기</string>
+    <string name="camera_location_explanation">위치는 선택사항입니다. 허용되는 경우 개인 지도에 대한 확인된 발견과 함께 새로운 위치를 저장할 수 있습니다. 사진이 없어도 사진을 찍고 식별할 수 있습니다.</string>
 </resources>

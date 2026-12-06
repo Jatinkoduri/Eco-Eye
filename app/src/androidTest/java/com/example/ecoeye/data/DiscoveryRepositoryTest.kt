@@ -87,6 +87,25 @@ class DiscoveryRepositoryTest {
         assertTrue(corrupt.exists())
     }
 
+    @Test fun removingPinKeepsDiscoveryAndPhotoAndDisablesAlert() = runBlocking {
+        val saved = repo.retain(item("pin").copy(latitude = 41.0, longitude = -72.0,
+            locationAccuracy = 4f, locationAt = 1_000L, locationSource = "CAMERA", notifyNearby = true), image().path)
+        repo.removePin(saved.id)
+        val result = database.discoveries().get(saved.id)!!
+        assertNull(result.latitude)
+        assertNull(result.longitude)
+        assertNull(result.locationAccuracy)
+        assertNull(result.locationAt)
+        assertNull(result.locationSource)
+        assertFalse(result.notifyNearby)
+        assertTrue(repo.ownedFile(result.photo!!)!!.isFile)
+        repo.placeManualPin(saved.id, 41.1, -72.1)
+        assertEquals("MANUAL", database.discoveries().get(saved.id)!!.locationSource)
+        try { repo.setNearbyAlert(saved.id, true); fail("manual pins must not alert") }
+        catch (_: IllegalArgumentException) { }
+        assertFalse(database.discoveries().get(saved.id)!!.notifyNearby)
+    }
+
     @Test fun historyClearKeepsSavedAndSharedPhotosAndDeletesOnlyUnreferenced() = runBlocking {
         val source = image()
         val old = repo.retain(item("old").copy(identifiedAt = 100), source.path)

@@ -304,4 +304,27 @@
         <item>Tránh tiếp xúc và đeo găng tay bảo hộ</item>
         <item>Giữ trẻ em tránh xa</item>
     </string-array>
+    <string name="nav_map">Bản đồ</string>
+    <string name="map_explanation">Vị trí vẫn còn trên thiết bị này. Cảnh báo mang tính tương đối và chỉ áp dụng cho các chân đã bật khi chế độ Đi bộ đang hoạt động.</string>
+    <string name="map_unavailable">Bản đồ không có sẵn: định cấu hình khóa Google Maps. Những khám phá được ghim của bạn được liệt kê bên dưới.</string>
+    <string name="map_pins">Khám phá được ghim</string>
+    <string name="map_empty">Chưa có khám phá nào được ghim.</string>
+    <string name="map_photo">Ảnh khám phá</string>
+    <string name="map_open_details">Mở chi tiết nhà máy</string>
+    <string name="map_remove_pin">Xóa ghim</string>
+    <string name="map_notify">Thông báo cho tôi ở gần</string>
+    <string name="map_ineligible">Cảnh báo yêu cầu vị trí camera chính xác và xem xét độc tính đối với chính loài này. Chân thủ công không thể cảnh báo.</string>
+    <string name="map_place_heading">Đặt một khám phá trên bản đồ</string>
+    <string name="map_place">Đặt ghim cho %1$s</string>
+    <string name="map_long_press">Nhấn và giữ bản đồ để đặt ghim này. Các chân được đặt thủ công không thể gửi cảnh báo ở gần.</string>
+    <string name="walk_start">Bắt đầu chế độ Đi bộ</string>
+    <string name="walk_stop">Dừng chế độ Đi bộ</string>
+    <string name="walk_running">Chế độ đi bộ đang hoạt động</string>
+    <string name="walk_description">Đang theo dõi các chân được kích hoạt. Khoảng cách là gần đúng.</string>
+    <string name="walk_permission_error">Bật vị trí và thông báo để bắt đầu chế độ Đi bộ.</string>
+    <string name="walk_channel">Chế độ đi bộ</string>
+    <string name="nearby_channel">Cảnh báo nhà máy gần đó</string>
+    <string name="nearby_title">Có thể có cây độc hại gần đó</string>
+    <string name="nearby_open">Mở khám phá được ghim</string>
+    <string name="camera_location_explanation">Vị trí là tùy chọn. Nếu được phép, một vị trí mới có thể được lưu cùng với khám phá đã được xác nhận cho bản đồ riêng tư của bạn. Bạn vẫn có thể chụp và nhận dạng một bức ảnh mà không cần đến nó.</string>
 </resources>

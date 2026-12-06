@@ -304,4 +304,27 @@
         <item>避免接触并戴防护手套</item>
         <item>让孩子远离</item>
     </string-array>
+    <string name="nav_map">地图</string>
+    <string name="map_explanation">位置保留在此设备上。警报是近似值，仅适用于步行模式处于活动状态时启用的引脚。</string>
+    <string name="map_unavailable">地图不可用：配置 Google 地图键。下面列出了您固定的发现。</string>
+    <string name="map_pins">固定的发现</string>
+    <string name="map_empty">还没有固定的发现。</string>
+    <string name="map_photo">发现照片</string>
+    <string name="map_open_details">打开工厂详细信息</string>
+    <string name="map_remove_pin">移除销钉</string>
+    <string name="map_notify">附近通知我</string>
+    <string name="map_ineligible">警报需要精确的摄像头位置并审查该物种的毒性。手动引脚无法发出警报。</string>
+    <string name="map_place_heading">在地图上放置一个发现</string>
+    <string name="map_place">为 %1$s 放置图钉</string>
+    <string name="map_long_press">按住地图以放置此图钉。手动放置的图钉无法发送附近的警报。</string>
+    <string name="walk_start">启动步行模式</string>
+    <string name="walk_stop">停止行走模式</string>
+    <string name="walk_running">步行模式已激活</string>
+    <string name="walk_description">观察启用的引脚。距离为近似值。</string>
+    <string name="walk_permission_error">启用位置和通知以启动步行模式。</string>
+    <string name="walk_channel">步行模式</string>
+    <string name="nearby_channel">附近工厂警报</string>
+    <string name="nearby_title">附近可能有有毒植物</string>
+    <string name="nearby_open">打开固定的发现</string>
+    <string name="camera_location_explanation">位置是可选的。如果允许，可以将新位置与已确认的发现一起保存到您的私人地图中。即使没有它，您仍然可以拍摄并识别照片。</string>
 </resources>

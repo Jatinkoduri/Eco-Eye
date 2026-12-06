@@ -2,6 +2,7 @@ package com.example.ecoeye.ui
 
 import android.content.Context
 import android.net.Uri
+import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import com.example.ecoeye.R
 import androidx.compose.runtime.getValue
@@ -10,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ecoeye.data.model.Plant
+import com.example.ecoeye.ui.components.decodePhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -17,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.coroutines.coroutineContext
@@ -60,6 +63,17 @@ internal fun backendErrorMessage(status: Int, message: String?): Int =
     }
 
 private class PhotoTooLargeException : IOException()
+
+// Re-encode pixels, not metadata: GPS and embedded XMP never leave the device.
+internal fun sanitizedPhoto(context: Context, uri: Uri, mime: String): ByteArray {
+    val bitmap = decodePhoto(context, uri, maxDimension = 2048) ?: throw IOException("Photo unavailable")
+    return try {
+        val output = ByteArrayOutputStream()
+        val format = if (mime == "image/png") Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+        if (!bitmap.compress(format, 95, output)) throw IOException("Photo encoding failed")
+        output.toByteArray().also { if (it.size > 10 * 1024 * 1024) throw PhotoTooLargeException() }
+    } finally { bitmap.recycle() }
+}
 
 internal fun parseCandidates(json: String): List<Candidate> {
     val list = JSONObject(json).getJSONArray("candidates")
@@ -126,6 +140,19 @@ private suspend fun upload(context: Context, uri: Uri, baseUrl: String): Identif
             signature.contentEquals(byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) -> "image/png"
             else -> return IdentificationState.Error(R.string.error_choose_jpeg_png)
         }
+        context.contentResolver.openInputStream(uri)?.use { source ->
+            val buffer = ByteArray(32768)
+            var total = 0L
+            while (true) {
+                coroutineContext.ensureActive()
+                val count = source.read(buffer)
+                if (count < 0) break
+                total += count
+                if (total > 10 * 1024 * 1024) throw PhotoTooLargeException()
+            }
+        } ?: throw IOException("Photo unavailable")
+        val image = sanitizedPhoto(context, uri, mime)
+        coroutineContext.ensureActive()
         val boundary = "EcoEyeBoundary${System.nanoTime()}"
         connection = (URL("${baseUrl.trimEnd('/')}/identify").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
@@ -137,19 +164,7 @@ private suspend fun upload(context: Context, uri: Uri, baseUrl: String): Identif
         }
         connection.outputStream.use { out ->
             out.write("--$boundary\r\nContent-Disposition: form-data; name=\"image\"; filename=\"photo\"\r\nContent-Type: $mime\r\n\r\n".toByteArray())
-            val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Photo unavailable")
-            input.use { source ->
-                val buffer = ByteArray(32768)
-                var total = 0L
-                while (true) {
-                    coroutineContext.ensureActive()
-                    val count = source.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    if (total > 10 * 1024 * 1024) throw PhotoTooLargeException()
-                    out.write(buffer, 0, count)
-                }
-            }
+            out.write(image)
             out.write("\r\n--$boundary--\r\n".toByteArray())
         }
         val status = connection.responseCode
