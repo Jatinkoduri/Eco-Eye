@@ -77,11 +77,19 @@ In Android Studio, set the Gradle JDK to JDK 17. If a local `gradle/gradle-daemo
 
 ## Run the app
 
-1. Download and unzip the project.
-2. Open the `EcoEyeAndroid` folder in Android Studio.
+1. Open the project root (`Eco-Eye`, containing `settings.gradle.kts`) in Android Studio.
+2. Set the Gradle JDK to 17.
 3. Allow Gradle to sync and install any requested Android SDK components.
 4. Select an Android emulator or connected Android device.
 5. Press **Run**.
+
+## Verification and submission handoff
+
+Run `.\gradlew.bat :app:testDebugUnitTest :app:assembleDebugAndroidTest` for JVM tests and the instrumented test APK. The on-device test APK must target a separately identified test installation; invoke instrumentation directly with `adb shell am instrument -w <test-application-id>/androidx.test.runner.AndroidJUnitRunner`. Avoid `connectedDebugAndroidTest` on an installation whose data must be preserved: that task has removed its target during previous testing.
+
+The [submission materials](submission-output/SUBMISSION_CHECKLIST.md) include a test report, demo script and usability-session template. The locally prepared debug APK (excluded from Git) is an isolated test variant, identified and checksummed in the report; it can coexist with the main app. Install it on a selected emulator or USB device with `adb -s <serial> install -r submission-output/Eco-Eye-1.0-task012-isolated-debug.apk`; this replaces only an existing installation of that isolated package. Its local backend connection requires starting the development proxy and running `adb reverse tcp:8000 tcp:8000` for the selected emulator or USB device. Use `adb devices` to check the connection, and target a device with `adb -s <serial> reverse tcp:8000 tcp:8000` when several are attached. Remove the reverse mapping when finished with `adb -s <serial> reverse --remove tcp:8000`.
+
+The debug APK is not a standalone production deployment: live identification requires the local proxy, a configured key and network access. Without the backend, the live request reports an error and can be retried; demo results are explicitly selected and labeled. Saved records and bundled catalog content remain available offline. See [accessibility notes](ACCESSIBILITY.md) and the test report for outstanding device and assistive-technology checks. No usability sessions or recording are claimed by these materials.
 
 ## Main source file
 
@@ -97,25 +105,3 @@ The prototype uses a single activity and Compose Navigation. The UI is intention
 - Member 4: Saved plants, testing, README, and integration
 
 Each team member should make their own meaningful code change and commit it under their own GitHub account. Do not create commits on behalf of teammates.
-
-## GitHub setup
-
-Create an empty GitHub repository named `Eco-Eye` (or use your team's agreed name), then from this project folder run:
-
-```bash
-git init
-git add .
-git commit -m "Initial Eco-Eye Android prototype"
-git branch -M main
-git remote add origin https://github.com/YOUR-TEAM/Eco-Eye.git
-git push -u origin main
-```
-
-Replace the remote URL with the actual repository URL. Add teammates as collaborators in GitHub settings.
-
-
-- Test camera capture on a physical device or emulator with a camera app.
-- Test gallery selection.
-- Test the result, details, safety, and saved-plant navigation.
-- Ask each teammate to contribute and push at least one code commit.
-- Record a short touchscreen/emulator demo with task title overlays and voiceover.
