@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.EcoEye" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.EcoEye" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:statusBarColor">#F4F8F0</item>
         <item name="android:navigationBarColor">#F4F8F0</item>
