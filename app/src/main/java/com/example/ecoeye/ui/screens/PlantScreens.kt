@@ -55,13 +55,11 @@ import com.example.ecoeye.ui.components.*
 internal fun DetailsScreen(
     basePlant: Plant, photoUri: Uri?, discovery: Discovery?, isSaved: Boolean,
     settings: SettingsState, onConfigurePets: () -> Unit, onBack: () -> Unit,
-    onSafety: () -> Unit, onSave: () -> Unit
+    onSafety: () -> Unit, onSave: () -> Unit, onPin: () -> Unit, onUnpin: () -> Unit
 ) {
     val plant = basePlant.localized()
     val shown = rememberPhoto(photoUri)
     val pagerState = rememberPagerState(pageCount = { 3 })
-    val scope = rememberCoroutineScope()
-    val compact = compactScreen()
     val baseUrl = LocalContext.current.getString(R.string.backend_base_url)
     var info by remember(basePlant.scientific, baseUrl) { mutableStateOf<PlantInfoState>(PlantInfoState.Unavailable) }
     LaunchedEffect(basePlant.scientific, baseUrl) {
@@ -70,55 +68,29 @@ internal fun DetailsScreen(
             info = loadPlantInfo(baseUrl, basePlant.scientific)
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-      val headerMaxHeight = maxHeight * if (compact) 0.10f else 0.34f
-      Column(Modifier.fillMaxSize()) {
-        TopBar("", onBack)
-        Column(Modifier.fillMaxWidth().heightIn(max = headerMaxHeight).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (plant.isDemo) Text(stringResource(R.string.ui_demo_result), color = UiMuted, fontWeight = FontWeight.Bold)
-            Text(plant.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiForest)
-            if (!plant.name.equals(plant.scientific, ignoreCase = true)) Text(plant.scientific, color = UiMuted, fontStyle = FontStyle.Italic)
-            Text(if (discovery == null || discovery.origin == "curated") stringResource(R.string.ui_catalog_plant_not_an_identification) else stringResource(R.string.ui_identification_is_not_verified), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-            discovery?.let {
-                Text(stringResource(R.string.details_recorded, formatDateTime(it.identifiedAt)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                it.score?.let { score -> Text(stringResource(R.string.details_provider_estimate, formatPercent(score, 0)), color = UiMuted, style = MaterialTheme.typography.bodySmall) }
-            }
-            if (shown != null) {
-                Text(stringResource(R.string.ui_your_submitted_photo), fontWeight = FontWeight.Bold, color = UiInk)
-                Image(shown.asImageBitmap(), null, modifier = Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
-            } else if (photoUri != null) {
-                Text(stringResource(R.string.ui_submitted_photo_unavailable_or_loadi), color = UiMuted)
-            } else plant.referencePhoto?.let { photo ->
-                Text(stringResource(R.string.ui_reference_photo), fontWeight = FontWeight.Bold, color = UiInk)
-                Text(stringResource(R.string.ui_for_comparison_only_this_does_not_co), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                Image(painterResource(photo.drawableId), stringResource(R.string.reference_photo_description, isolate(plant.scientific)), modifier = Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Fit)
-            }
-            if (shown == null && photoUri == null) plant.referencePhoto?.let { photo ->
-                Text(stringResource(R.string.reference_photo_credit, isolate(photo.author), isolate(photo.license)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
-                val uriHandler = LocalUriHandler.current
-                TextButton(onClick = { uriHandler.openUri(photo.sourceUrl) }) { Text(stringResource(R.string.ui_photo_source_and_attribution)) }
-                TextButton(onClick = { uriHandler.openUri(photo.licenseUrl) }) { Text(stringResource(R.string.ui_view_photo_license)) }
-            }
-        }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Card(colors = CardDefaults.cardColors(containerColor = plant.risk.uiBg), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().clickable { scope.launch { pagerState.animateScrollToPage(1) } }) {
-                Row(Modifier.padding(if (compact) 8.dp else 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(plant.risk.icon, fontSize = 22.sp)
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text(plant.risk.localizedLabel(), fontWeight = FontWeight.Bold, color = plant.risk.uiFg)
-                        Text(stringResource(R.string.ui_tap_plant_safety_for_details), color = UiInk, style = MaterialTheme.typography.bodySmall)
-                    }
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+            TopBar("", onBack)
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (photoUri != null) {
+                    if (shown != null) Image(shown.asImageBitmap(), stringResource(R.string.ui_your_submitted_photo), modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
+                    else Text(stringResource(R.string.ui_submitted_photo_unavailable_or_loadi), color = UiMuted)
                 }
+                if (plant.isDemo) Text(stringResource(R.string.ui_demo_result), color = UiMuted, fontWeight = FontWeight.Bold)
+                Text(plant.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = UiForest)
+                discovery?.score?.let { score ->
+                    Text(stringResource(R.string.details_provider_score, discovery.provider ?: "Pl@ntNet", formatPercent(score, 0)), color = UiMuted, style = MaterialTheme.typography.bodySmall)
+                }
+                DetailsTabs(pagerState)
             }
-            DetailsTabs(pagerState)
-        }
-        HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
-            val scroll = rememberSaveable(page, saver = ScrollState.Saver) { ScrollState(0) }
-            Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { page ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
               when (page) {
                 0 -> {
                     val provided = info as? PlantInfoState.Found
+                    DetailRow(stringResource(R.string.details_scientific_name), plant.scientific, italic = true)
+                    if (isSaved) discovery?.savedAt?.let { Text(stringResource(R.string.details_saved_on, formatDateTime(it)), color = UiMuted, style = MaterialTheme.typography.bodySmall) }
+                    Text(if (discovery == null || discovery.origin == "curated") stringResource(R.string.ui_catalog_plant_not_an_identification) else stringResource(R.string.details_identification_caveat), color = UiMuted, style = MaterialTheme.typography.bodySmall)
                     DetailRow(stringResource(R.string.ui_family), if (plant.family == stringResource(R.string.plant_family_unavailable)) provided?.family ?: plant.family else plant.family)
                     if (basePlant.scientific in curatedText) DetailRow(stringResource(R.string.ui_habitat), plant.habitat)
                     Text(if (basePlant.scientific in curatedText) plant.description else provided?.description ?: plant.description, color = UiInk)
@@ -136,7 +108,6 @@ internal fun DetailsScreen(
                             }
                         }
                     }
-                    PetCautions(basePlant, settings, details = false, onConfigure = onConfigurePets)
                     plant.identifyingFeatures?.let {
                         Text(stringResource(R.string.ui_identifying_features), Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = UiInk)
                         Text(it, color = UiInk)
@@ -144,6 +115,7 @@ internal fun DetailsScreen(
                     SourceLinks(stringResource(R.string.ui_information_sources), plant.detailSources)
                 }
                 1 -> {
+                    Text(stringResource(R.string.ui_only_a_few_plants_have_curated_safet), color = UiMuted, style = MaterialTheme.typography.bodySmall)
                     Text(if (plant.risk == Risk.UNKNOWN) plant.risk.localizedLabel() else plant.safety, color = UiInk)
                     if (plant.risk != Risk.UNKNOWN) {
                         Text(stringResource(R.string.ui_people), fontWeight = FontWeight.Bold, color = UiInk)
@@ -162,12 +134,16 @@ internal fun DetailsScreen(
                     SourceLinks(stringResource(R.string.ui_information_sources), plant.detailSources)
                 }
               }
+                }
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
             PrimaryButton(if (isSaved) stringResource(R.string.ui_saved_tap_to_remove) else stringResource(R.string.ui_save_discovery), onClick = onSave)
+            if (isSaved && discovery != null) {
+                if (discovery.latitude == null || discovery.longitude == null) Text("No location was saved with this photo.")
+                else TextButton(onClick = if (discovery.pinned) onUnpin else onPin) { Text(if (discovery.pinned) "Unpin" else "Pin on map") }
+            }
         }
-      }
     }
 }
 
@@ -217,13 +193,13 @@ private fun SourceLinks(title: String, sources: List<ContentSource>) {
 }
 
 @Composable
-private fun DetailRow(label: String, value: String) {
+private fun DetailRow(label: String, value: String, italic: Boolean = false) {
     if (compactScreen()) Column(Modifier.fillMaxWidth()) {
         Text(label, color = UiMuted)
-        Text(value, color = UiInk, fontWeight = FontWeight.Medium)
+        Text(value, color = UiInk, fontWeight = FontWeight.Medium, fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal)
     } else Row(Modifier.fillMaxWidth()) {
         Text(label, color = UiMuted, modifier = Modifier.width(90.dp))
-        Text(value, color = UiInk, fontWeight = FontWeight.Medium)
+        Text(value, color = UiInk, fontWeight = FontWeight.Medium, fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal)
     }
 }
 
@@ -350,7 +326,7 @@ internal fun FunFactScreen(
 
 // ---------- Saved confirmation ----------
 @Composable
-internal fun SavedConfirmScreen(basePlant: Plant, isCatalog: Boolean, onViewSaved: () -> Unit, onKeepExploring: () -> Unit) {
+internal fun SavedConfirmScreen(basePlant: Plant, isCatalog: Boolean, discovery: Discovery?, onPin: () -> Unit, onViewSaved: () -> Unit, onKeepExploring: () -> Unit) {
     val plant = basePlant.localized()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -370,6 +346,9 @@ internal fun SavedConfirmScreen(basePlant: Plant, isCatalog: Boolean, onViewSave
             }
         }
         Spacer(Modifier.height(28.dp))
+        if (discovery?.latitude != null && discovery.longitude != null) {
+            TextButton(enabled = !discovery.pinned, onClick = onPin) { Text(if (discovery.pinned) "Pinned on map" else "Pin on map") }
+        } else Text("No location was saved with this photo.")
         PrimaryButton(stringResource(R.string.ui_view_saved), onClick = onViewSaved)
         Spacer(Modifier.height(10.dp))
         SecondaryButton(stringResource(R.string.ui_keep_exploring), onClick = onKeepExploring)

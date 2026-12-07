@@ -68,6 +68,7 @@ internal class DiscoveryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun consume() { event = null }
+    fun pin(id: String) = mutatePin { repository.pin(id) }
     fun removePin(id: String) = mutatePin { repository.removePin(id) }
     fun placeManualPin(id: String, latitude: Double, longitude: Double) = mutatePin { repository.placeManualPin(id, latitude, longitude) }
     fun setNearbyAlert(id: String, enabled: Boolean) = mutatePin { repository.setNearbyAlert(id, enabled) }

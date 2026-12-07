@@ -36,7 +36,9 @@ internal data class Discovery(
     val locationAccuracy: Float? = null,
     val locationAt: Long? = null,
     val locationSource: String? = null,
-    @ColumnInfo(defaultValue = "0") val notifyNearby: Boolean = false
+    @ColumnInfo(defaultValue = "0") val notifyNearby: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
+    val savedAt: Long? = null
 ) : Serializable
 
 @Dao
@@ -55,10 +57,12 @@ internal interface DiscoveryDao {
     suspend fun deleteUnsavedHistory()
     @Query("UPDATE discoveries SET inHistory = 0 WHERE inHistory = 1 AND saved = 1")
     suspend fun detachSavedHistory()
-    @Query("UPDATE discoveries SET latitude = NULL, longitude = NULL, locationAccuracy = NULL, locationAt = NULL, locationSource = NULL, notifyNearby = 0 WHERE id = :id")
+    @Query("UPDATE discoveries SET pinned = 0, notifyNearby = 0 WHERE id = :id")
     suspend fun clearPin(id: String)
     @Query("UPDATE discoveries SET latitude = :latitude, longitude = :longitude, locationAccuracy = NULL, locationAt = :atMillis, locationSource = 'MANUAL', notifyNearby = 0 WHERE id = :id")
     suspend fun setManualPin(id: String, latitude: Double, longitude: Double, atMillis: Long)
+    @Query("UPDATE discoveries SET pinned = 1 WHERE id = :id AND saved = 1 AND latitude IS NOT NULL AND longitude IS NOT NULL")
+    suspend fun pin(id: String)
     @Query("UPDATE discoveries SET notifyNearby = :enabled WHERE id = :id")
     suspend fun setNearbyAlert(id: String, enabled: Boolean)
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -67,7 +71,7 @@ internal interface DiscoveryDao {
     @Delete suspend fun delete(item: Discovery)
 }
 
-@Database(entities = [Discovery::class], version = 2, exportSchema = false)
+@Database(entities = [Discovery::class], version = 4, exportSchema = false)
 internal abstract class DiscoveryDatabase : RoomDatabase() {
     abstract fun discoveries(): DiscoveryDao
 }
@@ -80,6 +84,20 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("ALTER TABLE discoveries ADD COLUMN locationAt INTEGER")
         db.execSQL("ALTER TABLE discoveries ADD COLUMN locationSource TEXT")
         db.execSQL("ALTER TABLE discoveries ADD COLUMN notifyNearby INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE discoveries SET pinned = 1 WHERE saved = 1 AND latitude IS NOT NULL AND longitude IS NOT NULL")
+        db.execSQL("UPDATE discoveries SET notifyNearby = 0 WHERE pinned = 0")
+    }
+}
+
+internal val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN savedAt INTEGER")
     }
 }
 
@@ -102,7 +120,7 @@ internal class PhotoCleanupException : Exception()
 
 internal class DiscoveryRepository(
     context: Context,
-    private val database: DiscoveryDatabase = Room.databaseBuilder(context.applicationContext, DiscoveryDatabase::class.java, "discoveries.db").addMigrations(MIGRATION_1_2).build(),
+    private val database: DiscoveryDatabase = Room.databaseBuilder(context.applicationContext, DiscoveryDatabase::class.java, "discoveries.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build(),
     private val directory: File = File(context.applicationContext.filesDir, "discovery_photos")
 ) {
     companion object {
@@ -119,7 +137,11 @@ internal class DiscoveryRepository(
     val records = dao.observe()
 
     suspend fun removePin(id: String) = mutex.withLock {
-        withContext(Dispatchers.IO) { dao.clearPin(id) }
+        withContext(Dispatchers.IO) { dao.clearPin(id); NearbyGeofences.remove(app, id) }
+    }
+
+    suspend fun pin(id: String) = mutex.withLock {
+        withContext(Dispatchers.IO) { dao.pin(id) }
     }
 
     suspend fun placeManualPin(id: String, latitude: Double, longitude: Double) = mutex.withLock {
@@ -129,10 +151,12 @@ internal class DiscoveryRepository(
 
     suspend fun setNearbyAlert(id: String, enabled: Boolean) = mutex.withLock {
         withContext(Dispatchers.IO) {
-            database.withTransaction {
-                val item = dao.get(id) ?: return@withTransaction
-                require(!enabled || item.alertPin()?.eligible() == true)
-                dao.setNearbyAlert(id, enabled)
+            val item = dao.get(id) ?: return@withContext
+            require(!enabled || (item.saved && item.pinned && item.latitude != null && item.longitude != null))
+            if (enabled) NearbyGeofences.register(app, item) else NearbyGeofences.remove(app, id)
+            try { dao.setNearbyAlert(id, enabled) } catch (e: Exception) {
+                if (enabled) NearbyGeofences.remove(app, id)
+                throw e
             }
         }
     }
@@ -201,6 +225,7 @@ internal class DiscoveryRepository(
         withContext(Dispatchers.IO) {
             val existing = dao.get(item.id)
             if (existing != null) {
+                if (!save) NearbyGeofences.remove(app, existing.id)
                 if (!save && !existing.inHistory) {
                     dao.delete(existing)
                     existing.photo?.let { filename ->
@@ -210,10 +235,10 @@ internal class DiscoveryRepository(
                         }
                     }
                     null
-                } else existing.copy(saved = save).also { dao.update(it) }
+                } else existing.copy(saved = save, savedAt = if (!save) null else if (existing.saved) existing.savedAt else System.currentTimeMillis(), pinned = if (save) existing.pinned else false, notifyNearby = if (save) existing.notifyNearby else false).also { dao.update(it) }
             } else null
         }
-    } ?: if (save) retain(item.copy(saved = true), source) else null
+    } ?: if (save) retain(item.copy(saved = true, savedAt = System.currentTimeMillis()), source) else null
 
     fun ownedFile(name: String): File? {
         if (name != File(name).name || !name.endsWith(".jpg")) return null

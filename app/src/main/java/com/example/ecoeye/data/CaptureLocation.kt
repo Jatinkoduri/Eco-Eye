@@ -41,3 +41,16 @@ internal suspend fun captureLocation(context: Context): LocationFix? {
         }
     }
 }
+
+internal fun photoLocation(file: java.io.File): LocationFix? = try {
+    androidx.exifinterface.media.ExifInterface(file).latLong?.let {
+        LocationFix(it[0], it[1], 0f, 0L)
+    }
+} catch (_: Exception) { null }
+
+internal fun writePhotoLocation(file: java.io.File, fix: LocationFix) {
+    androidx.exifinterface.media.ExifInterface(file).apply {
+        setLatLong(fix.latitude, fix.longitude)
+        saveAttributes()
+    }
+}
