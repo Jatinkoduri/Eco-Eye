@@ -168,6 +168,10 @@
 
     <!-- Formatted and dynamic text. Placeholders: keep %1$s/%2$s/%1$d order-tagged; values are pre-localized. -->
     <string name="ui_saved_tap_to_remove">Saved ✓ (tap to remove)</string>
+    <string name="details_identification_caveat">Scores are estimates; no candidate is a verified identification. Demo results are examples and are not based on your photo.</string>
+    <string name="details_scientific_name">Scientific name</string>
+    <string name="details_saved_on">Saved on %1$s</string>
+    <string name="details_provider_score">%1$s estimate ? %2$s</string>
     <string name="details_recorded">Recorded %1$s</string>
     <string name="details_provider_estimate">Provider estimate: %1$s</string>
     <string name="reference_photo_description">Reference photo of %1$s</string>
@@ -340,5 +344,24 @@
     <string name="nearby_channel">Nearby plant alerts</string>
     <string name="nearby_title">Possible toxic plant nearby</string>
     <string name="nearby_open">Open the pinned discovery</string>
+    <string name="camera_finding_location">Finding location...</string>
+    <string name="camera_location_lookup_failed">Location unavailable. Tap to try again.</string>
+    <string name="camera_location_settings_title">Location unavailable</string>
+    <string name="camera_location_permission_settings">Allow location in app settings to add it to photos. You can still take photos without it.</string>
+    <string name="camera_location_device_settings">Turn on device location to add it to photos. You can still take photos without it.</string>
+    <string name="camera_open_settings">Open settings</string>
+    <string name="camera_back">Back</string>
+    <string name="camera_flash_unavailable">Flash unavailable</string>
+    <string name="camera_flash_on">Flash on, tap to turn off</string>
+    <string name="camera_flash_off">Flash off, tap to turn on</string>
+    <string name="camera_permission_needed">Camera permission is needed to take a photo.</string>
+    <string name="camera_allow">Allow camera</string>
+    <string name="camera_failed">Could not take a photo. Please try again.</string>
+    <string name="camera_gallery">Gallery</string>
+    <string name="camera_take_photo">Take photo</string>
+    <string name="camera_switch">Switch camera</string>
+    <string name="camera_location_unavailable">Location unavailable or not recorded</string>
+    <string name="camera_location_ready">Location ready; not yet recorded</string>
+    <string name="camera_location_recorded">Location recorded in photo</string>
     <string name="camera_location_explanation">Location is optional. If allowed, a fresh location can be saved with a confirmed discovery for your private map. You can still take and identify a photo without it.</string>
 </resources>

@@ -55,8 +55,11 @@ class DiscoveryRepositoryTest {
         assertNotEquals(first.id, second.id)
         assertNotEquals(first.photo, second.photo)
         assertTrue(repo.ownedFile(first.photo!!)!!.isFile)
-        assertTrue(repo.setSaved(first, true, null)!!.saved)
-        assertFalse(repo.setSaved(first, false, null)!!.saved)
+        val saved = repo.setSaved(first, true, null)!!
+        assertNotNull(saved.savedAt)
+        val unsaved = repo.setSaved(first, false, null)!!
+        assertFalse(unsaved.saved)
+        assertNull(unsaved.savedAt)
         assertNotNull(database.discoveries().get("one"))
     }
     @Test fun historyOffIsRetainedOnlyWhenSavedAndCleansPhoto() = runBlocking {
@@ -65,6 +68,7 @@ class DiscoveryRepositoryTest {
         assertNull(database.discoveries().get(unsaved.id))
         val saved = repo.setSaved(unsaved, true, source.path)!!
         assertTrue(saved.saved)
+        assertNotNull(saved.savedAt)
         assertEquals(saved, repo.setSaved(unsaved, true, source.path))
         val owned = repo.ownedFile(saved.photo!!)!!
         assertTrue(owned.isFile)

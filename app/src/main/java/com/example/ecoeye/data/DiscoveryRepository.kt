@@ -37,7 +37,8 @@ internal data class Discovery(
     val locationAt: Long? = null,
     val locationSource: String? = null,
     @ColumnInfo(defaultValue = "0") val notifyNearby: Boolean = false,
-    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
+    val savedAt: Long? = null
 ) : Serializable
 
 @Dao
@@ -70,7 +71,7 @@ internal interface DiscoveryDao {
     @Delete suspend fun delete(item: Discovery)
 }
 
-@Database(entities = [Discovery::class], version = 3, exportSchema = false)
+@Database(entities = [Discovery::class], version = 4, exportSchema = false)
 internal abstract class DiscoveryDatabase : RoomDatabase() {
     abstract fun discoveries(): DiscoveryDao
 }
@@ -94,6 +95,12 @@ internal val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+internal val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE discoveries ADD COLUMN savedAt INTEGER")
+    }
+}
+
 // English placeholder stored on non-curated plants; the UI substitutes a localized label (see Plant.localized).
 internal const val FAMILY_UNAVAILABLE = "Family unavailable"
 
@@ -113,7 +120,7 @@ internal class PhotoCleanupException : Exception()
 
 internal class DiscoveryRepository(
     context: Context,
-    private val database: DiscoveryDatabase = Room.databaseBuilder(context.applicationContext, DiscoveryDatabase::class.java, "discoveries.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build(),
+    private val database: DiscoveryDatabase = Room.databaseBuilder(context.applicationContext, DiscoveryDatabase::class.java, "discoveries.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build(),
     private val directory: File = File(context.applicationContext.filesDir, "discovery_photos")
 ) {
     companion object {
@@ -228,10 +235,10 @@ internal class DiscoveryRepository(
                         }
                     }
                     null
-                } else existing.copy(saved = save, pinned = if (save) existing.pinned else false, notifyNearby = if (save) existing.notifyNearby else false).also { dao.update(it) }
+                } else existing.copy(saved = save, savedAt = if (!save) null else if (existing.saved) existing.savedAt else System.currentTimeMillis(), pinned = if (save) existing.pinned else false, notifyNearby = if (save) existing.notifyNearby else false).also { dao.update(it) }
             } else null
         }
-    } ?: if (save) retain(item.copy(saved = true), source) else null
+    } ?: if (save) retain(item.copy(saved = true, savedAt = System.currentTimeMillis()), source) else null
 
     fun ownedFile(name: String): File? {
         if (name != File(name).name || !name.endsWith(".jpg")) return null

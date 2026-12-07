@@ -8,6 +8,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.imePadding
@@ -68,6 +74,7 @@ internal fun EcoEyeApp(requestedPin: String? = null, consumePin: () -> Unit = {}
     var acceptedImport by rememberSaveable { mutableStateOf<String?>(null) }
     var reviewedCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var acceptedCapture by rememberSaveable { mutableStateOf<String?>(null) }
+    var captureCompletedAt by rememberSaveable { mutableStateOf<Long?>(null) }
     var reviewedLocation by rememberSaveable { mutableStateOf<LocationFix?>(null) }
     var acceptedLocation by rememberSaveable { mutableStateOf<LocationFix?>(null) }
     var lastTab by remember { mutableStateOf("home") }
@@ -253,7 +260,7 @@ internal fun EcoEyeApp(requestedPin: String? = null, consumePin: () -> Unit = {}
         if (imported != null) {
             discardCapture(reviewedImport)
             reviewedImport = imported
-            if (nav.currentDestination?.route == "gallery") go("galleryReview")
+            if (nav.currentDestination?.route in listOf("gallery", "camera")) go("galleryReview")
         } else {
             scope.launch { snackbar.showSnackbar(context.getString(R.string.ui_could_not_import_this_photo_choose_a)) }
         }
@@ -270,7 +277,37 @@ internal fun EcoEyeApp(requestedPin: String? = null, consumePin: () -> Unit = {}
     val showNav = current != null && (current !in fullScreenRoutes ||
         (current == "identifying" && identification.state is IdentificationState.Results))
 
+    val cameraWindow = (context as? android.app.Activity)?.window
+    DisposableEffect(current, cameraWindow) {
+        if (current == "camera" && cameraWindow != null) {
+            val statusColor = cameraWindow.statusBarColor
+            val navColor = cameraWindow.navigationBarColor
+            val controller = androidx.core.view.WindowInsetsControllerCompat(cameraWindow, cameraWindow.decorView)
+            val lightStatus = controller.isAppearanceLightStatusBars
+            val lightNav = controller.isAppearanceLightNavigationBars
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(cameraWindow, false)
+            cameraWindow.statusBarColor = android.graphics.Color.TRANSPARENT
+            cameraWindow.navigationBarColor = android.graphics.Color.TRANSPARENT
+            controller.isAppearanceLightStatusBars = false
+            controller.isAppearanceLightNavigationBars = false
+            onDispose {
+                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(cameraWindow, true)
+                cameraWindow.statusBarColor = statusColor
+                cameraWindow.navigationBarColor = navColor
+                controller.isAppearanceLightStatusBars = lightStatus
+                controller.isAppearanceLightNavigationBars = lightNav
+            }
+        } else onDispose { }
+    }
+    SideEffect {
+        if (current == "camera" && cameraWindow != null) {
+            val controller = androidx.core.view.WindowInsetsControllerCompat(cameraWindow, cameraWindow.decorView)
+            controller.isAppearanceLightStatusBars = reviewedCapture != null
+            controller.isAppearanceLightNavigationBars = reviewedCapture != null
+        }
+    }
     Scaffold(
+        contentWindowInsets = if (current == "camera") WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         containerColor = UiPale,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -339,52 +376,60 @@ internal fun EcoEyeApp(requestedPin: String? = null, consumePin: () -> Unit = {}
             composable("help") { HelpScreen(onBack = { nav.popBackStack() }, onIntroduction = { go("introduction") }) }
             composable("introduction") { IntroductionScreen(onDone = { nav.popBackStack() }) }
             composable("camera") {
-                fun closeCamera() {
-                    nav.popBackStack()
+                fun closeReview() {
+                    val oldCapture = reviewedCapture
+                    scope.launch(Dispatchers.IO) { discardCapture(oldCapture) }
+                    reviewedCapture = null
+                    reviewedLocation = null
                 }
-                BackHandler { closeCamera() }
-                CameraScreen(
-                    onClose = { closeCamera() },
-                    onCaptured = { path ->
-                        discardCapture(reviewedCapture)
-                        reviewedCapture = path
-                        reviewedLocation = photoLocation(File(path))
-                        go("photoReview")
-                    },
-                    onGallery = { go("gallery") }
-                )
+                fun closeCamera() { nav.popBackStack() }
+                BackHandler { if (reviewedCapture != null) closeReview() else closeCamera() }
+                Box(Modifier.fillMaxSize()) {
+                    Box(if (reviewedCapture != null) Modifier.clearAndSetSemantics { } else Modifier) {
+                    CameraScreen(
+                        onClose = { closeCamera() },
+                        onCaptured = { path, recorded, completed ->
+                            val oldCapture = reviewedCapture
+                            scope.launch(Dispatchers.IO) { discardCapture(oldCapture) }
+                            reviewedCapture = path
+                            reviewedLocation = recorded
+                            captureCompletedAt = completed
+                        },
+                        onGallery = { openGalleryPicker() }
+                    )
+                    }
+                    if (reviewedCapture != null) Box(Modifier.fillMaxSize().background(UiPale).clickable(interactionSource = null, indication = null) { }.safeDrawingPadding()) {
+                        PhotoReviewScreen(
+                            photoUri = reviewedCapture?.let { captureUri(it) },
+                            locationRecorded = reviewedLocation != null,
+                            captureCompletedAt = captureCompletedAt,
+                            busy = false,
+                            onClose = { closeReview() },
+                            onRetake = { closeReview() },
+                            onContinue = {
+                                discardCapture(acceptedCapture)
+                                acceptedCapture = reviewedCapture
+                                acceptedLocation = reviewedLocation
+                                reviewedCapture = null
+                                discardCapture(acceptedImport)
+                                acceptedImport = null
+                                identify(false)
+                            },
+                            onDemo = {
+                                discardCapture(acceptedCapture)
+                                acceptedCapture = reviewedCapture
+                                acceptedLocation = reviewedLocation
+                                reviewedCapture = null
+                                discardCapture(acceptedImport)
+                                acceptedImport = null
+                                identify(true)
+                            }
+                        )
+                    }
+                }
             }
             composable("photoReview") {
-                fun closeReview() {
-                    discardCapture(reviewedCapture)
-                    reviewedCapture = null
-                    nav.popBackStack()
-                }
-                BackHandler { closeReview() }
-                PhotoReviewScreen(
-                    photoUri = reviewedCapture?.let { captureUri(it) },
-                    busy = false,
-                    onClose = { closeReview() },
-                    onRetake = { nav.popBackStack("camera", inclusive = false) },
-                    onContinue = {
-                        discardCapture(acceptedCapture)
-                        acceptedCapture = reviewedCapture
-                        acceptedLocation = reviewedLocation
-                        reviewedCapture = null
-                        discardCapture(acceptedImport)
-                        acceptedImport = null
-                        identify(false)
-                    },
-                    onDemo = {
-                        discardCapture(acceptedCapture)
-                        acceptedCapture = reviewedCapture
-                        acceptedLocation = reviewedLocation
-                        reviewedCapture = null
-                        discardCapture(acceptedImport)
-                        acceptedImport = null
-                        identify(true)
-                    }
-                )
+                LaunchedEffect(Unit) { nav.popBackStack() }
             }
             composable("gallery") {
                 fun closeGallery() {
