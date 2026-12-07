@@ -1,3 +1,23 @@
+# Built application files
+*.apk
+*.aar
+*.aab
+
+# Files for the IDE
+.idea/
+.gradle/
+*.iml
+*.iws
+*.ipr
+local.properties
+
+# Generated files
+/build/
+/app/build/
+/app/.cxx/
+/app/.externalNativeBuild/
+
+# Backend
 /backend/.env
 /backend/.env.*
 !/backend/.env.example
@@ -5,3 +25,12 @@
 /backend/__pycache__/
 /backend/.pytest_cache/
 /secrets.properties
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
